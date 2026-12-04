@@ -2,7 +2,7 @@
 
 Organizador de vida gratuito para pessoas neurodivergentes (autistas, com TDAH, dislexia, altas habilidades e outras), em português, com os dados no próprio aparelho e interface totalmente personalizável.
 
-> Repositório privado em desenvolvimento. A decisão sobre abrir o código será tomada no lançamento.
+Este é o repositório público do código-fonte do Órbita. Para baixar o aplicativo, consulte as [versões publicadas no GitHub](https://github.com/DanielSampaioRodrigues/orbita-versoes/releases).
 
 ## O que é
 
