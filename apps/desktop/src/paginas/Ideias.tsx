@@ -1,4 +1,4 @@
-import { Lightbulb, Tags, Trash2 } from "../icones";
+import { Tags, Trash2 } from "../icones";
 import { useEffect, useMemo, useState } from "react";
 import { Button, Form, ToggleButton, ToggleButtonGroup } from "react-aria-components";
 import { api, type CorEtiqueta, type Etiqueta, type Ideia } from "../api";
@@ -116,12 +116,7 @@ export function Ideias() {
       <Aviso>{erro}</Aviso>
 
       {ideias.length === 0 ? (
-        <div className="ideias-vazio largura-leitura">
-          <span className="ideias-vazio-icone" aria-hidden="true"><Lightbulb size="1.6em" /></span>
-          <h2>{t.vazioTitulo}</h2>
-          <p>{t.vazioTexto}</p>
-          <p className="texto-suave pequeno">{t.vazioDica}</p>
-        </div>
+        <p className="linha vazia id-vazio">{t.vazioTitulo}. {t.vazioTexto} {t.vazioDica}</p>
       ) : (
         <>
           <div className="barra-ideias">

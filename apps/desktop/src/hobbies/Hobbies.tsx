@@ -1,3 +1,4 @@
+import { Astro } from "../app/secoes";
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Button, Form } from "react-aria-components";
 import { Leitor, CONFIG_PADRAO } from "@orbita/leitor";
@@ -56,35 +57,37 @@ export function PaginaHobbies() {
   if (abertoAtual) return <QuadroHobby hobby={abertoAtual} aoFechar={() => setAberto(null)} />;
 
   return (
-    <div className="pagina">
-      <h1>{t.titulo}</h1>
-      <p className="pagina-intro">{t.intro}</p>
-
-      <div className="botoes">
+    <div className="pagina hobbies-pagina">
+      <header className="cabeca">
+        <div>
+          <h1>{t.titulo}</h1>
+          <p className="pagina-intro">{t.intro}</p>
+        </div>
         <Button className="botao principal" onPress={() => setEditando({ id: "", nome: "", notas: "", criadoEm: 0 })}>
           <Plus aria-hidden="true" size="1.1em" /> {t.adicionar}
         </Button>
-      </div>
+      </header>
 
-      {hobbies.length === 0 ? (
-        <section className="cartao largura-leitura esticado"><p className="texto-suave">{t.semHobbies}</p></section>
-      ) : (
-        hobbies.map((h) => (
-          <section key={h.id} className="cartao largura-leitura esticado" aria-labelledby={`hobby-${h.id}`}>
-            <div className="linha-ajuste">
-              <h2 id={`hobby-${h.id}`}>
-                <Sparkles aria-hidden="true" size="1em" /> {h.nome}
-              </h2>
-              <span className="linha-ajuste">
-                <Button className="botao" onPress={() => setAberto(h)}>{t.abrirQuadro}</Button>
-                <Button className="botao-icone" onPress={() => setEditando(h)} aria-label={`${t.editar}: ${h.nome}`}><Pencil aria-hidden="true" size="1.1em" /></Button>
-                <Button className="botao-icone" onPress={() => setExcluindo(h)} aria-label={`${t.excluir}: ${h.nome}`}><Trash2 aria-hidden="true" size="1.1em" /></Button>
-              </span>
+      <section className="bloco" aria-label={t.titulo}>
+        {hobbies.length === 0 ? (
+          <p className="linha vazia">{t.semHobbies}</p>
+        ) : (
+          hobbies.map((h) => (
+            <div key={h.id} className="linha dupla hobbies-linha" role="group" aria-labelledby={`hobby-${h.id}`}>
+              <Button className="abre" onPress={() => setAberto(h)} aria-label={`${t.abrirQuadro}: ${h.nome}`}>
+                <Astro secao="hobbies" />
+                <span className="linha-txt">
+                  <strong id={`hobby-${h.id}`}>{h.nome}</strong>
+                  {h.notas && <small className="quebra">{h.notas}</small>}
+                </span>
+                <span className="hobbies-abrir">{t.abrirQuadro}</span>
+              </Button>
+              <Button className="botao-icone" onPress={() => setEditando(h)} aria-label={`${t.editar}: ${h.nome}`}><Pencil aria-hidden="true" size="1.1em" /></Button>
+              <Button className="botao-icone" onPress={() => setExcluindo(h)} aria-label={`${t.excluir}: ${h.nome}`}><Trash2 aria-hidden="true" size="1.1em" /></Button>
             </div>
-            {h.notas && <p className="quebra">{h.notas}</p>}
-          </section>
-        ))
-      )}
+          ))
+        )}
+      </section>
 
       <Aviso>{erro}</Aviso>
 

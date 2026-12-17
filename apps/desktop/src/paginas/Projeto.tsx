@@ -8,6 +8,7 @@ import { Aviso } from "../componentes/Campo";
 import { Confirmar, Janela } from "../componentes/Janela";
 import { avisarMudanca, useMudancas } from "../dados";
 import { useComLimite } from "../projetos/Limite";
+import { AnelProgresso } from "../projetos/Anel";
 import { CartaoOndeParei, JanelaOndeParei } from "../projetos/OndeParei";
 import { AnotacoesProjeto } from "../projetos/Anotacoes";
 import { PastasDoProjeto } from "../projetos/Pastas";
@@ -105,9 +106,13 @@ export function Projeto({ id, aoVoltar }: { id: string; aoVoltar: () => void }) 
       </Button>
       <div className="titulo-projeto">
         <h1 className="quebra">{projeto.titulo}</h1>
-        <span className={`etiqueta-estado estado-${projeto.estado}`}>{t.estados[projeto.estado]}</span>
       </div>
-      <p className="texto-suave projeto-resumo">{textos.projetos.progresso(projeto.tarefasFeitas, projeto.tarefasTotal)}</p>
+      {/* A situação numa linha: anel das tarefas, o estado por escrito e a contagem. */}
+      <p className="pj-situacao">
+        {projeto.tarefasTotal > 0 && <AnelProgresso feito={projeto.tarefasFeitas} total={projeto.tarefasTotal} grande />}
+        <span className={`etiqueta-estado estado-${projeto.estado}`}>{t.estados[projeto.estado]}</span>
+        <span className="texto-suave projeto-resumo">{textos.projetos.progresso(projeto.tarefasFeitas, projeto.tarefasTotal)}</span>
+      </p>
       <PastasDoProjeto projeto={projeto} />
 
       {/* "Sobre o projeto" primeiro (o que ele é), depois "Onde parei" (o momento atual). */}
@@ -265,7 +270,7 @@ function RevisaoProjeto({ projeto, executar }: { projeto: TipoProjeto; executar:
     ...MESES_REVISAO.map((n) => ({ valor: String(n), nome: t.revisaoMeses(n) })),
   ];
   return (
-    <section className={`cartao revisao-projeto largura-leitura${olhar ? " hora-de-olhar" : ""}`} aria-label={t.revisao}>
+    <section className={`revisao-projeto pj-recado largura-leitura${olhar ? " hora-de-olhar" : ""}`} aria-label={t.revisao}>
       <Escolha
         rotulo={t.revisao}
         descricao={t.revisaoAjuda}

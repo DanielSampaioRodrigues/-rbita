@@ -37,7 +37,7 @@ export function GradeHorario({ materias, aulas, disciplina }: { materias: Materi
 
   return (
     <>
-      {aulas.length === 0 && <p className="texto-suave">{t.semAulas}</p>}
+      {aulas.length === 0 && <p className="linha vazia">{t.semAulas}</p>}
       <div className="estudos-grade">
         {dias.map((dia) => {
           const doDia = aulasDoDia(aulas, dia);
@@ -46,7 +46,7 @@ export function GradeHorario({ materias, aulas, disciplina }: { materias: Materi
             <section key={dia} className={ehHoje ? "estudos-grade-dia hoje" : "estudos-grade-dia"} aria-label={`${t.diasLongos[dia]}${ehHoje ? `, ${t.hoje}` : ""}`}>
               <h3 className="estudos-grade-dia-nome">
                 {t.dias[dia]}
-                {ehHoje && <span className="estudos-grade-hoje">{t.hoje}</span>}
+                {ehHoje && <span className="estudos-grade-hoje"><span className="estudos-grade-sol" aria-hidden="true" /> {t.hoje}</span>}
               </h3>
               <ul className="estudos-grade-lista">
                 {doDia.map((a) => {
@@ -55,7 +55,7 @@ export function GradeHorario({ materias, aulas, disciplina }: { materias: Materi
                     <li key={a.id}>
                       <Button className={`estudos-grade-aula cor-${m?.cor ?? "cinza"}`} onPress={() => setEditando(a)} aria-label={`${t.editarTitulo}: ${m?.nome ?? ""}, ${t.diasLongos[dia]} ${t.faixa(a.inicio, a.fim)}`}>
                         <span className="estudos-grade-hora">{t.faixa(a.inicio, a.fim)}</span>
-                        <span className="estudos-grade-materia">{m?.nome ?? "—"}</span>
+                        <span className="estudos-grade-materia"><span className="conta estudos-ponto" aria-hidden="true" />{m?.nome ?? "—"}</span>
                       </Button>
                     </li>
                   );

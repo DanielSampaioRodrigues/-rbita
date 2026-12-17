@@ -3,6 +3,8 @@ import { Button, Form, Menu, MenuItem, MenuTrigger, Popover, Tab, TabList, TabPa
 import { chaveDia } from "../agenda/datas";
 import { api, type Atividade, type Aula, type Caderno, type Livro, type Materia } from "../api";
 import { pedirAbrir } from "../app/abrirDepois";
+import { Astro } from "../app/secoes";
+import { AnelFino } from "./AnelFino";
 import { daMateria, lerAssuntos, type Assuntos } from "./assuntos";
 import { useRecado } from "../app/Recado";
 import { Aviso, Campo } from "../componentes/Campo";
@@ -205,17 +207,16 @@ export function PaginaEstudos({ aoIr, aoAbrirProjeto }: { aoIr?: (s: Secao) => v
 
   return (
     <div className="pagina estudos">
-      <header className="estudos-cabeca">
-        <h1>{t.titulo}</h1>
+      <header className="cabeca">
+        <div>
+          <h1>{t.titulo}</h1>
+          <p className="pagina-intro">{t.intro}</p>
+        </div>
         <div className="estudos-nivel">
-          <span className="estudos-nivel-chip">
-            {nivel !== "todos" && (() => { const I = ICONE_NIVEL[nivel]; return <I aria-hidden="true" size="1em" />; })()}
-            {t.nivel.atual(nomeDoNivel(nivel))}
-          </span>
-          <Button className="estudos-link" onPress={() => setTrocandoNivel(true)}>{t.nivel.mudar}</Button>
+          <span className="estudos-nivel-atual">{t.nivel.atual(nomeDoNivel(nivel))}</span>
+          <Button className="botao pequeno" onPress={() => setTrocandoNivel(true)}>{t.nivel.mudar}</Button>
         </div>
       </header>
-      <p className="pagina-intro">{t.intro}</p>
 
       <Tabs className="estudos-abas" selectedKey={abaAtual} onSelectionChange={(k) => escolherAba(k as Aba)}>
         <TabList className="estudos-abas-lista" aria-label={t.abas.rotulo}>
@@ -256,7 +257,7 @@ export function PaginaEstudos({ aoIr, aoAbrirProjeto }: { aoIr?: (s: Secao) => v
         </TabPanel>
 
         <TabPanel id="grade" className="estudos-painel">
-          <section className="estudos-bloco" aria-labelledby="grade-titulo">
+          <section className="bloco estudos-secao" aria-labelledby="grade-titulo">
             <h2 id="grade-titulo">{t.grade.titulo}</h2>
             <p className="texto-suave">{t.grade.intro}</p>
             <GradeHorario materias={materias} aulas={aulas} disciplina={disciplina} />
@@ -326,8 +327,8 @@ function EscolhaNivel({ atual, nomeAtual, perfilAtual, aoEscolher, aoCancelar }:
   const tp = t.nivel.personalizar;
   if (montando) {
     return (
-      <section className="estudos-escolha" aria-labelledby="montar-nivel">
-        <h2 id="montar-nivel" className="estudos-escolha-titulo">{tp.titulo}</h2>
+      <section className="bloco estudos-escolha" aria-labelledby="montar-nivel">
+        <h2 id="montar-nivel">{tp.titulo}</h2>
         <p className="texto-suave">{tp.texto}</p>
         <div className="formulario">
           <Campo rotulo={tp.nome} valor={nome} aoMudar={setNome} maximo={40} semDitado autoFocus descricao={tp.nomeAjuda} />
@@ -345,19 +346,22 @@ function EscolhaNivel({ atual, nomeAtual, perfilAtual, aoEscolher, aoCancelar }:
     );
   }
   return (
-    <section className="estudos-escolha" aria-labelledby="escolha-nivel">
-      <h2 id="escolha-nivel" className="estudos-escolha-titulo">{t.nivel.perguntaTitulo}</h2>
+    <section className="bloco estudos-escolha" aria-labelledby="escolha-nivel">
+      <h2 id="escolha-nivel">{t.nivel.perguntaTitulo}</h2>
       <p className="texto-suave">{t.nivel.perguntaTexto}</p>
-      <ul className="estudos-niveis">
+      <ul className="estudos-fases">
         {NIVEIS.map((n) => {
           const Icone = ICONE_NIVEL[n];
           const escolher = () => (n === "personalizado" ? setMontando(true) : aoEscolher(n));
           return (
             <li key={n}>
-              <Button className={`estudos-nivel-cartao nivel-${n}${atual === n ? " atual" : ""}`} onPress={escolher} aria-label={t.nivel.escolher(t.nivel.nomes[n])} aria-pressed={atual === n}>
-                <span className="estudos-nivel-icone" aria-hidden="true"><Icone size="1.6em" /></span>
-                <span className="estudos-nivel-nome">{t.nivel.nomes[n]}</span>
-                <span className="estudos-nivel-desc">{t.nivel.descricoes[n]}</span>
+              <Button className={atual === n ? "linha estudos-fase atual" : "linha estudos-fase"} onPress={escolher} aria-label={t.nivel.escolher(t.nivel.nomes[n])} aria-pressed={atual === n}>
+                <Astro secao="estudos" icone={Icone} />
+                <span className="linha-txt">
+                  <strong>{t.nivel.nomes[n]}</strong>
+                  <small>{t.nivel.descricoes[n]}</small>
+                </span>
+                {atual === n && <Check className="linha-seta" aria-hidden="true" size="1.2em" />}
               </Button>
             </li>
           );
@@ -365,7 +369,7 @@ function EscolhaNivel({ atual, nomeAtual, perfilAtual, aoEscolher, aoCancelar }:
       </ul>
       <div className="botoes">
         {aoCancelar && <Button className="botao" onPress={aoCancelar}>{t.nivel.cancelar}</Button>}
-        <Button className="estudos-link" onPress={() => aoEscolher("todos")}>{t.nivel.depois}</Button>
+        <Button className="botao" onPress={() => aoEscolher("todos")}>{t.nivel.depois}</Button>
       </div>
     </section>
   );
@@ -441,18 +445,19 @@ function AbaSemana({
 
   return (
     <div className="estudos-semana">
-      <section className="estudos-bloco estudos-hoje" aria-labelledby="estudos-hoje">
+      <section className="bloco estudos-secao" aria-labelledby="estudos-hoje">
         <h2 id="estudos-hoje">{t.semana.hojeDia(t.grade.diasLongos[diaHoje])}</h2>
         {aulasHoje.length === 0 ? (
-          <p className="texto-suave">{t.semana.semAulaHoje}</p>
+          <p className="linha vazia">{t.semana.semAulaHoje}</p>
         ) : (
-          <ul className="estudos-hoje-aulas">
+          <ul className="estudos-linhas">
             {aulasHoje.map((a) => {
               const m = porMateria.get(a.materiaId);
               return (
-                <li key={a.id} className={`estudos-hoje-aula cor-${m?.cor ?? "cinza"}`}>
-                  <span className="estudos-hoje-hora">{t.grade.faixa(a.inicio, a.fim)}</span>
-                  <span className="estudos-hoje-materia">{m?.nome ?? "—"}</span>
+                <li key={a.id} className={`linha cor-${m?.cor ?? "cinza"}`}>
+                  <span className="linha-hora estudos-faixa">{t.grade.faixa(a.inicio, a.fim)}</span>
+                  <span className="conta estudos-ponto" aria-hidden="true" />
+                  <span className="linha-txt"><strong>{m?.nome ?? "—"}</strong></span>
                 </li>
               );
             })}
@@ -460,7 +465,7 @@ function AbaSemana({
         )}
       </section>
 
-      <section className="estudos-bloco" aria-labelledby="vem-ai">
+      <section className="bloco estudos-secao" aria-labelledby="vem-ai">
         <div className="estudos-bloco-cabeca">
           <h2 id="vem-ai">{t.proximas}</h2>
           {materias.length > 0 && (
@@ -475,7 +480,7 @@ function AbaSemana({
                     const nome = nomeTipo(tipo, perfil);
                     return (
                       <MenuItem key={tipo} id={tipo} className="menu-item estudos-menu-item" textValue={nome}>
-                        <span className={`estudos-icone-tipo tipo-${tipo}`} aria-hidden="true"><Icone size="1em" /></span>
+                        <Astro secao="estudos" icone={Icone} pequeno />
                         {nome}
                       </MenuItem>
                     );
@@ -487,28 +492,30 @@ function AbaSemana({
         </div>
 
         {materias.length === 0 ? (
-          <div className="estudos-vazio">
-            <p>{t.semMateriaAinda}</p>
-            <Button className="botao principal" onPress={aoCriarMateria}>
-              <Plus aria-hidden="true" size="1.1em" /> {perfil.vocabulario === "disciplina" ? t.materias.adicionarDisciplina : t.materias.adicionar}
-            </Button>
-          </div>
+          <>
+            <p className="linha vazia">{t.semMateriaAinda}</p>
+            <div className="botoes">
+              <Button className="botao principal" onPress={aoCriarMateria}>
+                <Plus aria-hidden="true" size="1.1em" /> {perfil.vocabulario === "disciplina" ? t.materias.adicionarDisciplina : t.materias.adicionar}
+              </Button>
+            </div>
+          </>
         ) : abertas.length === 0 && prazos.length === 0 ? (
-          <p className="estudos-vazio">{t.semProximas}</p>
+          <p className="linha vazia">{t.semProximas}</p>
         ) : (
           <>
             <h3 className="estudos-sub">{t.semana.proximosDias}</h3>
-            {listaSemana.length === 0 ? <p className="texto-suave">{t.semana.tudoEmDia}</p> : <ul className="estudos-cartoes">{listaSemana.map(desenhar)}</ul>}
+            {listaSemana.length === 0 ? <p className="linha vazia">{t.semana.tudoEmDia}</p> : <ul className="estudos-linhas">{listaSemana.map(desenhar)}</ul>}
             {listaAdiante.length > 0 && (
               <>
                 <h3 className="estudos-sub">{t.semana.maisAdiante}</h3>
-                <ul className="estudos-cartoes compactos">{listaAdiante.map(desenhar)}</ul>
+                <ul className="estudos-linhas">{listaAdiante.map(desenhar)}</ul>
               </>
             )}
             {semData.length > 0 && (
               <>
                 <h3 className="estudos-sub">{t.semana.semData}</h3>
-                <ul className="estudos-cartoes compactos">{semData.map((a) => desenhar({ tipo: "atividade", a, data: "" }))}</ul>
+                <ul className="estudos-linhas">{semData.map((a) => desenhar({ tipo: "atividade", a, data: "" }))}</ul>
               </>
             )}
           </>
@@ -516,9 +523,9 @@ function AbaSemana({
       </section>
 
       {passadas.length > 0 && (
-        <details className="estudos-bloco estudos-historico">
+        <details className="bloco estudos-secao estudos-historico">
           <summary>{t.historicoResumo(passadas.length)}</summary>
-          <ul className="estudos-cartoes compactos">
+          <ul className="estudos-linhas">
             {passadas.map((a) => (
               <CartaoAtividade key={a.id} a={a} m={porMateria.get(a.materiaId)} tipo={tipoDe(a)} perfil={perfil} hoje={hoje} acoes={acoes} />
             ))}
@@ -533,49 +540,46 @@ function CartaoAtividade({ a, m, tipo, perfil, hoje, acoes }: { a: Atividade; m?
   const Icone = ICONE_TIPO[tipo];
   const dias = a.data ? diasAte(hoje, a.data) : null;
   const perto = dias != null && dias >= 0 && dias <= 1 && !a.feita;
+  const comeco = acoes.comecarEm(a);
   return (
-    <li className={`estudos-cartao cor-${m?.cor ?? "cinza"}${a.feita ? " feito" : ""}`}>
-      <div className="estudos-cartao-topo">
-        <span className={`estudos-icone-tipo tipo-${tipo}`} aria-hidden="true"><Icone size="1.1em" /></span>
-        <span className="estudos-cartao-tipo">
+    <li className={`linha estudos-item cor-${m?.cor ?? "cinza"}${a.feita ? " feito" : ""}`}>
+      <Astro secao="estudos" icone={Icone} />
+      <span className="linha-txt">
+        <strong className="estudos-item-titulo">{a.titulo}</strong>
+        <small>
           {nomeTipo(tipo, perfil)}
-          {m && <span className="estudos-cartao-materia"> · {m.nome}</span>}
-        </span>
-        {a.feita ? (
-          <span className="estudos-contagem feito"><Check aria-hidden="true" size="0.9em" /> {t.feitoMarca}</span>
-        ) : (
-          dias != null && <span className={perto ? "estudos-contagem perto" : "estudos-contagem"}>{t.contagem(dias)}</span>
-        )}
-      </div>
-      <p className="estudos-cartao-titulo">{a.titulo}</p>
-      <div className="estudos-cartao-rodape">
-        <span className="texto-suave">
-          {dataLegivel(a.data)}
+          {m && <> · <span className="conta estudos-ponto" aria-hidden="true" /> {m.nome}</>}
+          {` · ${dataLegivel(a.data)}`}
           {a.nota != null && ` · ${t.notaDe(numeroBonito(a.nota))}`}
-          {(() => { const c = acoes.comecarEm(a); return c ? <><br />{t.comecarEm(dataLegivel(c), c <= hoje)}</> : null; })()}
-        </span>
-        <span className="estudos-acoes">
-          {acoes.projeto && (a.tipo === "trabalho" || a.tipo === "entrega") && (!a.feita || acoes.temProjeto?.(a)) && (
-            <Button className="botao-icone estudos-toque" onPress={() => acoes.projeto?.(a)} aria-label={`${acoes.temProjeto?.(a) ? t.abrirProjeto : t.virarProjeto}: ${a.titulo}`}>
-              <FolderKanban aria-hidden="true" size="1.1em" />
-            </Button>
-          )}
-          {acoes.estudar && !a.feita && (
-            <Button className="botao-icone estudos-toque" onPress={() => acoes.estudar?.(a)} aria-label={`${t.estudarAgora}: ${a.titulo}`}>
-              <Timer aria-hidden="true" size="1.1em" />
-            </Button>
-          )}
-          <Button className="botao-icone estudos-toque" onPress={() => acoes.marcar(a)} aria-label={`${a.feita ? t.desmarcarFeita : t.marcarFeita}: ${a.titulo}`}>
-            {a.feita ? <RotateCcw aria-hidden="true" size="1.1em" /> : <Check aria-hidden="true" size="1.1em" />}
+        </small>
+        {comeco && <small>{t.comecarEm(dataLegivel(comeco), comeco <= hoje)}</small>}
+      </span>
+      {a.feita ? (
+        <span className="estudos-contagem feito"><Check aria-hidden="true" size="0.9em" /> {t.feitoMarca}</span>
+      ) : (
+        dias != null && <span className={perto ? "estudos-contagem perto" : "estudos-contagem"}>{t.contagem(dias)}</span>
+      )}
+      <span className="estudos-acoes">
+        {acoes.projeto && (a.tipo === "trabalho" || a.tipo === "entrega") && (!a.feita || acoes.temProjeto?.(a)) && (
+          <Button className="botao-icone estudos-toque" onPress={() => acoes.projeto?.(a)} aria-label={`${acoes.temProjeto?.(a) ? t.abrirProjeto : t.virarProjeto}: ${a.titulo}`}>
+            <FolderKanban aria-hidden="true" size="1.1em" />
           </Button>
-          <Button className="botao-icone estudos-toque" onPress={() => acoes.editar(a)} aria-label={`${t.atividade.editar}: ${a.titulo}`}>
-            <Pencil aria-hidden="true" size="1.1em" />
+        )}
+        {acoes.estudar && !a.feita && (
+          <Button className="botao-icone estudos-toque" onPress={() => acoes.estudar?.(a)} aria-label={`${t.estudarAgora}: ${a.titulo}`}>
+            <Timer aria-hidden="true" size="1.1em" />
           </Button>
-          <Button className="botao-icone estudos-toque" onPress={() => acoes.excluir(a)} aria-label={`${t.atividade.excluir}: ${a.titulo}`}>
-            <Trash2 aria-hidden="true" size="1.1em" />
-          </Button>
-        </span>
-      </div>
+        )}
+        <Button className="botao-icone estudos-toque" onPress={() => acoes.marcar(a)} aria-label={`${a.feita ? t.desmarcarFeita : t.marcarFeita}: ${a.titulo}`}>
+          {a.feita ? <RotateCcw aria-hidden="true" size="1.1em" /> : <Check aria-hidden="true" size="1.1em" />}
+        </Button>
+        <Button className="botao-icone estudos-toque" onPress={() => acoes.editar(a)} aria-label={`${t.atividade.editar}: ${a.titulo}`}>
+          <Pencil aria-hidden="true" size="1.1em" />
+        </Button>
+        <Button className="botao-icone estudos-toque" onPress={() => acoes.excluir(a)} aria-label={`${t.atividade.excluir}: ${a.titulo}`}>
+          <Trash2 aria-hidden="true" size="1.1em" />
+        </Button>
+      </span>
     </li>
   );
 }
@@ -583,21 +587,18 @@ function CartaoAtividade({ a, m, tipo, perfil, hoje, acoes }: { a: Atividade; m?
 function CartaoPrazo({ p, hoje, aoMarcar }: { p: PrazoPesquisa; hoje: string; aoMarcar: () => void }) {
   const dias = diasAte(hoje, p.data);
   return (
-    <li className="estudos-cartao estudos-cartao-prazo">
-      <div className="estudos-cartao-topo">
-        <span className="estudos-icone-tipo tipo-prazo" aria-hidden="true"><Flag size="1.1em" /></span>
-        <span className="estudos-cartao-tipo">{t.semana.prazoPesquisa}</span>
-        <span className={dias <= 1 ? "estudos-contagem perto" : "estudos-contagem"}>{t.contagem(dias)}</span>
-      </div>
-      <p className="estudos-cartao-titulo">{p.nome}</p>
-      <div className="estudos-cartao-rodape">
-        <span className="texto-suave">{dataLegivel(p.data)}</span>
-        <span className="estudos-acoes">
-          <Button className="botao-icone estudos-toque" onPress={aoMarcar} aria-label={`${t.marcarFeita}: ${p.nome}`}>
-            <Check aria-hidden="true" size="1.1em" />
-          </Button>
-        </span>
-      </div>
+    <li className="linha estudos-item">
+      <Astro secao="estudos" icone={Flag} />
+      <span className="linha-txt">
+        <strong className="estudos-item-titulo">{p.nome}</strong>
+        <small>{t.semana.prazoPesquisa} · {dataLegivel(p.data)}</small>
+      </span>
+      <span className={dias <= 1 ? "estudos-contagem perto" : "estudos-contagem"}>{t.contagem(dias)}</span>
+      <span className="estudos-acoes">
+        <Button className="botao-icone estudos-toque" onPress={aoMarcar} aria-label={`${t.marcarFeita}: ${p.nome}`}>
+          <Check aria-hidden="true" size="1.1em" />
+        </Button>
+      </span>
     </li>
   );
 }
@@ -640,7 +641,7 @@ function AbaMaterias({
   const totalCreditos = materias.reduce((s, m) => s + (extras.materias[m.id]?.creditos ?? 0), 0);
 
   return (
-    <section className="estudos-bloco" aria-labelledby="materias">
+    <section className="bloco estudos-secao" aria-labelledby="materias">
       <div className="estudos-bloco-cabeca">
         <h2 id="materias">{disciplina ? t.materias.tituloDisciplinas : t.materias.titulo}</h2>
         <Button className="botao principal" onPress={aoAdicionar}>
@@ -652,27 +653,27 @@ function AbaMaterias({
         {perfil.creditos && totalCreditos > 0 && <> <strong className="estudos-creditos-total">{t.materias.creditosTotal(numeroCurto(totalCreditos))}</strong></>}
       </p>
       {materias.length === 0 ? (
-        <p className="estudos-vazio">{t.materias.semMaterias}</p>
+        <p className="linha vazia">{t.materias.semMaterias}</p>
       ) : (
-        <ul className="materia-grade">
+        <ul className="estudos-linhas">
           {materias.map((m) => {
             const dela = atividades.filter((a) => a.materiaId === m.id);
             const marcadas = dela.filter((a) => !a.feita && (a.data === "" || a.data >= hoje)).length;
             const media = mediaPonderada(dela);
             const ex = extras.materias[m.id];
             return (
-              <li key={m.id} className={`materia-cartao cor-${m.cor}`}>
-                <div className="materia-faixa" aria-hidden="true" />
-                <div className="materia-corpo">
+              <li key={m.id} className={`linha estudos-materia cor-${m.cor}`}>
+                <span className="conta estudos-ponto g" aria-hidden="true" />
+                <div className="linha-txt">
                   <h3 className="materia-nome">{m.nome}</h3>
-                  {m.professor && <p className="texto-suave materia-prof">{m.professor}</p>}
-                  <ul className="estudos-chips">
-                    {perfil.periodo === "semestre" && ex?.periodo && <li className="estudos-chip">{ex.periodo}</li>}
-                    {perfil.creditos && ex?.creditos != null && <li className="estudos-chip">{t.materias.creditosDe(numeroCurto(ex.creditos))}</li>}
-                    <li className="estudos-chip">{t.materias.marcadas(marcadas)}</li>
-                    {mostraNotas && media != null && <li className="estudos-chip">{t.notas.media(numeroBonito(media))}</li>}
+                  {m.professor && <small>{m.professor}</small>}
+                  <ul className="estudos-detalhes">
+                    {perfil.periodo === "semestre" && ex?.periodo && <li>{ex.periodo}</li>}
+                    {perfil.creditos && ex?.creditos != null && <li>{t.materias.creditosDe(numeroCurto(ex.creditos))}</li>}
+                    <li>{t.materias.marcadas(marcadas)}</li>
+                    {mostraNotas && media != null && <li>{t.notas.media(numeroBonito(media))}</li>}
                   </ul>
-                  {mostraNotas && media != null && perfil.notas && <p className="texto-suave pequeno">{t.notas[situacao(media, aprovacao) as "acima" | "perto" | "abaixo"]}</p>}
+                  {mostraNotas && media != null && perfil.notas && <small>{t.notas[situacao(media, aprovacao) as "acima" | "perto" | "abaixo"]}</small>}
                   {ligados && (() => {
                     const d = daMateria(ligados.a, m.id, { cadernos: new Set(ligados.cadernos.map((c) => c.id)), livros: new Set(ligados.livros.map((l) => l.id)) });
                     if (!d.cadernos.length && !d.livros.length) return null;
@@ -693,7 +694,7 @@ function AbaMaterias({
                             <span className="texto-suave pequeno">{ta.leituras}</span>
                             <ul className="materia-ligados-lista">
                               {d.livros.map((id) => { const l = ligados.livros.find((x) => x.id === id)!; return (
-                                <li key={id}>{aoAbrir && l.formato ? <Button className="botao pequeno com-icone" onPress={() => aoAbrir("livro", id)} aria-label={ta.abrir(l.titulo)}><BookOpen aria-hidden="true" size="1em" /> {l.titulo}</Button> : <span className="estudos-chip">{l.titulo}</span>}</li>
+                                <li key={id}>{aoAbrir && l.formato ? <Button className="botao pequeno com-icone" onPress={() => aoAbrir("livro", id)} aria-label={ta.abrir(l.titulo)}><BookOpen aria-hidden="true" size="1em" /> {l.titulo}</Button> : <span>{l.titulo}</span>}</li>
                               ); })}
                             </ul>
                           </div>
@@ -702,7 +703,8 @@ function AbaMaterias({
                     );
                   })()}
                 </div>
-                <div className="materia-acoes">
+                {mostraNotas && media != null && <AnelFino valor={fracaoDaNota(media, aprovacao)}>{numeroBonito(media)}</AnelFino>}
+                <div className="estudos-acoes">
                   <Button className="botao-icone estudos-toque" onPress={() => aoEditar(m)} aria-label={`${t.materias.editar}: ${m.nome}`}>
                     <Pencil aria-hidden="true" size="1.1em" />
                   </Button>
@@ -720,6 +722,8 @@ function AbaMaterias({
 }
 
 const numeroCurto = (n: number) => (Number.isInteger(n) ? String(n) : numeroBonito(n));
+/** Quanto do anel a nota enche: de 0 a 10 (ou de 0 a 100, quando a média de aprovação é nessa escala). */
+const fracaoDaNota = (nota: number, aprovacao: number) => nota / (aprovacao > 10 || nota > 10 ? 100 : 10);
 
 // ---------- Notas ----------
 
@@ -728,7 +732,7 @@ function AbaNotas({ materias, atividades, extras, perfil, aprovacao }: { materia
 
   let conteudo: ReactNode;
   if (materias.length === 0) {
-    conteudo = <p className="estudos-vazio">{t.materias.semMaterias}</p>;
+    conteudo = <p className="linha vazia">{t.materias.semMaterias}</p>;
   } else if (perfil.periodo === "bimestre") {
     conteudo = (
       <div className="estudos-tabela-rolagem">
@@ -747,7 +751,7 @@ function AbaNotas({ materias, atividades, extras, perfil, aprovacao }: { materia
               return (
                 <tr key={m.id} className={`cor-${m.cor}`}>
                   <th scope="row">
-                    <span className="etiqueta-chip"><span className="etiqueta-cor" aria-hidden="true" />{m.nome}</span>
+                    <span className="estudos-nome-cor"><span className="conta estudos-ponto" aria-hidden="true" />{m.nome}</span>
                   </th>
                   {medias.map((v, i) => (
                     <td key={i} className={i === 4 ? "estudos-tabela-geral" : undefined}>{v == null ? <span className="texto-suave" aria-label={t.notas.semNota}>{t.notas.vazio}</span> : numeroBonito(v)}</td>
@@ -761,14 +765,17 @@ function AbaNotas({ materias, atividades, extras, perfil, aprovacao }: { materia
     );
   } else {
     conteudo = (
-      <ul className="estudos-lista">
+      <ul className="estudos-linhas">
         {materias.map((m) => {
           const media = mediaPonderada(atividades.filter((a) => a.materiaId === m.id));
           const sit = situacao(media, aprovacao);
           return (
-            <li key={m.id} className={`estudos-linha cor-${m.cor}`}>
-              <span className="etiqueta-chip"><span className="etiqueta-cor" aria-hidden="true" /><strong>{m.nome}</strong></span>
-              <span className="texto-suave">{media == null ? t.notas.semNota : `${t.notas.media(numeroBonito(media))} · ${t.notas[sit as "acima" | "perto" | "abaixo"]}`}</span>
+            <li key={m.id} className={`linha cor-${m.cor}`}>
+              <AnelFino valor={media == null ? null : fracaoDaNota(media, aprovacao)}>{media == null ? t.notas.vazio : numeroBonito(media)}</AnelFino>
+              <span className="linha-txt">
+                <strong className="estudos-nome-cor"><span className="conta estudos-ponto" aria-hidden="true" />{m.nome}</strong>
+                <small>{media == null ? t.notas.semNota : `${t.notas.media(numeroBonito(media))} · ${t.notas[sit as "acima" | "perto" | "abaixo"]}`}</small>
+              </span>
             </li>
           );
         })}
@@ -777,7 +784,7 @@ function AbaNotas({ materias, atividades, extras, perfil, aprovacao }: { materia
   }
 
   return (
-    <section className="estudos-bloco" aria-labelledby="como-vao">
+    <section className="bloco estudos-secao" aria-labelledby="como-vao">
       <h2 id="como-vao">{perfil.periodo === "bimestre" ? t.notas.porBimestre : t.notas.comoVai}</h2>
       <p className="campo-ajuda">{perfil.periodo === "bimestre" ? t.notas.porBimestreAjuda : t.notas.explicacao}</p>
       {conteudo}

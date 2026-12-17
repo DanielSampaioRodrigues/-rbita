@@ -2,6 +2,7 @@ import { Pause, Pencil, Play, Plus, Square, Trash2 } from "../icones";
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
 import { Button, Form, ToggleButton, ToggleButtonGroup } from "react-aria-components";
 import { useRecado } from "../app/Recado";
+import { Astro } from "../app/secoes";
 import { Campo } from "../componentes/Campo";
 import { Confirmar, Janela } from "../componentes/Janela";
 import { Segmentado } from "../componentes/Segmentado";
@@ -295,9 +296,9 @@ function FocosSalvos() {
       {salvos.length > 0 && (
         <ul className="foco-salvos-lista">
           {salvos.map((f) => (
-            <li key={f.id} className="cartao compacto foco-salvo">
+            <li key={f.id} className="foco-salvo">
               <Button className="foco-salvo-iniciar" onPress={() => comecarSalvo(f)} isDisabled={ocupado} aria-label={t.iniciarSalvo(f.nome)}>
-                <Play aria-hidden="true" size="1.1em" className="foco-salvo-play" />
+                <Astro secao="foco" icone={Play} />
                 <span className="foco-salvo-texto">
                   <span className="foco-salvo-nome quebra">{f.nome}</span>
                   <span className="texto-suave pequeno">{t.detalheSalvo(f.minutos, f.pausa)}</span>

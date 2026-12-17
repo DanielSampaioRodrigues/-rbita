@@ -86,7 +86,7 @@ export function CartaoOndeParei({ projeto, aoEditar, tarefas = [], aoRetomar }: 
   const proximaTarefa = o?.proximoPasso ? null : (tarefas.find((x) => x.estado === "fazendo") ?? tarefas.find((x) => x.estado === "a_fazer") ?? null);
   const pausa = projeto.estado === "pausado" ? (projeto.pausadoEm ? tt.pausadoHa(haQuanto(projeto.pausadoEm)) : tt.pausado) : null;
   return (
-    <section className={pausa ? "cartao onde-parei onde-parei-destaque pausado" : "cartao onde-parei onde-parei-destaque"} aria-labelledby={`onde-${projeto.id}`}>
+    <section className={pausa ? "onde-parei pj-recado pausado" : "onde-parei pj-recado"} aria-labelledby={`onde-${projeto.id}`}>
       <div className="linha-ajuste">
         <h2 id={`onde-${projeto.id}`}>{t.ondeParei}</h2>
         <Button className="botao" onPress={aoEditar}>{vazio ? t.anotar : t.editar}</Button>
@@ -125,7 +125,7 @@ export function CartaoOndeParei({ projeto, aoEditar, tarefas = [], aoRetomar }: 
       )}
       {aoRetomar && (
         <div className="botoes">
-          <Button className="botao principal" onPress={aoRetomar}>
+          <Button className="botao sol" onPress={aoRetomar}>
             <Play aria-hidden="true" size="1.1em" /> {t.retomarDaqui}
           </Button>
         </div>

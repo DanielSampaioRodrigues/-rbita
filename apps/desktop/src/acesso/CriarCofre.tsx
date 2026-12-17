@@ -5,7 +5,7 @@ import { Aviso, Campo } from "../componentes/Campo";
 import { ChaveRecuperacao } from "../componentes/ChaveRecuperacao";
 import { EscolhaModo } from "../componentes/EscolhaModo";
 import { RestaurarBackup } from "../componentes/RestaurarBackup";
-import { ICONES } from "../app/Moldura";
+import { Astro } from "../app/secoes";
 import { usePreferencias } from "../estado";
 import { barraSugerida, SECOES_JUNTAS, SECOES_MENU, SECOES_SUGERIDAS, SECOES_TRAVADAS, type SecaoMenu } from "../preferencias";
 import { textos } from "../textos/pt-BR";
@@ -158,13 +158,12 @@ export function CriarCofre({ aoConcluir }: { aoConcluir: () => void }) {
         <p className="texto-suave">{t.usarTexto}</p>
         <div className="primeira-modulos" role="group" aria-label={t.usarTitulo}>
           {MODULOS.map((s) => {
-            const Icone = ICONES[s], ligado = usar.includes(s);
+            const ligado = usar.includes(s);
             return (
               <button key={s} type="button" className={ligado ? "primeira-modulo ligado" : "primeira-modulo"} aria-pressed={ligado}
                 onClick={() => setUsar((u) => (u.includes(s) ? u.filter((x) => x !== s) : [...u, s]))}>
-                <Icone aria-hidden="true" size="1.2em" strokeWidth={1.75} />
-                <b>{textos.secoes[s]}</b>
-                <small>{t.modulos[s as keyof typeof t.modulos]}</small>
+                <Astro secao={s} />
+                <span className="primeira-modulo-txt"><b>{textos.secoes[s]}</b><small>{t.modulos[s as keyof typeof t.modulos]}</small></span>
               </button>
             );
           })}

@@ -3709,7 +3709,7 @@ export const textos = {
     igualConversa: "A mesma da conversa",
     sensivel: "Não enviar dados de saúde e terapia para fora do aparelho",
     sensivelAjuda:
-      "Saúde e cuidado psicológico chegam na Onda 2. Mesmo com esta opção desligada, o Órbita sempre avisa antes de enviar esses dados. Ligada, só uma IA local (Ollama) recebe.",
+      "Desligada, os dados de saúde e terapia podem ir para o provedor de IA que você escolheu, sem aviso. Ligada, só uma IA local (Ollama) recebe.",
     novoTitulo: "Adicionar provedor de IA",
     editarTitulo: (n: string) => `Editar ${n}`,
     qual: "Provedor",

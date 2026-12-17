@@ -1,6 +1,6 @@
 // Pastas de projetos: atalhos criados pela pessoa (ex.: "Produtos da editora").
 // Um projeto pode estar em várias pastas e continua sempre em "Todos".
-// O desenho da pasta é o mesmo do Caderno (componentes/Pasta3D).
+// Desenho leve: cada pasta é uma pílula com um ponto chapado na cor dela (as cores vêm de componentes/Pasta3D).
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { useEffect, useState, type HTMLAttributes } from "react";
@@ -9,7 +9,7 @@ import { api, type PastaProjeto, type Projeto } from "../api";
 import { useRecado } from "../app/Recado";
 import { Aviso, Campo } from "../componentes/Campo";
 import { Janela } from "../componentes/Janela";
-import { CORES_PASTA, IconePasta, NOMES_COR_PASTA } from "../componentes/Pasta3D";
+import { CORES_PASTA, corDaPasta, NOMES_COR_PASTA } from "../componentes/Pasta3D";
 import { avisarMudanca, useMudancas } from "../dados";
 import { ArrowLeft, ArrowRight, FolderOpen, FolderPlus, Pencil, Plus, Trash2 } from "../icones";
 import { textos } from "../textos/pt-BR";
@@ -73,7 +73,7 @@ export function FileiraPastas({
         ))}
         <li>
           <Button className="pasta-projeto pasta-projeto-nova" onPress={aoNova}>
-            <span className="pasta-projeto-nova-icone" aria-hidden="true"><Plus size="1.6em" /></span>
+            <Plus aria-hidden="true" size="1.1em" />
             <span className="pasta-projeto-nome">{t.nova}</span>
           </Button>
         </li>
@@ -121,11 +121,17 @@ function ItemPastaArrastavel({ id, children }: { id: string; children: React.Rea
   );
 }
 
+/** O ponto chapado na cor da pasta. */
+function PontoPasta({ cor }: { cor?: string }) {
+  return <span className="pj-pasta-ponto" style={{ background: corDaPasta(cor) }} aria-hidden="true" />;
+}
+
 function BotaoPasta({ nome, cor, quantidade, rotulo, ativa, aoPress }: { nome: string; cor: string; quantidade: number; rotulo: string; ativa: boolean; aoPress: () => void }) {
   return (
     <Button className="pasta-projeto" aria-pressed={ativa} aria-label={rotulo} onPress={aoPress} data-ativa={ativa || undefined}>
-      <IconePasta cor={cor} quantidade={quantidade} />
+      <PontoPasta cor={cor} />
       <span className="pasta-projeto-nome quebra">{nome}</span>
+      <span className="pj-pasta-conta" aria-hidden="true">{quantidade}</span>
     </Button>
   );
 }
@@ -209,8 +215,8 @@ export function FormPastaProjeto({ inicial, aoFechar, aoSalva }: { inicial: Past
           ))}
         </div>
       </RadioGroup>
-      <div className="caderno-pasta-previa">
-        <IconePasta cor={cor} />
+      <div className="pj-pasta-previa">
+        <PontoPasta cor={cor} />
         <span className="quebra">{nome.trim() || t.nova}</span>
       </div>
       <Aviso>{erro}</Aviso>
@@ -340,7 +346,7 @@ function JanelaPastas({ projeto, pastas, aoFechar }: { projeto: Projeto; pastas:
                   <span className="caixa-quadrado" aria-hidden="true">
                     <svg viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" strokeWidth="2" /></svg>
                   </span>
-                  <span className="pasta-caixinha-fig" aria-hidden="true"><IconePasta cor={p.cor} /></span>
+                  <PontoPasta cor={p.cor} />
                   <span className="quebra">{p.nome}</span>
                 </Checkbox>
               </li>

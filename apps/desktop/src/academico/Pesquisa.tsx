@@ -1,3 +1,4 @@
+import { Astro } from "../app/secoes";
 import { useState } from "react";
 import { Button, Form } from "react-aria-components";
 import { Campo } from "../componentes/Campo";
@@ -45,9 +46,9 @@ export function PainelPesquisa({ pesquisa, mudar, hoje }: { pesquisa: Pesquisa; 
 
   return (
     <div className="estudos-pesquisa">
-      <section className="estudos-bloco estudos-projeto" aria-labelledby="pesq-projeto">
+      <section className="bloco estudos-secao estudos-projeto" aria-labelledby="pesq-projeto">
         <div className="estudos-bloco-topo">
-          <span className="estudos-icone-tipo grande" aria-hidden="true"><Lightbulb size="1.3em" /></span>
+          <Astro secao="estudos" icone={Lightbulb} />
           <div className="estudos-bloco-titulos">
             <h2 id="pesq-projeto">{t.titulo}</h2>
             <p className="texto-suave">{t.intro}</p>
@@ -63,7 +64,7 @@ export function PainelPesquisa({ pesquisa, mudar, hoje }: { pesquisa: Pesquisa; 
             </ul>
           </div>
         ) : (
-          <p className="texto-suave">{t.semProjeto}</p>
+          <p className="linha vazia">{t.semProjeto}</p>
         )}
         <div className="botoes">
           <Button className="botao" onPress={() => setEditandoProjeto(true)}>
@@ -72,11 +73,11 @@ export function PainelPesquisa({ pesquisa, mudar, hoje }: { pesquisa: Pesquisa; 
         </div>
       </section>
 
-      <section className="estudos-bloco" aria-labelledby="pesq-prazos">
+      <section className="bloco estudos-secao" aria-labelledby="pesq-prazos">
         <h2 id="pesq-prazos" className="estudos-bloco-h"><Flag aria-hidden="true" size="1em" /> {t.prazos}</h2>
         <p className="campo-ajuda">{t.prazosAjuda}</p>
         {prazos.length === 0 ? (
-          <p className="texto-suave">{t.semPrazos}</p>
+          <p className="linha vazia">{t.semPrazos}</p>
         ) : (
           <ul className="estudos-lista">
             {prazos.map((p) => {
@@ -121,14 +122,14 @@ export function PainelPesquisa({ pesquisa, mudar, hoje }: { pesquisa: Pesquisa; 
         </div>
       </section>
 
-      <section className="estudos-bloco" aria-labelledby="pesq-leituras">
+      <section className="bloco estudos-secao" aria-labelledby="pesq-leituras">
         <h2 id="pesq-leituras" className="estudos-bloco-h"><BookOpen aria-hidden="true" size="1em" /> {t.leituras}</h2>
         <p className="campo-ajuda">
           {t.leiturasAjuda}
           {pesquisa.leituras.length > 0 && <> {t.contagemLeituras(lidas, pesquisa.leituras.length)}.</>}
         </p>
         {pesquisa.leituras.length === 0 ? (
-          <p className="texto-suave">{t.semLeituras}</p>
+          <p className="linha vazia">{t.semLeituras}</p>
         ) : (
           <ul className="estudos-lista">
             {pesquisa.leituras.map((l) => (
@@ -157,11 +158,11 @@ export function PainelPesquisa({ pesquisa, mudar, hoje }: { pesquisa: Pesquisa; 
         </div>
       </section>
 
-      <section className="estudos-bloco" aria-labelledby="pesq-reunioes">
+      <section className="bloco estudos-secao" aria-labelledby="pesq-reunioes">
         <h2 id="pesq-reunioes" className="estudos-bloco-h"><CalendarDays aria-hidden="true" size="1em" /> {t.reunioes}</h2>
         <p className="campo-ajuda">{t.reunioesAjuda}</p>
         {reunioes.length === 0 ? (
-          <p className="texto-suave">{t.semReunioes}</p>
+          <p className="linha vazia">{t.semReunioes}</p>
         ) : (
           <ul className="estudos-reunioes">
             {reunioes.map((r) => (

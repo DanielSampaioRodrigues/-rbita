@@ -20,6 +20,7 @@ import { EscolherMateria } from "../academico/EscolherMateria";
 import { pegarPedido } from "../app/abrirDepois";
 import { LeitorLivro } from "./Leitor";
 import { CapaLivro } from "./CapaLivro";
+import { AnelFino } from "../academico/AnelFino";
 import { corDaCapa, corDoTitulo } from "./capa";
 import {
   gravarOrdem, gravarProgresso, lerOrdem, lerProgresso, lerUltimo, livroParaContinuar,
@@ -104,23 +105,21 @@ export function PaginaLeitura() {
 
   return (
     <div className="pagina leitura-pagina">
-      <div className="leitura-cabecalho">
+      <header className="cabeca">
         <div>
           <h1>{t.titulo}</h1>
           <p className="pagina-intro">{t.intro}</p>
         </div>
-        <div className="botoes">
-          <Button className="botao principal" onPress={() => setEditando(livroNovo())}>
-            <Plus aria-hidden="true" size="1.1em" /> {t.adicionar}
-          </Button>
-        </div>
-      </div>
+        <Button className="botao principal" onPress={() => setEditando(livroNovo())}>
+          <Plus aria-hidden="true" size="1.1em" /> {t.adicionar}
+        </Button>
+      </header>
 
       {continuar && <ContinuarLendo livro={continuar} aoLer={() => ler(continuar)} aoFicha={() => setEditando(continuar)} />}
 
       {livros.length === 0 && grupos.length === 0 ? (
-        <section className="leitura-vazia">
-          <p>{t.semLivros}</p>
+        <section className="bloco">
+          <p className="linha vazia">{t.semLivros}</p>
         </section>
       ) : (
         <Estante
@@ -159,7 +158,7 @@ function ContinuarLendo({ livro, aoLer, aoFicha }: { livro: Livro; aoLer: () => 
   const progresso = lerProgresso(livro.id);
   const comArquivo = temArquivo(livro);
   return (
-    <section className="leitura-continuar" aria-labelledby={id}>
+    <section className="bloco leitura-continuar" aria-labelledby={id}>
       <div className="leitura-continuar-capa">
         <CapaLivro titulo={livro.titulo} autor={livro.autor} cor={livro.cor} compacta />
       </div>
@@ -169,11 +168,9 @@ function ContinuarLendo({ livro, aoLer, aoFicha }: { livro: Livro; aoLer: () => 
         {livro.autor && <p className="texto-suave quebra">{livro.autor}</p>}
         {livro.ondeParei && <p className="leitura-continuar-onde quebra"><strong>{t.ondeParei}:</strong> {livro.ondeParei}</p>}
         {progresso != null && (
-          <div className="leitura-continuar-barra">
-            <div className="leitura-progresso" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progresso} aria-label={t.progresso.rotulo}>
-              <span style={{ width: `${progresso}%` }} />
-            </div>
-            <span className="pequeno texto-suave">{t.progresso.valor(progresso)}</span>
+          <div className="leitura-continuar-anel" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progresso} aria-label={t.progresso.rotulo}>
+            <AnelFino valor={progresso / 100} cor="var(--c-leitura)" />
+            <span className="texto-suave">{t.progresso.valor(progresso)}</span>
           </div>
         )}
         <div className="botoes">
@@ -321,11 +318,11 @@ function Estante({ livros, grupos, aoMudarOrdem, aoAbrir, aoFicha, aoExcluirGrup
         ))}
 
         {criando && (
-          <section className="prateleira rascunho" aria-label={t.prateleiras.novo}>
+          <section className="bloco prateleira rascunho" aria-label={t.prateleiras.novo}>
             <div className="prateleira-topo">
               <NomeEditavel inicial="" rotulo={t.prateleiras.nome} aoConfirmar={(n) => void criar(n)} aoCancelar={() => setCriando(false)} />
             </div>
-            <p className="prateleira-vazia">{t.prateleiras.dicaNome}</p>
+            <p className="linha vazia">{t.prateleiras.dicaNome}</p>
           </section>
         )}
 
@@ -392,14 +389,14 @@ function Prateleira({ dropId, nome, livros, cabecalho, acoes, arrastou, aoAbrir,
 }) {
   const { setNodeRef, isOver } = useDroppable({ id: dropId });
   return (
-    <section ref={setNodeRef} className={isOver ? "prateleira sobre" : "prateleira"} aria-label={nome}>
+    <section ref={setNodeRef} className={isOver ? "bloco prateleira sobre" : "bloco prateleira"} aria-label={nome}>
       <div className="prateleira-topo">
         <h2 className="prateleira-nome">{cabecalho}</h2>
         <span className="prateleira-conta">{t.quantos(livros.length)}</span>
         {acoes && <span className="prateleira-acoes">{acoes}</span>}
       </div>
       {livros.length === 0 ? (
-        <p className="prateleira-vazia">{t.prateleiraVazia}</p>
+        <p className="linha vazia">{t.prateleiraVazia}</p>
       ) : (
         <ul className="prateleira-livros">
           {livros.map((l) => (

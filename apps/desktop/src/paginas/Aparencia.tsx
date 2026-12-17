@@ -1,3 +1,4 @@
+import { Astro } from "../app/secoes";
 import { useState, type ReactNode } from "react";
 import { Button, Label, Radio, RadioGroup, Tab, TabList, TabPanel, Tabs, ToggleButton } from "react-aria-components";
 import type { Tema } from "@orbita/temas";
@@ -59,8 +60,8 @@ function PreviaAoVivo() {
         <div className="aparencia-previa-fundo" />
         <div className="aparencia-previa-lateral">
           <span className="aparencia-previa-marca" />
-          {ta.previaMenu.map((item, i) => (
-            <span key={item} className={i === 0 ? "aparencia-previa-item ativo" : "aparencia-previa-item"}>{item}</span>
+          {(["inicio", "caderno", "agenda", "projetos"] as const).map((sec, i) => (
+            <span key={sec} className={i === 0 ? "aparencia-previa-lugar atual" : "aparencia-previa-lugar"}><Astro secao={sec} pequeno /></span>
           ))}
         </div>
         <div className="aparencia-previa-conteudo">

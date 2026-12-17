@@ -14,6 +14,10 @@ import "./estilos/moldura.css";
 import "./estilos/paginas.css";
 import "@fontsource-variable/bricolage-grotesque/wght.css";
 import "./estilos/ceu.css";
+import "./estilos/ceu-geral.css";
+import "./estilos/ceu-vida.css";
+import "./estilos/ceu-estudos.css";
+import "./estilos/ceu-projetos.css";
 
 // Aplica a aparência antes do primeiro desenho, para a tela não piscar com outras cores.
 aplicarAparencia(carregar());

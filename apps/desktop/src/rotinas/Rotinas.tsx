@@ -61,7 +61,16 @@ function CartaoRotina({ rotina, aoComecar, aoEditar }: { rotina: Rotina; aoComec
   return (
     <li className="cartao compacto rotina-cartao" data-cor={hexDaCor(p.cor) ? "sim" : "nao"} data-fora-de-hoje={!vale} style={estiloDaCor(p)}>
       <div className="rotina-cabeca">
-        <Marca p={p} />
+        <span className="rotina-astro">
+          {/* O arco é o quanto da rotina já foi marcado hoje (o texto ao lado diz o mesmo). */}
+          <svg viewBox="0 0 58 58" aria-hidden="true">
+            <circle className="rotina-astro-base" cx="29" cy="29" r="26.5" />
+            {total > 0 && feitosValidos > 0 && (
+              <circle className="rotina-astro-feito" cx="29" cy="29" r="26.5" strokeDasharray={`${(166.5 * (feitosValidos / total)).toFixed(1)} 166.5`} transform="rotate(-90 29 29)" />
+            )}
+          </svg>
+          <Marca p={p} />
+        </span>
         <div className="rotina-cabeca-texto">
           <p className="cartao-projeto-titulo quebra">{rotina.titulo}</p>
           <p className="texto-suave pequeno">{detalhes.join(" · ")}</p>
@@ -79,14 +88,7 @@ function CartaoRotina({ rotina, aoComecar, aoEditar }: { rotina: Rotina; aoComec
       {total > 0 ? (
         <>
           <ProgressBar className="rotina-progresso" value={feitosValidos} minValue={0} maxValue={total} aria-label={t.hojeProgresso(feitosValidos, total)}>
-            {({ percentage }) => (
-              <>
-                <span className="texto-suave pequeno">{t.hojeProgresso(feitosValidos, total)}</span>
-                <span className="rotina-trilho" aria-hidden="true">
-                  <span className="rotina-preenchido" style={{ width: `${percentage}%` }} />
-                </span>
-              </>
-            )}
+            <span className="texto-suave pequeno">{t.hojeProgresso(feitosValidos, total)}</span>
           </ProgressBar>
           <ul className="rotina-passos">
             {rotina.passos.map((x) => {

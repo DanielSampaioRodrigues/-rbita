@@ -1,0 +1,177 @@
+/*
+  Desenho leve (ver ceu.css): Estudos, Leitura e Hobbies.
+  Blocos com linhas de fio no lugar de cartões; a cor do espaço só no planeta e nos arcos.
+*/
+
+/* ---------- O anel fino: nota, progresso do livro ---------- */
+.anel-fino { --cor: var(--c-estudos); position: relative; flex: none; display: inline-grid; place-items: center; width: 2.9rem; height: 2.9rem; }
+.anel-fino.g { width: 4rem; height: 4rem; }
+.anel-fino > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.anel-fino-base { fill: none; stroke: var(--cor-borda); stroke-width: 2; }
+.anel-fino-arco { fill: none; stroke: var(--cor); stroke-width: 4; stroke-linecap: round; }
+.anel-fino-texto { position: relative; font-family: var(--fonte-titulo); font-weight: 700; font-size: 0.8rem; font-variant-numeric: tabular-nums; }
+
+/* ---------- Estudos ---------- */
+.pagina.estudos { max-width: 66rem; }
+.estudos-nivel { display: flex; flex-wrap: wrap; align-items: center; gap: var(--espaco-3); }
+.estudos-nivel-atual { color: var(--cor-texto-suave); font-weight: 600; }
+
+/* A escolha da fase: uma lista plana, cada fase com o planeta dos Estudos. */
+.estudos .estudos-escolha { max-width: none; gap: var(--espaco-3); }
+.estudos .estudos-escolha > p { margin: 0; }
+.estudos .estudos-escolha > .formulario { max-width: 34rem; margin-top: var(--espaco-3); }
+.estudos-fases { list-style: none; margin: var(--espaco-2) 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr)); gap: 0 var(--espaco-6); border-top: 1px solid var(--cor-borda); }
+.estudos-fases > li { display: flex; border-bottom: 1px solid var(--cor-borda); }
+.estudos-fases .estudos-fase { border-top: none; min-height: 4.75rem; padding-block: var(--espaco-3); cursor: pointer; }
+.estudos-fase strong { font-family: var(--fonte-titulo); font-size: 1.05rem; }
+.estudos-fase[data-focus-visible] { outline: 3px solid var(--cor-foco); outline-offset: -3px; border-radius: var(--canto); }
+.estudos-fase.atual .astro { background: var(--cor); color: var(--cor-fundo); }
+.estudos-fase .linha-seta { color: var(--cor-texto); }
+.estudos .estudos-escolha > .botoes { margin-top: var(--espaco-3); }
+
+/* Abas: uma fileira só de pílulas; rola para o lado se não couber. */
+.estudos .estudos-abas { gap: var(--espaco-5); min-width: 0; }
+.estudos .estudos-abas-lista { flex-wrap: nowrap; gap: var(--espaco-2); overflow-x: auto; padding: 0.25rem; margin: -0.25rem; scrollbar-width: none; }
+.estudos .estudos-abas-lista::-webkit-scrollbar { display: none; }
+.estudos .estudos-aba { flex: none; min-height: 2.75rem; padding: 0 1.15rem; border: 1.5px solid var(--cor-borda); background: none; color: var(--cor-texto-suave); white-space: nowrap; }
+.estudos .estudos-aba[data-hovered] { background: none; border-color: var(--cor-texto); color: var(--cor-texto); }
+.estudos .estudos-aba[data-selected] { background: var(--cor-texto); border-color: var(--cor-texto); color: var(--cor-fundo); }
+.estudos .estudos-painel, .estudos .estudos-semana, .estudos .estudos-pesquisa { gap: var(--espaco-6); min-width: 0; }
+.estudos .estudos-painel[data-focus-visible] { border-radius: var(--canto); }
+
+/* Blocos: título e linhas, sem caixa. */
+.estudos-secao { gap: var(--espaco-2); }
+.estudos-secao > p, .estudos-secao .campo-ajuda { margin: 0; }
+.estudos-secao > .botoes { margin-top: var(--espaco-3); }
+.estudos .estudos-bloco-cabeca { align-items: flex-end; }
+.estudos .estudos-bloco-topo { align-items: center; gap: var(--espaco-4); }
+.estudos .estudos-bloco-h { gap: var(--espaco-2); }
+.estudos .estudos-sub { margin: var(--espaco-4) 0 0; font-family: var(--fonte-texto); font-size: 0.88rem; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--cor-texto-suave); }
+.estudos p.linha.vazia { margin: 0; border-bottom: 1px solid var(--cor-borda); }
+.estudos-linhas { list-style: none; margin: 0; padding: 0; display: grid; min-width: 0; }
+.estudos-linhas > .linha:last-child { border-bottom: 1px solid var(--cor-borda); }
+.estudos .estudos-sub + .estudos-linhas, .estudos .estudos-sub + p.linha { margin-top: var(--espaco-1); }
+
+/* O ponto com a cor que a pessoa deu à matéria. */
+.conta.estudos-ponto { display: inline-block; width: 0.6rem; height: 0.6rem; background: var(--etq, var(--cor-texto-suave)); }
+.conta.estudos-ponto.g { width: 0.85rem; height: 0.85rem; margin: 0.35rem 0.3rem 0 0.2rem; }
+.estudos-nome-cor { display: inline-flex; align-items: baseline; gap: 0.5rem; min-width: 0; }
+.estudos .estudos-faixa { width: auto; min-width: 7.5rem; font-size: 1rem; }
+
+/* Prova, trabalho, leitura: uma linha cada. */
+.estudos-item { flex-wrap: wrap; gap: var(--espaco-2) var(--espaco-4); padding-block: var(--espaco-3); }
+.estudos-item .linha-txt { flex: 1 1 13rem; }
+.estudos-item-titulo { font-weight: 650; }
+.estudos-item.feito .estudos-item-titulo { color: var(--cor-texto-suave); }
+.estudos .estudos-contagem { flex: none; margin: 0; padding: 0; border: none; background: none; font-family: var(--fonte-titulo); font-size: 0.95rem; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--cor-texto-suave); white-space: nowrap; }
+.estudos .estudos-contagem.perto { border: none; font-weight: 700; color: var(--cor-texto); }
+.estudos .texto-suave > .estudos-contagem, .estudos strong > .estudos-contagem { margin-left: var(--espaco-3); }
+.estudos .estudos-acoes { flex: none; flex-wrap: nowrap; gap: 0; margin-left: auto; }
+.estudos .estudos-historico > summary { min-height: 3rem; font-family: var(--fonte-titulo); font-size: 1.05rem; font-weight: 700; }
+.estudos .estudos-historico[open] > summary { margin-bottom: 0; }
+
+/* Matérias ou disciplinas. */
+.estudos-materia { align-items: flex-start; flex-wrap: wrap; gap: var(--espaco-2) var(--espaco-3); padding-block: var(--espaco-3); }
+.estudos-materia .linha-txt { flex: 1 1 13rem; gap: 0.15rem; }
+.estudos-materia .materia-nome { margin: 0; font-size: 1.08rem; }
+.estudos-materia .anel-fino { align-self: center; }
+.estudos-materia .estudos-acoes { align-self: center; }
+.estudos-detalhes { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0 0.5rem; color: var(--cor-texto-suave); font-size: 0.88rem; }
+.estudos-detalhes > li + li::before { content: "·"; margin-right: 0.5rem; }
+.estudos .materia-ligados { margin-top: var(--espaco-2); }
+
+/* Notas: tabela só com fios horizontais. */
+.estudos .estudos-tabela th, .estudos .estudos-tabela td { padding: var(--espaco-3) var(--espaco-3); border-bottom: 1px solid var(--cor-borda); }
+.estudos .estudos-tabela thead th { font-size: 0.84rem; font-weight: 600; color: var(--cor-texto-suave); }
+.estudos .estudos-tabela th:first-child { padding-left: var(--espaco-1); }
+.estudos .estudos-tabela tbody td { font-family: var(--fonte-titulo); font-weight: 600; }
+.estudos .estudos-tabela .estudos-tabela-geral { background: none; font-weight: 700; }
+.estudos .estudos-aprovacao { margin-top: var(--espaco-4); }
+
+/* Grade da semana: cada dia é uma coluna de linhas. */
+.estudos .estudos-grade { gap: var(--espaco-5); grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); margin-top: var(--espaco-3); }
+.estudos .estudos-grade-dia, .estudos .estudos-grade-dia.hoje { gap: 0; padding: 0; border: none; border-radius: 0; background: none; }
+.estudos .estudos-grade-dia-nome { justify-content: space-between; min-height: 2.2rem; padding: 0 var(--espaco-1) var(--espaco-1); border-bottom: 1px solid var(--cor-borda); font-family: var(--fonte-texto); font-size: 0.88rem; font-weight: 600; color: var(--cor-texto-suave); }
+.estudos .estudos-grade-dia.hoje .estudos-grade-dia-nome { border-bottom-color: var(--cor-texto); color: var(--cor-texto); }
+.estudos .estudos-grade-hoje { display: inline-flex; align-items: center; gap: 0.35rem; padding: 0; background: none; color: inherit; font-size: 0.8rem; }
+.estudos-grade-sol { width: 0.6rem; height: 0.6rem; border-radius: 50%; background: var(--cor-sol); }
+.estudos .estudos-grade-lista { gap: 0; }
+.estudos .estudos-grade-aula { min-height: 3.6rem; padding: var(--espaco-2) var(--espaco-1); border: none; border-bottom: 1px solid var(--cor-borda); border-radius: 0; background: none; }
+.estudos .estudos-grade-aula[data-hovered] { background: var(--cor-superficie-alternativa); }
+.estudos .estudos-grade-hora { font-family: var(--fonte-titulo); font-size: 0.92rem; font-weight: 700; color: var(--cor-texto); }
+.estudos .estudos-grade-materia { font-size: 0.9rem; font-weight: 400; color: var(--cor-texto-suave); }
+.estudos .estudos-grade-materia .conta { margin-right: 0.4rem; }
+.estudos .estudos-grade-livre { place-items: center start; padding: 0 var(--espaco-1); border: none; border-radius: 0; }
+
+/* Pesquisa (mestrado e doutorado). */
+.estudos .estudos-projeto { background: none; }
+.estudos .estudos-chips { gap: 0 var(--espaco-3); color: var(--cor-texto-suave); }
+.estudos .estudos-chip { padding: 0; border: none; background: none; font-size: 0.9rem; }
+.estudos .estudos-linha { min-height: 3.6rem; padding: var(--espaco-2) var(--espaco-1); border-bottom: none; border-top: 1px solid var(--cor-borda); }
+.estudos .estudos-linha:last-child { border-bottom: 1px solid var(--cor-borda); }
+.estudos .estudos-status, .estudos .estudos-status.lendo, .estudos .estudos-status.lida { padding: 0 var(--espaco-2); border: none; background: none; font-size: 0.86rem; font-weight: 600; color: var(--cor-texto-suave); }
+.estudos .estudos-status.lendo { color: var(--cor-texto); }
+.estudos .estudos-reunioes { gap: 0; }
+.estudos .estudos-reuniao, .estudos .estudos-reuniao.proxima { padding: var(--espaco-3) var(--espaco-1); border: none; border-top: 1px solid var(--cor-borda); border-radius: 0; }
+.estudos .estudos-reuniao:last-child { border-bottom: 1px solid var(--cor-borda); }
+.estudos .estudos-reuniao-corpo dt { font-size: 0.84rem; font-weight: 600; letter-spacing: 0; text-transform: none; }
+
+/* ---------- Leitura: a estante ---------- */
+.pagina.leitura-pagina { max-width: 70rem; }
+.leitura-pagina .leitura-continuar { max-width: none; grid-template-columns: clamp(4.5rem, 14vw, 6.5rem) minmax(0, 1fr); gap: var(--espaco-5); align-items: center; padding: var(--espaco-4) 0; border: none; border-top: 1px solid var(--cor-borda); border-bottom: 1px solid var(--cor-borda); border-radius: 0; background: none; box-shadow: none; }
+.leitura-pagina .leitura-continuar-rotulo { font-size: 0.88rem; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--cor-texto-suave); }
+.leitura-pagina .leitura-continuar-livro { font-size: 1.3rem; }
+.leitura-continuar-anel { display: flex; align-items: center; gap: var(--espaco-3); font-variant-numeric: tabular-nums; }
+.leitura-pagina .leitura-estante { gap: var(--espaco-6); }
+.leitura-pagina .leitura-estante-barra { align-items: center; }
+
+/* Prateleira: só o nome, um fio e as capas. Sem tábua, sem fundo. */
+.leitura-pagina .prateleira { gap: 0; padding: 0; border: none; border-radius: 0; background: none; }
+.leitura-pagina .prateleira::after { content: none; }
+.leitura-pagina .prateleira.sobre { outline: none; background: var(--cor-superficie-alternativa); border-radius: var(--canto); box-shadow: 0 0 0 var(--espaco-3) var(--cor-superficie-alternativa); }
+.leitura-pagina .prateleira-topo { margin: 0; padding-bottom: var(--espaco-1); border-bottom: 1px solid var(--cor-borda); }
+.leitura-pagina .prateleira-nome { font-size: 1.2rem; }
+.leitura-pagina .prateleira-nome-botao { border-radius: 999px; }
+.leitura-pagina .prateleira-livros { padding-top: var(--espaco-4); gap: var(--espaco-5); }
+.leitura-pagina .prateleira > .linha.vazia { margin: 0; border-top: none; }
+
+/* Capas chapadas: cor lisa, sem lombada, sem sombra, sem subir ao passar o mouse. */
+.livro-capa { border-radius: var(--canto-pequeno); background: var(--capa); box-shadow: none; }
+.livro-capa-lombada { display: none; }
+.livro-capa-textura { opacity: 0.09; }
+.livro-capa-texto { padding: 17cqi 10cqi 13cqi; }
+.livro-capa-progresso { left: 10cqi; right: 10cqi; }
+.livro-capa-botao { border-radius: var(--canto-pequeno); }
+.livro-capa-botao .livro-capa { transition: none; }
+.livro-capa-botao:hover .livro-capa { transform: none; opacity: 0.9; }
+.livro-flutuando .livro-capa { transform: none; box-shadow: none; outline: 2px solid var(--cor-texto); outline-offset: 2px; }
+.livro-alca-teclado { border-radius: 50%; }
+
+/* Leitor: painéis e fichas sem sombra nem caixa. */
+.leitor-painel { box-shadow: none; border-left: 1px solid var(--cor-borda); }
+.leitor-ficha, .leitor-ficha.editando { padding: var(--espaco-3) 0; border: none; border-top: 1px solid var(--cor-borda); border-radius: 0; }
+.leitor-ficha.editando { padding-inline: var(--espaco-3); border-top: none; border-radius: var(--canto); background: var(--cor-superficie-alternativa); }
+.leitor-busca-item { padding: var(--espaco-2) var(--espaco-1); border: none; border-top: 1px solid var(--cor-borda); border-radius: 0; background: none; }
+
+/* ---------- Hobbies ---------- */
+.hobbies-linha .abre { min-height: 4.4rem; }
+.hobbies-linha .botao-icone { flex: none; width: 2.75rem; height: 2.75rem; }
+.hobbies-abrir { flex: none; color: var(--cor-texto-suave); font-size: 0.86rem; font-weight: 600; white-space: nowrap; }
+@media (max-width: 600px) { .hobbies-abrir { display: none; } }
+
+/* O quadro de um hobby: barra em pílulas numa fileira, cartões sem sombra. */
+.quadro-hobby .leitor-barra { flex-wrap: nowrap; gap: var(--espaco-2); padding: var(--espaco-2) var(--espaco-3); border-bottom: 1px solid var(--cor-borda); }
+.quadro-hobby .leitor-titulo { flex: 0 1 auto; min-width: 5rem; display: inline-flex; align-items: center; gap: 0.4rem; font-family: var(--fonte-titulo); font-size: 1.1rem; }
+.quadro-hobby .leitor-controles { flex: 1; min-width: 0; flex-wrap: nowrap; justify-content: flex-end; overflow-x: auto; padding: 0.25rem; scrollbar-width: none; }
+.quadro-hobby .leitor-controles::-webkit-scrollbar { display: none; }
+.quadro-hobby .leitor-controles > * { flex: none; }
+.quadro-hobby .quadro-dica { border-bottom: none; }
+.quadro-hobby .quadro-desenho-barra { border-bottom: 1px solid var(--cor-borda); background: none; }
+.quadro-hobby .hobby-vazio { padding: 0 var(--espaco-4); border: none; border-radius: 0; background: none; }
+.quadro-hobby .hobby-cartao, :root[data-modo="escuro"] .quadro-hobby .hobby-cartao { border: 1px solid var(--cor-borda); border-radius: var(--canto); box-shadow: none; }
+.quadro-hobby .hobby-cartao .quadro-cartao-barra { border-radius: 0; border-bottom: none; background: none; }
+.quadro-hobby .hobby-cartao.hobby-arrastando { box-shadow: none; outline: 2px solid var(--cor-texto); outline-offset: 2px; }
+.quadro-hobby .quadro-redimensiona { background: none; border-radius: 0; }
+.quadro-hobby .quadro-redimensiona::after { content: ""; position: absolute; right: 0.3rem; bottom: 0.3rem; width: 0.55rem; height: 0.55rem; border-right: 2px solid var(--cor-borda-controle); border-bottom: 2px solid var(--cor-borda-controle); border-bottom-right-radius: 3px; }
+.hobby-amostra-botao { border-radius: var(--canto); }
+.hobby-amostra-botao[aria-pressed="true"] { border-color: var(--cor-texto); }

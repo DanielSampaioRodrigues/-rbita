@@ -47,7 +47,7 @@ export const ATALHOS: Atalho[] = [
   {
     acao: "irInicio",
     teclas: [["Ctrl", "1"]],
-    descricao: "Ir para o Início",
+    descricao: "Ir para o Hoje",
     combinacoes: [{ ctrl: true, shift: false, teclas: ["1"] }],
   },
   {

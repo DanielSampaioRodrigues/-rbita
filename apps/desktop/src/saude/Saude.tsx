@@ -3,6 +3,7 @@ import { Button, Tab, TabList, TabPanel, Tabs } from "react-aria-components";
 import { chaveDia } from "../agenda/datas";
 import { api, type AvisoSaude, type Remedio } from "../api";
 import { Aviso } from "../componentes/Campo";
+import { Astro } from "../app/secoes";
 import { Confirmar, Janela } from "../componentes/Janela";
 import { avisarMudanca, useMudancas } from "../dados";
 import { BatteryMedium, CalendarDays, Heart, ListChecks, Pencil, Pause, Pill, Play, Plus, Quote, Sun, Trash2 } from "../icones";
@@ -132,7 +133,6 @@ function AbaRemedios() {
         </div>
         {remedios.length === 0 ? (
           <div className="saude-vazio">
-            <Pill aria-hidden="true" size="1.6em" />
             <p>{t.semRemedios}</p>
             <p className="texto-suave">{t.semRemediosAjuda}</p>
           </div>
@@ -141,9 +141,12 @@ function AbaRemedios() {
             {remedios.map((r) => (
               <li key={r.id} className={r.estado === "pausado" ? "saude-remedio esmaecido" : "saude-remedio"}>
                 <div className="linha-ajuste">
-                  <span className="quebra">
-                    <strong>{r.nome}</strong>
-                    {r.estado === "pausado" && <span className="etiqueta-estado peso">{t.pausado}</span>}
+                  <span className="saude-remedio-nome">
+                    <Astro secao="saude" icone={Pill} pequeno />
+                    <span className="quebra">
+                      <strong>{r.nome}</strong>
+                      {r.estado === "pausado" && <span className="etiqueta-estado peso">{t.pausado}</span>}
+                    </span>
                   </span>
                   <span className="linha-ajuste">
                     <Button className="botao-icone" onPress={() => setEditando(r)} aria-label={`${t.editar}: ${r.nome}`}>

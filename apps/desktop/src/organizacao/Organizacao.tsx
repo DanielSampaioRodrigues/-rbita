@@ -61,17 +61,20 @@ export function PaginaOrganizacao() {
       </div>
 
       {quadros.length === 0 ? (
-        <section className="cartao largura-leitura esticado"><p className="texto-suave">{t.vazio}</p></section>
+        <p className="linha vazia og-vazio">{t.vazio}</p>
       ) : (
         <ul className="org-paineis">
           {quadros.map((q) => {
             const vista = vistaDe(q);
             return (
-              <li key={q.id} className={"org-painel" + classeCor(q.cor ?? "")} style={estiloCor(q.cor ?? "")}>
-                <button type="button" className="org-painel-abrir" onClick={() => setAberto(q.id)} aria-label={`${t.abrir}: ${q.nome}`}>
-                  <span className="org-painel-icone" aria-hidden="true">{vista === "quadro" ? <LayoutGrid size="1.15em" /> : <List size="1.15em" />}</span>
-                  <span className="org-painel-nome quebra">{q.nome}</span>
-                  <span className="org-painel-tipo">{t.vista[vista]}</span>
+              <li key={q.id} className="linha dupla og-linha">
+                <button type="button" className="abre org-painel-abrir" onClick={() => setAberto(q.id)} aria-label={`${t.abrir}: ${q.nome}`}>
+                  {/* A cor escolhida para o quadro pinta só o planeta dele. */}
+                  <span className={"astro og-astro" + classeCor(q.cor ?? "")} style={estiloCor(q.cor ?? "")} aria-hidden="true">{vista === "quadro" ? <LayoutGrid size="1.2em" /> : <List size="1.2em" />}</span>
+                  <span className="linha-txt">
+                    <span className="og-nome quebra">{q.nome}</span>
+                    <small>{t.vista[vista]}</small>
+                  </span>
                 </button>
                 <span className="org-painel-acoes">
                   <Button className="botao-icone org-icone" onPress={() => setEditando(q)} aria-label={`${t.editar}: ${q.nome}`}><Pencil aria-hidden="true" size="1em" /></Button>

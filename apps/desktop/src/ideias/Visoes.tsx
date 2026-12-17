@@ -1,10 +1,11 @@
 import { DndContext, useDraggable, useDroppable, type DragEndEvent } from "@dnd-kit/core";
 import { FolderPlus, Link2, StickyNote } from "../icones";
-import { useRef, type ReactNode } from "react";
+import { useRef, type CSSProperties, type ReactNode } from "react";
 import { textoSimples } from "../componentes/textoSimples";
 import { Button } from "react-aria-components";
 import { api, type Etiqueta, type Ideia } from "../api";
 import { useRecado } from "../app/Recado";
+import { Astro } from "../app/secoes";
 import { pularEntreColunas } from "../componentes/tecladoColunas";
 import { avisarMudanca } from "../dados";
 import { formatoDia } from "../projetos/OndeParei";
@@ -43,23 +44,26 @@ function Detalhes({ ideia, etiquetas }: { ideia: Ideia; etiquetas: Etiqueta[] })
   );
 }
 
-/** Lista compacta: a cor da ideia (a própria ou a da primeira etiqueta) na borda, o texto, os sinais e "virar projeto" num toque. */
+/** Lista em linhas: a cor da ideia (a própria ou a da primeira etiqueta) no planeta, o texto, os sinais e "virar projeto" num toque. */
 export function ListaIdeias({ ideias, etiquetas, aoAbrir, aoVirarProjeto }: Props) {
   return (
-    <ul className="lista-cartoes ideias-lista largura-leitura">
+    <ul className="id-lista">
       {ideias.map((i) => {
         const cor = corDaIdeia(i, etiquetas);
         return (
-          <li key={i.id} className={cor ? `ideia-item borda-${cor}` : "ideia-item"}>
-            <Button className="ideia-abrir" onPress={() => aoAbrir(i)} aria-label={t.abrir(i.texto)}>
-              <span className="quebra ideia-texto">{i.texto}</span>
-              <Detalhes ideia={i} etiquetas={etiquetas} />
-              <span className="texto-suave pequeno">{t.guardadaEm(formatoDia.format(i.criadoEm))}</span>
+          <li key={i.id} className="linha dupla id-linha">
+            <Button className="abre id-abrir" onPress={() => aoAbrir(i)} aria-label={t.abrir(i.texto)}>
+              <Astro secao="ideias" cor={cor ? `var(--etq-${cor})` : undefined} />
+              <span className="linha-txt">
+                <span className="quebra id-texto">{i.texto}</span>
+                <Detalhes ideia={i} etiquetas={etiquetas} />
+                <small>{t.guardadaEm(formatoDia.format(i.criadoEm))}</small>
+              </span>
             </Button>
             {aoVirarProjeto && (
-              <Button className="botao-icone ideia-virar" onPress={() => aoVirarProjeto(i)} aria-label={t.virarProjetoDe(i.texto)}>
-                <FolderPlus aria-hidden="true" size="1.15em" />
-                <span className="ideia-virar-texto" aria-hidden="true">{t.virarProjeto}</span>
+              <Button className="fixar id-virar" onPress={() => aoVirarProjeto(i)} aria-label={t.virarProjetoDe(i.texto)}>
+                <FolderPlus aria-hidden="true" size="1.05em" />
+                <span className="id-virar-texto" aria-hidden="true">{t.virarProjeto}</span>
               </Button>
             )}
           </li>
@@ -77,8 +81,8 @@ export function MuralIdeias({ ideias, etiquetas, aoAbrir }: Props) {
         const cor = corDaIdeia(i, etiquetas);
         return (
           <li key={i.id}>
-            <Button className={cor ? `cartao mural-cartao borda-${cor}` : "cartao mural-cartao"} onPress={() => aoAbrir(i)} aria-label={t.abrir(i.texto)}>
-              <span className="quebra ideia-texto">{i.texto}</span>
+            <Button className={cor ? `mural-cartao id-mural borda-${cor}` : "mural-cartao id-mural"} onPress={() => aoAbrir(i)} aria-label={t.abrir(i.texto)}>
+              <span className="quebra id-texto">{cor && <span className="conta" style={{ "--cor": `var(--etq-${cor})` } as CSSProperties} aria-hidden="true" />} {i.texto}</span>
               {i.nota && <span className="texto-suave pequeno mural-nota">{textoSimples(i.nota)}</span>}
               <Detalhes ideia={{ ...i, nota: "" }} etiquetas={etiquetas} />
             </Button>

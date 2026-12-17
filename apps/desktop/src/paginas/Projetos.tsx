@@ -1,8 +1,10 @@
-import { ChevronRight, Eye, Plus } from "../icones";
+import { CheckCircle2, Eye, FolderKanban, Pause, Plus, RefreshCw } from "../icones";
 import { DndContext, DragOverlay, PointerSensor, TouchSensor, useDraggable, useSensor, useSensors, type DragEndEvent, type DragStartEvent } from "@dnd-kit/core";
 import { arrayMove, rectSortingStrategy, SortableContext } from "@dnd-kit/sortable";
 import { useEffect, useRef, useState } from "react";
 import { useRecado } from "../app/Recado";
+import { Astro } from "../app/secoes";
+import { AnelProgresso } from "../projetos/Anel";
 import { Button, Form, ToggleButton, ToggleButtonGroup } from "react-aria-components";
 import { LinhaDoTempo } from "../projetos/LinhaDoTempo";
 import { api, type EstadoProjeto, type PastaProjeto, type Projeto } from "../api";
@@ -38,7 +40,7 @@ function useSensoresPastas() {
 function LinhaProjetoArrastavel({ id, children }: { id: string; children: React.ReactNode }) {
   const { setNodeRef, listeners, isDragging } = useDraggable({ id: idArrasteProjeto(id) });
   return (
-    <li ref={setNodeRef} {...ouvintesNaCaptura(listeners)} className="projeto-linha" data-arrastando={isDragging || undefined}>
+    <li ref={setNodeRef} {...ouvintesNaCaptura(listeners)} className="linha dupla pj-linha" data-arrastando={isDragging || undefined}>
       {children}
     </li>
   );
@@ -179,16 +181,22 @@ export function Projetos({ aoAbrir: abrirProjeto }: { aoAbrir: (id: string) => v
       }}
     >
     <div className="pagina">
-      <h1>{t.titulo}</h1>
-      <p className="pagina-intro">{t.intro} {t.dicaVisoes}</p>
-      <div className="botoes">
+      <div className="cabeca">
+        <div>
+          <h1>{t.titulo}</h1>
+          <p className="pagina-intro">{t.intro} {t.dicaVisoes}</p>
+        </div>
         <Button className="botao principal" onPress={() => setCriando(true)}>
           <Plus aria-hidden="true" size="1.1em" /> {t.novo}
         </Button>
-        <span className="texto-suave">{t.resumo(ativos, limite, emUso)}</span>
       </div>
-      <details className="limite-inline">
-        <summary>{t.mudarLimite}</summary>
+      {/* Quantos projetos estão tocando, num anel; a mesma linha abre "Mudar o limite". */}
+      <details className="limite-inline pj-limite">
+        <summary>
+          <AnelProgresso feito={ativos} total={limite} numero={ativos} grande />
+          <span className="pj-limite-txt">{t.resumo(ativos, limite, emUso)}</span>
+          <span className="pj-limite-mudar">{t.mudarLimite}</span>
+        </summary>
         <SeletorLimite
           valor={limite}
           aoMudar={async (n) => {
@@ -256,13 +264,13 @@ export function Projetos({ aoAbrir: abrirProjeto }: { aoAbrir: (id: string) => v
         const lista = visiveis.filter((p) => p.estado === g);
         if ((g === "concluido" || g === "em_uso") && lista.length === 0) return null;
         return (
-          <section key={g} className="grupo largura-leitura" aria-labelledby={`grupo-${g}`}>
+          <section key={g} className="bloco pj-grupo" aria-labelledby={`grupo-${g}`}>
             <h2 id={`grupo-${g}`}>{t.grupos[g]}</h2>
             {g === "em_uso" && <p className="texto-suave grupo-ajuda">{t.ajudaEmUso}</p>}
             {lista.length === 0 ? (
-              <p className="texto-suave">{t.vazioGrupo[g]}</p>
+              <p className="linha vazia">{t.vazioGrupo[g]}</p>
             ) : (
-              <ul className="lista-cartoes">
+              <ul className="pj-lista">
                 {lista.map((p) => (
                   <LinhaProjetoArrastavel key={p.id} id={p.id}>
                     <CartaoProjeto projeto={p} aoAbrir={() => aoAbrir(p.id)} />
@@ -318,36 +326,27 @@ export function CartaoProjeto({ projeto: p, aoAbrir }: { projeto: Projeto; aoAbr
   const pausa = linhaPausa(p);
   const olhar = horaDeOlhar(p);
   const emUso = p.estado === "em_uso" ? t.emUsoDesde(haQuanto(p.revisadoEm ?? p.alteradoEm)) : null;
+  const contexto = pausa ?? emUso ?? (proximo ? t.proximo(proximo) : t.semProximo);
+  // O estado aparece no ícone do planeta (não só na cor): pausa, em uso, concluído.
+  const icone = p.estado === "pausado" ? Pause : p.estado === "em_uso" ? RefreshCw : p.estado === "concluido" ? CheckCircle2 : FolderKanban;
   return (
     <Button
-      className={`cartao compacto cartao-projeto projeto-${p.estado}${olhar ? " hora-de-olhar" : ""}`}
+      className={`abre pj-projeto projeto-${p.estado}`}
       onPress={aoAbrir}
       aria-label={`${t.abrir}: ${p.titulo}${olhar ? `. ${t.horaDeOlhar}` : ""}`}
     >
-      <span className="cartao-projeto-texto">
-        <span className="cartao-projeto-titulo quebra">{p.titulo}</span>
+      <Astro secao="projetos" icone={icone} cor={p.estado === "pausado" || p.estado === "concluido" ? "var(--cor-texto-suave)" : undefined} />
+      <span className="linha-txt">
+        <span className="pj-titulo quebra">{p.titulo}</span>
         {olhar && (
           <span className="aviso-olhar">
             <Eye aria-hidden="true" size="1em" /> {t.horaDeOlhar}
           </span>
         )}
-        {pausa ? (
-          <span className="projeto-contexto quebra">{pausa}</span>
-        ) : emUso ? (
-          <span className="projeto-contexto quebra">{emUso}</span>
-        ) : (
-          <span className={proximo ? "projeto-contexto quebra" : "texto-suave"}>{proximo ? t.proximo(proximo) : t.semProximo}</span>
-        )}
-        <span className="projeto-progresso">
-          {p.tarefasTotal > 0 && (
-            <span className="projeto-progresso-trilho" aria-hidden="true">
-              <span className="projeto-progresso-feito" style={{ width: `${(p.tarefasFeitas / p.tarefasTotal) * 100}%` }} />
-            </span>
-          )}
-          <span className="texto-suave pequeno">{t.progresso(p.tarefasFeitas, p.tarefasTotal)}</span>
-        </span>
+        <small className="quebra">{contexto}</small>
+        <small>{t.progresso(p.tarefasFeitas, p.tarefasTotal)}</small>
       </span>
-      <ChevronRight aria-hidden="true" size="1.2em" className="cartao-projeto-seta" />
+      {p.tarefasTotal > 0 && <AnelProgresso feito={p.tarefasFeitas} total={p.tarefasTotal} />}
     </Button>
   );
 }
