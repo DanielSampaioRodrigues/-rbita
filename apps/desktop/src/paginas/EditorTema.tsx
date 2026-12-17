@@ -2,7 +2,8 @@ import { ajustarPaleta, CHAVES_PALETA, conferirPaleta, variaveisDaPaleta, type P
 import { CriarTemaIa } from "../ia/CriarTemaIa";
 import { DesenharIconesIa } from "../ia/DesenharIconesIa";
 import { Segmentado } from "../componentes/Segmentado";
-import { EstiloIconesLocal, Check, TriangleAlert, Wand2, CalendarDays, FolderKanban, Home } from "../icones";
+import { EstiloIconesLocal, Check, TriangleAlert, Wand2 } from "../icones";
+import { Astro } from "../app/secoes";
 import { useEffect, useId, useState } from "react";
 import { api, type EstadoIa } from "../api";
 import { Button, ToggleButton, ToggleButtonGroup } from "react-aria-components";
@@ -58,9 +59,9 @@ function Previa({ paleta, cantos, sombra, icones }: { paleta: Paleta; cantos: nu
     <EstiloIconesLocal.Provider value={icones}>
     <div className="previa-tema" style={estilo} aria-label={t.previa} role="img" data-icones-efeito={icones.efeito ?? "nenhum"}>
       <div className="previa-tema-lateral">
-        <span className="previa-tema-item ativo com-icone"><Home aria-hidden="true" size="1em" /> Início</span>
-        <span className="previa-tema-item com-icone"><FolderKanban aria-hidden="true" size="1em" /> Projetos</span>
-        <span className="previa-tema-item com-icone"><CalendarDays aria-hidden="true" size="1em" /> Agenda</span>
+        {(["inicio", "caderno", "agenda", "projetos"] as const).map((sec, i) => (
+          <span key={sec} className={i === 0 ? "aparencia-previa-lugar atual" : "aparencia-previa-lugar"}><Astro secao={sec} pequeno /></span>
+        ))}
       </div>
       <div className="previa-tema-conteudo">
         <div className="cartao compacto">

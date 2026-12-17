@@ -160,11 +160,17 @@
 @media (max-width: 600px) { .hobbies-abrir { display: none; } }
 
 /* O quadro de um hobby: barra em pílulas numa fileira, cartões sem sombra. */
-.quadro-hobby .leitor-barra { flex-wrap: nowrap; gap: var(--espaco-2); padding: var(--espaco-2) var(--espaco-3); border-bottom: 1px solid var(--cor-borda); }
+.quadro-hobby .leitor-barra { flex-wrap: wrap; gap: var(--espaco-2); padding: var(--espaco-2) var(--espaco-3); border-bottom: 1px solid var(--cor-borda); }
 .quadro-hobby .leitor-titulo { flex: 0 1 auto; min-width: 5rem; display: inline-flex; align-items: center; gap: 0.4rem; font-family: var(--fonte-titulo); font-size: 1.1rem; }
-.quadro-hobby .leitor-controles { flex: 1; min-width: 0; flex-wrap: nowrap; justify-content: flex-end; overflow-x: auto; padding: 0.25rem; scrollbar-width: none; }
-.quadro-hobby .leitor-controles::-webkit-scrollbar { display: none; }
+/* Os botões cabem ao lado do nome quando há espaço e descem para a linha de baixo quando não há. No celular, rolam de lado. */
+.quadro-hobby .leitor-controles { flex: 1 1 auto; min-width: 0; flex-wrap: wrap; justify-content: flex-start; padding: 0.25rem; }
+.quadro-hobby .leitor-controles > :first-child { margin-left: auto; }
 .quadro-hobby .leitor-controles > * { flex: none; }
+@media (max-width: 700px) {
+  .quadro-hobby .leitor-controles { flex: 1 1 100%; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .quadro-hobby .leitor-controles::-webkit-scrollbar { display: none; }
+  .quadro-hobby .leitor-controles > :first-child { margin-left: 0; }
+}
 .quadro-hobby .quadro-dica { border-bottom: none; }
 .quadro-hobby .quadro-desenho-barra { border-bottom: 1px solid var(--cor-borda); background: none; }
 .quadro-hobby .hobby-vazio { padding: 0 var(--espaco-4); border: none; border-radius: 0; background: none; }
@@ -175,3 +181,7 @@
 .quadro-hobby .quadro-redimensiona::after { content: ""; position: absolute; right: 0.3rem; bottom: 0.3rem; width: 0.55rem; height: 0.55rem; border-right: 2px solid var(--cor-borda-controle); border-bottom: 2px solid var(--cor-borda-controle); border-bottom-right-radius: 3px; }
 .hobby-amostra-botao { border-radius: var(--canto); }
 .hobby-amostra-botao[aria-pressed="true"] { border-color: var(--cor-texto); }
+
+/* Cartão de texto em edição: cresce para caber a barra de formatar e o botão de salvar. */
+.quadro-cartao-livre:has(.quadro-texto-editor) { min-width: min(24rem, 88vw); height: auto !important; min-height: 14rem; z-index: 5; }
+.quadro-cartao-livre:has(.quadro-texto-editor) .quadro-cartao-corpo { overflow: visible; }

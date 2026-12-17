@@ -1,3 +1,27 @@
+O desenho leve chegou a todas as telas. Na versão passada só a entrada (Hoje, a barra e o "Mais") tinha a cara nova; por dentro, vários espaços ainda eram os antigos. Agora é tudo igual. Nada do que você guardou muda.
+
+- **Listas em linhas, sem caixas**: Projetos, Ideias, Estudos, Leitura, Hobbies, Saúde, Dinheiro, Rotinas, Agenda, Foco, Minha organização, Aparência e Ajustes perderam os cartões com borda e sombra. Cada coisa virou uma linha, separada por um fio fino, com um círculo colorido do espaço.
+
+- **Anéis no lugar de barras**: o progresso de um projeto, a média de uma matéria, os passos de uma rotina e o resumo do mês em Dinheiro aparecem num anel fino.
+
+- **Abas e botões iguais em todo lugar**: as abas viraram pílulas (Saúde, Estudos, Aparência) e os botões têm o mesmo formato em todas as telas.
+
+- **Calendários limpos**: o mês da Agenda e o calendário das tarefas de um projeto são uma grade de fios; o dia de hoje é um círculo cor de sol.
+
+- **Gráficos do Dinheiro consertados**: em "Entender", as barras de "Total por mês" saíam empilhadas uma embaixo da outra. Agora ficam lado a lado, e a pizza virou um anel.
+
+- **Primeira vez, avisos e janelas**: escolher os espaços ao abrir o Órbita pela primeira vez, o aviso de versão nova e as janelas de formulário seguem o mesmo desenho. Os rótulos pequenos não ficam mais em LETRAS MAIÚSCULAS.
+
+- **Pastas do Caderno**: a pasta deixou de ter relevo e brilho; é uma figura chapada, como os outros ícones.
+
+- **Quadro de um hobby**: o cartão de texto cresce enquanto você escreve, para a barra de formatar e o botão de salvar caberem.
+
+- **Um texto corrigido** em Ajustes > IA: ele dizia que o Órbita avisa antes de enviar dados de saúde a uma IA de fora. Esse aviso foi tirado em novembro; o texto agora diz o que acontece de verdade.
+
+---
+
+<!-- Abaixo: o que veio na 0.56.0. -->
+
 O Órbita ficou mais leve. Nada do que você escreveu ou guardou muda: seus cadernos, projetos, compromissos e ajustes continuam onde estão. O que mudou foi a cara e o caminho para chegar nas coisas.
 
 - **Abre em "Hoje"**: a primeira tela mostra o seu dia num anel de 24 horas. O sol marca a hora de agora, os compromissos são arcos, e a noite fica pontilhada. Ao lado: o que vem hoje, o que você pode continuar de onde parou e como está a sua energia.

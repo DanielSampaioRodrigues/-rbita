@@ -53,7 +53,8 @@ Já existem: estante em prateleiras, leitor de EPUB e PDF com fontes e cores, su
   - Caderno aberto claro de dia: dá para ler os botões? A caneta continua igual?
   - Noite (tema escuro) e baixo estímulo: alguma tela ficou com letra apagada?
   - O céu em 3D em Mais: abre e o botão "Hoje" volta?
-- [ ] **Desenho leve, o que ficou de fora da 0.56.0:** o miolo de Projetos, Estudos, Leitura, Ideias e Ajustes ainda usa os cartões antigos (só cores e botões novos); arrastar para ordenar a barra; cores do céu 3D.
+- [ ] **Testes da 0.57.0 (desenho leve em todas as telas, 17/12/2026)**, no iPad e no Windows. Só foi testado em simulação (claro, escuro, celular e baixo estímulo), com mouse: olhar cada espaço com os dados de verdade; arrastar (tarefas no quadro, cartões da Organização, capas entre prateleiras) com dedo e caneta; os gráficos de Dinheiro > Entender; o quadro de um hobby.
+- [ ] **Desenho leve, o que ficou de fora da 0.57.0:** arrastar para ordenar a barra; cores do céu 3D; leitor de livro e conversa com a IA não foram revistos.
 - [ ] **Testes da 0.55.0 (publicada em 24/11/2026)**, no iPad e no Windows:
   - Caderno aberto: a folha ocupa a tela? A barra de cima, a pílula de opções e o contador atrapalham a escrita em algum canto?
   - Caneta de verdade (Apple Pencil): rabiscar apaga? Apaga sem querer com letra cursiva ou hachura? (Só foi testado com mouse simulado.)

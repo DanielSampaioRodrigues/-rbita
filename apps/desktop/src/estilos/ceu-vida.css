@@ -239,3 +239,24 @@
 .foco-salvo-iniciar[data-hovered] .foco-salvo-nome { text-decoration: underline; }
 .foco-salvo-texto { gap: 0.05rem; }
 .foco-salvo-nome { font-weight: 600; }
+
+/* ============ Dinheiro: os gráficos de Entender ============ */
+.graficos-lado-a-lado { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: var(--espaco-6) var(--espaco-6); align-items: start; }
+.graficos-lado-a-lado > div { min-width: 0; }
+.graficos-lado-a-lado > div:last-child { grid-column: 1 / -1; }
+.graficos-lado-a-lado .campo-rotulo { margin: 0 0 var(--espaco-3); }
+.grafico-pizza { flex-wrap: nowrap; align-items: center; gap: var(--espaco-4); }
+.grafico-pizza > svg { flex: none; width: 7.5rem; height: 7.5rem; }
+.grafico-legenda { min-width: 0; }
+.grafico-legenda .linha-ajuste { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 var(--espaco-3); min-height: 0; padding: var(--espaco-1) 0; border: none; }
+.grafico-legenda .etiqueta-chip { padding: 0; border: none; background: none; }
+.grafico-legenda .texto-suave { font-size: 0.9rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* As barras do mês: colunas finas, de canto redondo, com o mês embaixo. */
+.grafico-barras { list-style: none; margin: 0; padding: 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--espaco-2); align-items: end; }
+.grafico-barras li { display: grid; gap: var(--espaco-1); justify-items: center; min-width: 0; }
+.grafico-barras .grafico-coluna { max-width: 1.4rem; height: 7.5rem; border-radius: 999px; overflow: hidden; }
+.grafico-barras .grafico-barra { border-radius: 999px; }
+.grafico-linha svg { height: 8rem; overflow: visible; }
+@media (max-width: 560px) {
+  .grafico-pizza { flex-wrap: wrap; }
+}

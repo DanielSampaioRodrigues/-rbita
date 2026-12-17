@@ -155,3 +155,24 @@
 .org-cartao.fantasma { opacity: 0.4; border: none; }
 .org-cartao.flutuando { box-shadow: 0 0 0 2px var(--cor-texto); }
 .pj-situacao .etiqueta-estado { margin: 0; align-self: center; }
+
+/* ============ Tarefas do projeto: linha do tempo e calendário ============ */
+/* Calendário das tarefas: a mesma grade de fios da Agenda, sem caixinhas. */
+.mes:not(.agenda *) { gap: 0; border-bottom: 1px solid var(--cor-borda); }
+.mes:not(.agenda *) .mes-linha { gap: 0; }
+.mes:not(.agenda *) .mes-cabecalho { padding: var(--espaco-1) var(--espaco-2) var(--espaco-2); }
+.mes:not(.agenda *) .mes-dia { min-height: 5.5rem; border: none; border-top: 1px solid var(--cor-borda); border-radius: 0; background: none; box-shadow: none; }
+.mes:not(.agenda *) .mes-dia + .mes-dia { border-left: 1px solid var(--cor-borda); }
+.mes:not(.agenda *) .mes-numero { display: inline-grid; place-items: center; align-self: flex-start; min-width: 1.9em; height: 1.9em; margin: -0.2em 0 2px -0.2em; border-radius: 999px; font-family: var(--fonte-titulo); font-weight: 700; font-variant-numeric: tabular-nums; }
+.mes:not(.agenda *) .mes-dia.fora .mes-numero { font-weight: 500; color: var(--cor-texto-suave); }
+.mes:not(.agenda *) .mes-dia.hoje .mes-numero { background: var(--cor-sol); color: var(--cor-sobre-sol); }
+.mes:not(.agenda *) .mes-evento { --ev: var(--c-projetos); display: block; padding: 0; border: none; border-radius: 0; background: none; font-size: 0.82rem; text-align: left; }
+.mes:not(.agenda *) .mes-evento.prazo { --ev: var(--cor-atencao); }
+.mes:not(.agenda *) .mes-evento::before { content: ""; display: inline-block; width: 0.5rem; height: 0.5rem; margin-right: 0.35rem; border-radius: 50%; background: var(--ev); }
+.mes:not(.agenda *) .mes-evento.tarefa[data-hovered] { text-decoration: underline; }
+/* Listas ligadas (tarefas sem prazo, coisas ligadas): linhas com fio. */
+.lista-ligadas { gap: 0; border-top: 1px solid var(--cor-borda); }
+.lista-ligadas li { min-height: 3.4rem; padding: var(--espaco-2) var(--espaco-1); border: none; border-bottom: 1px solid var(--cor-borda); border-radius: 0; }
+/* Etiqueta nova, dentro da janela: sem caixa, só um fio em cima. */
+.nova-etiqueta, .org-nova-etiqueta { margin-top: var(--espaco-3); padding: var(--espaco-3) 0 0; border: none; border-top: 1px solid var(--cor-borda); border-radius: 0; }
+.nova-etiqueta > legend { font-family: var(--fonte-titulo); font-weight: 700; }

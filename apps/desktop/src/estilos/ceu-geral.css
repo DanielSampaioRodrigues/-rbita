@@ -36,7 +36,9 @@
 .cartao > .aparencia-secao-topo + * { margin-top: var(--espaco-1); }
 .aparencia-secao-icone { border-radius: 50%; background: color-mix(in srgb, var(--c-aparencia) 17%, var(--cor-fundo)); color: color-mix(in srgb, var(--c-aparencia) 74%, var(--cor-texto)); }
 .opcao-tema, .opcao-cartao { border-radius: var(--canto-grande); box-shadow: none; }
-.previa-tema { border-radius: var(--canto-grande); box-shadow: none; }
+.previa-tema { grid-template-columns: 3.6rem minmax(0, 1fr); border-radius: var(--canto-grande); box-shadow: none; }
+.previa-tema-lateral { justify-items: center; gap: 0.55rem; padding: var(--espaco-3) 0; border-right: none; background: var(--cor-superficie-alternativa); }
+.previa-tema-conteudo { display: grid; align-content: center; padding: var(--espaco-4); }
 .aparencia-baixo-estimulo { border: none; border-radius: 0; background: none; padding: var(--espaco-3) 0; border-top: 1px solid var(--cor-borda); }
 
 /* ---------- Ajustes ---------- */
@@ -82,3 +84,35 @@
 :root[data-baixo-estimulo="true"] .aparencia-previa-lugar.atual .astro { color: var(--cor-fundo); }
 .aparencia-previa-titulo { font-family: var(--fonte-titulo); }
 .aparencia-secao-topo + .aparencia-baixo-estimulo { border-top: none; }
+
+/* ---------- Avisos no alto (transição de compromisso, versão nova) ---------- */
+.aviso-transicao { margin: var(--espaco-3) var(--espaco-5) 0; padding: var(--espaco-2) var(--espaco-2) var(--espaco-2) var(--espaco-4); border: none; border-radius: 999px; background: var(--cor-superficie-alternativa); box-shadow: none; color: var(--cor-texto); }
+.aviso-transicao .botao { min-height: 2.5rem; }
+@media (max-width: 700px) {
+  .aviso-transicao { flex-wrap: wrap; margin-inline: var(--espaco-3); padding: var(--espaco-3); border-radius: var(--canto-grande); }
+  .aviso-transicao p { flex: 1 1 60%; }
+}
+
+/* ---------- Pastas: chapadas, sem relevo, brilho nem sombra ---------- */
+.pasta3d-frente { fill: var(--pasta-cor); }
+.pasta3d-fundo { fill: var(--pasta-escura); }
+.pasta3d-sombra, .pasta3d-brilho { display: none; }
+.pasta3d-papel { stroke: none; }
+.caderno-pasta-fig:hover .pasta3d, .pasta-projeto[data-hovered] .pasta3d { filter: none; opacity: 0.88; }
+
+/* ---------- Rótulos pequenos: sem caixa alta em lugar nenhum ---------- */
+.org-det-subtitulo, .fita-fontes-titulo, .sinc-topo-passo, .sinc-etapa-agora { text-transform: none; letter-spacing: 0; }
+.org-det-subtitulo { font-size: 0.88rem; }
+
+/* ---------- Avisos calmos: bloco suave, sem faixa lateral ---------- */
+.aparencia-aviso { border: none; border-radius: var(--canto-grande); background: var(--cor-superficie-alternativa); }
+.org-det-arquivado { border-radius: var(--canto-grande); box-shadow: none; }
+
+/* ---------- Vazios e caixas de apoio: frase calma ou bloco suave, sem tracejado ---------- */
+.plano-vazia, .prateleira-vazia, .ideias-vazio, .leitura-vazia { padding: var(--espaco-3) var(--espaco-1); border: none; border-radius: 0; background: none; text-align: left; color: var(--cor-texto-suave); }
+.chave-palavras, .caderno-importar { border: none; border-radius: var(--canto-grande); background: var(--cor-superficie-alternativa); }
+
+/* No celular, a escolha em pílulas pode quebrar em duas linhas: o canto fica menor para não parecer um balão. */
+@media (max-width: 560px) {
+  .segmentado { border-radius: 1.5rem; }
+}

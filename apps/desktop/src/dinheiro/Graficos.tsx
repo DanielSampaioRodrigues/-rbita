@@ -20,6 +20,8 @@ export function Pizza({ linhas }: { linhas: LinhaTabela[] }) {
         {fatias.map((f) => (
           <path key={f.label} d={f.d} style={{ fill: `var(--etq-${f.cor})` }} stroke="var(--cor-fundo)" strokeWidth="1" />
         ))}
+        {/* O miolo vazado faz da pizza um anel, como o resto do Órbita. */}
+        <circle cx="60" cy="60" r="36" fill="var(--cor-fundo)" />
       </svg>
       <ul className="lista-simples sem-marcador grafico-legenda">
         {fatias.map((f) => (
@@ -49,8 +51,9 @@ export function LinhaPorMes({ meses, totaisMes }: { meses: string[]; totaisMes: 
     <div className="grafico-linha">
       <svg viewBox="0 0 100 100" preserveAspectRatio="none" role="img" aria-label={`${t.linhaRotulo}. ${resumo}`}>
         <path d={caminho} fill="none" stroke="var(--cor-destaque)" strokeWidth="1.5" strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+        {/* Pontos como traços de comprimento zero: ficam redondos mesmo com o gráfico esticado. */}
         {pts.map((p) => (
-          <circle key={p.mes} cx={px(p)} cy={py(p)} r="1.8" fill="var(--cor-destaque)" vectorEffect="non-scaling-stroke" />
+          <path key={p.mes} d={`M ${px(p)} ${py(p)} h 0`} fill="none" stroke="var(--cor-destaque)" strokeWidth="7" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
         ))}
       </svg>
       <ol className="grafico-linha-meses" aria-hidden="true">
