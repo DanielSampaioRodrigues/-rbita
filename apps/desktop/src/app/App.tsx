@@ -36,7 +36,7 @@ import { ProvedorImersivo } from "./Imersivo";
 import { PaginaLeitura } from "../leitura/Leitura";
 import { AvisosDeTransicao } from "./Avisos";
 import { Ideias } from "../paginas/Ideias";
-import { Inicio } from "../paginas/Inicio";
+import { Hoje } from "../paginas/Hoje";
 import { Projeto } from "../paginas/Projeto";
 import { Projetos } from "../paginas/Projetos";
 import { TAMANHOS } from "../preferencias";
@@ -45,6 +45,7 @@ import { textos } from "../textos/pt-BR";
 import { Captura } from "./Captura";
 import { JanelaAtalhos } from "./JanelaAtalhos";
 import { InstalarCartao } from "./InstalarCartao";
+import { Mais } from "./Mais";
 import { Moldura, type Lugar, type Secao } from "./Moldura";
 import { ProvedorRecado } from "./Recado";
 import { ProvedorAtualizacao } from "../atualizacao/atualizacao";
@@ -57,7 +58,7 @@ export function App() {
   const [falha, setFalha] = useState<string | null>(null);
   // Histórico de lugares, para as setas de voltar e avançar (como num navegador).
   const [historico, setHistorico] = useState<{ lugares: Lugar[]; posicao: number }>({ lugares: [{ secao: "inicio", projeto: null }], posicao: 0 });
-  const { secao, projeto: projetoAberto } = historico.lugares[historico.posicao];
+  const { secao, projeto: projetoAberto, tela: telaExtra } = historico.lugares[historico.posicao];
   const [atalhosAbertos, setAtalhosAbertos] = useState(false);
   const [capturando, setCapturando] = useState(false);
   const [planoCrise, setPlanoCrise] = useState(false);
@@ -93,7 +94,7 @@ export function App() {
   const navegar = useCallback((lugar: Lugar) => {
     setHistorico(({ lugares, posicao }) => {
       const atual = lugares[posicao];
-      if (atual.secao === lugar.secao && atual.projeto === lugar.projeto) return { lugares, posicao };
+      if (atual.secao === lugar.secao && atual.projeto === lugar.projeto && atual.tela === lugar.tela) return { lugares, posicao };
       // Ir para um lugar novo descarta o "avançar", como num navegador. Guarda no máximo 50.
       const novos = [...lugares.slice(0, posicao + 1), lugar].slice(-50);
       return { lugares: novos, posicao: novos.length - 1 };
@@ -101,10 +102,11 @@ export function App() {
   }, []);
   const irPara = useCallback((s: Secao) => navegar({ secao: s, projeto: null }), [navegar]);
   const abrirProjeto = useCallback((id: string) => navegar({ secao: "projetos", projeto: id }), [navegar]);
+  // "Mais" (todos os espaços) e o céu em 3D são telas à parte, fora da lista de espaços.
+  const irParaMais = useCallback(() => navegar({ secao: "inicio", projeto: null, tela: "mais" }), [navegar]);
+  const irParaCeu = useCallback(() => navegar({ secao: "inicio", projeto: null, tela: "ceu" }), [navegar]);
   const voltar = useCallback(() => setHistorico((h) => ({ ...h, posicao: Math.max(0, h.posicao - 1) })), []);
   const avancar = useCallback(() => setHistorico((h) => ({ ...h, posicao: Math.min(h.lugares.length - 1, h.posicao + 1) })), []);
-  // Pular direto para uma das últimas telas (pela lista entre as setas).
-  const irParaPosicao = useCallback((i: number) => setHistorico((h) => ({ ...h, posicao: Math.max(0, Math.min(h.lugares.length - 1, i)) })), []);
 
   // Botões de voltar e avançar do mouse.
   useEffect(() => {
@@ -117,8 +119,6 @@ export function App() {
   }, [voltar, avancar]);
 
   const [paleta, setPaleta] = useState(false);
-  // Céu aberto a pedido de dentro do baixo estímulo: vale até fechar o app ou tocar em "Lista".
-  const [ceuCalmo, setCeuCalmo] = useState(false);
   const pedirCaptura = useCallback(() => {
     if (aberto) setCapturando(true);
     else capturaPendente.current = true;
@@ -226,10 +226,12 @@ export function App() {
     else if (secao === "caderno") pagina = <PaginaCaderno />;
     else if (secao === "aparencia") pagina = <Aparencia />;
     else if (secao === "ajustes") pagina = <Ajustes modo={situacao.modo} temSenha={situacao.temSenha} aoMudarSeguranca={atualizar} aoRestaurar={aoAbrir} />;
-    else if (temWebGL() && (prefs.baixoEstimulo ? ceuCalmo : prefs.orbita.inicio))
-      // No baixo estímulo o céu só abre a pedido (botão no Início em lista), parado e com menos efeitos, e só nesta sessão.
-      pagina = <Suspense fallback={null}><Orbita key={prefs.baixoEstimulo ? "calmo" : "ceu"} calmo={prefs.baixoEstimulo} aoLista={() => setCeuCalmo(false)} aoIr={irPara} aoAbrirProjeto={abrirProjeto} aoCapturar={pedirCaptura} aoBuscar={() => setPaleta(true)} /></Suspense>;
-    else pagina = <Inicio aoCapturar={pedirCaptura} aoAbrirProjeto={abrirProjeto} aoIr={irPara} aoLigarBaixa={() => mudar({ baixaEnergia: true })} aoVerCeuCalmo={temWebGL() ? () => setCeuCalmo(true) : undefined} />;
+    else if (telaExtra === "mais")
+      pagina = <Mais aoIr={irPara} aoCeu={temWebGL() ? irParaCeu : undefined} aoVerAtalhos={() => setAtalhosAbertos(true)} aoBloquear={() => void bloquear()} />;
+    else if (telaExtra === "ceu" && temWebGL())
+      // O céu em 3D deixou de ser a entrada (0.56.0): abre só a pedido, por "Mais". No baixo estímulo, parado e com menos efeitos.
+      pagina = <Suspense fallback={null}><Orbita key={prefs.baixoEstimulo ? "calmo" : "ceu"} calmo={prefs.baixoEstimulo} aoLista={() => irPara("inicio")} aoIr={irPara} aoAbrirProjeto={abrirProjeto} aoCapturar={pedirCaptura} aoBuscar={() => setPaleta(true)} /></Suspense>;
+    else pagina = <Hoje aoAbrirProjeto={abrirProjeto} aoIr={irPara} aoLigarBaixa={() => mudar({ baixaEnergia: true })} />;
     tela = (
       <ProvedorAtualizacao procurarAoAbrir={prefs.procurarAtualizacao}>
        <ProvedorSincronia>
@@ -247,8 +249,12 @@ export function App() {
             ) : (
               <Moldura
                 secao={secao}
+                tela={telaExtra}
                 aoEscolherSecao={irPara}
-                navegacao={{ podeVoltar: historico.posicao > 0, podeAvancar: historico.posicao < historico.lugares.length - 1, voltar, avancar, lugares: historico.lugares, posicao: historico.posicao, irParaPosicao }} aoVerAtalhos={() => setAtalhosAbertos(true)} aoBloquear={bloquear} aoCapturar={pedirCaptura} aoBuscar={() => setPaleta(true)}>
+                aoMais={irParaMais}
+                aoCapturar={pedirCaptura}
+                aoBuscar={() => setPaleta(true)}
+                navegacao={{ podeVoltar: historico.posicao > 0, podeAvancar: historico.posicao < historico.lugares.length - 1, voltar, avancar }}>
                 <AvisosDeTransicao config={prefs.avisos} aberto={aberto} />
                 <AvisoAtualizacao />
                 <InstalarCartao />

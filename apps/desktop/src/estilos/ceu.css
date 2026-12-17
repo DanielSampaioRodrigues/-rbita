@@ -1,0 +1,243 @@
+/*
+  O céu de dia e de noite: o desenho do Órbita desde a 0.56.0 (aprovado por Dan em 17/12/2026,
+  a partir do protótipo "Órbita anel do dia").
+
+  Ideias que seguram o desenho:
+  - a trilha de planetas de um lado (embaixo em tela estreita) e o campo de anotar no alto;
+  - o sol (--cor-sol) marca o "agora" e a ação principal do momento; é a única cor forte fixa;
+  - cada espaço tem a sua cor (--c-<espaço>), usada só no planeta e nos arcos dele;
+  - linhas finas no lugar de caixas com sombra; botões e trocas em forma de pílula;
+  - títulos na Bricolage Grotesque; o texto continua na fonte de leitura que a pessoa escolheu.
+  Este arquivo é carregado por último e ajusta o que os outros definem.
+*/
+:root {
+  --fonte-titulo: "Bricolage Grotesque Variable", var(--fonte-texto);
+  --cor-sol: #eb9a1f; --cor-sol-suave: #fbe4bb; --cor-sobre-sol: #1a1405;
+  --c-inicio: #eb9a1f; --c-caderno: #3d73c9; --c-agenda: #c2483f; --c-projetos: #3c8f5a; --c-ideias: #c99212;
+  --c-rotinas: #8a6f4a; --c-foco: #5b6b86; --c-organizacao: #2f86a8; --c-saude: #c7507f; --c-dinheiro: #7a5cc2;
+  --c-estudos: #2f9488; --c-leitura: #c96a2b; --c-hobbies: #b254b0; --c-energia: #c7507f; --c-cuidado: #c7507f;
+  --c-aparencia: #5f6a86; --c-ajustes: #5f6a86; --c-app: #5f6a86; --c-ceu: #3d4f96;
+  /* Compromisso sem cor escolhida: azul calmo (vermelho no anel inteiro pesava). */
+  --cor-evento: #4a67c9;
+  --largura-trilha: 6rem;
+}
+:root[data-modo="escuro"] { --cor-sol: #f5b24c; --cor-sol-suave: #3b2f17; --cor-evento: #8ea4f0; }
+/* Baixo estímulo: sem cores fortes. O sol e os planetas ficam em tons do próprio tema. */
+:root[data-baixo-estimulo="true"] {
+  --cor-evento: var(--cor-texto-suave);
+  --cor-sol: color-mix(in srgb, var(--cor-texto-suave) 78%, var(--cor-fundo)); --cor-sol-suave: color-mix(in srgb, var(--cor-texto-suave) 22%, var(--cor-fundo)); --cor-sobre-sol: var(--cor-fundo);
+  --c-inicio: var(--cor-texto-suave); --c-caderno: var(--cor-texto-suave); --c-agenda: var(--cor-texto-suave); --c-projetos: var(--cor-texto-suave); --c-ideias: var(--cor-texto-suave);
+  --c-rotinas: var(--cor-texto-suave); --c-foco: var(--cor-texto-suave); --c-organizacao: var(--cor-texto-suave); --c-saude: var(--cor-texto-suave); --c-dinheiro: var(--cor-texto-suave);
+  --c-estudos: var(--cor-texto-suave); --c-leitura: var(--cor-texto-suave); --c-hobbies: var(--cor-texto-suave); --c-energia: var(--cor-texto-suave); --c-cuidado: var(--cor-texto-suave);
+  --c-aparencia: var(--cor-texto-suave); --c-ajustes: var(--cor-texto-suave); --c-app: var(--cor-texto-suave); --c-ceu: var(--cor-texto-suave);
+}
+
+/* ---------- Tipos ---------- */
+h1, h2, h3, .janela-titulo { font-family: var(--fonte-titulo); letter-spacing: -0.012em; }
+h1 { font-size: 2.1rem; font-weight: 700; line-height: 1.08; letter-spacing: -0.02em; text-wrap: balance; }
+h2 { font-size: 1.2rem; font-weight: 700; }
+h3 { font-size: 1.05rem; font-weight: 700; }
+
+/* ---------- O planeta de cada espaço ---------- */
+.astro { flex: none; display: inline-grid; place-items: center; width: 2.4rem; height: 2.4rem; border-radius: 50%;
+  background: color-mix(in srgb, var(--cor, var(--c-app)) 17%, var(--cor-fundo)); color: color-mix(in srgb, var(--cor, var(--c-app)) 74%, var(--cor-texto)); }
+.astro.p { width: 1.85rem; height: 1.85rem; }
+
+/* ---------- A casca: trilha, faixa do alto e tela ---------- */
+.moldura { grid-template-columns: var(--largura-trilha) minmax(0, 1fr); }
+.trilha { display: flex; flex-direction: column; align-items: center; gap: var(--espaco-1); min-height: 0; overflow-y: auto;
+  padding: var(--espaco-4) var(--espaco-1) var(--espaco-3); padding-left: max(var(--espaco-1), env(safe-area-inset-left, 0px));
+  background: var(--cor-superficie-alternativa); border-right: 1px solid var(--cor-borda); }
+.trilha-marca { display: grid; place-items: center; margin-bottom: var(--espaco-3); color: var(--cor-texto); font-size: 1.7rem; }
+.lugar { display: grid; justify-items: center; gap: 0.3rem; width: 5rem; padding: 0.5rem 0.1rem 0.4rem; border: none; border-radius: var(--canto-grande); background: none;
+  color: var(--cor-texto-suave); font: inherit; font-size: 0.76rem; font-weight: 600; line-height: 1.15; text-align: center; cursor: pointer; }
+.lugar[data-hovered] { color: var(--cor-texto); }
+.lugar[aria-current="page"] { color: var(--cor-texto); }
+/* O lugar em que a pessoa está: o planeta acende e ganha uma órbita (não depende só da cor). */
+.lugar[aria-current="page"] .astro { background: var(--cor, var(--c-app)); color: #fff; box-shadow: 0 0 0 0.25rem var(--cor-superficie-alternativa), 0 0 0 0.375rem var(--cor-texto); }
+:root[data-baixo-estimulo="true"] .lugar[aria-current="page"] .astro { color: var(--cor-fundo); }
+.lugar-nome { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.trilha-fim { margin-top: auto; display: grid; justify-items: center; gap: var(--espaco-1); }
+
+.palco { display: flex; flex-direction: column; min-width: 0; min-height: 0; background: rgb(var(--cor-fundo-rgb) / var(--opacidade-paineis)); }
+.alto { flex: none; display: flex; align-items: center; gap: var(--espaco-1); padding: var(--espaco-2) var(--espaco-4); padding-right: max(var(--espaco-4), env(safe-area-inset-right, 0px)); border-bottom: 1px solid var(--cor-borda); }
+.alto .botao-icone { flex: none; width: 2.6rem; height: 2.6rem; border-radius: 50%; color: var(--cor-texto); }
+.alto .botao-icone[data-disabled] { opacity: 0.32; }
+.alto .botao-icone.ativo, .alto .botao-icone[aria-pressed="true"] { background: var(--cor-texto); color: var(--cor-fundo); }
+.anotar { flex: 1; min-width: 0; max-width: 40rem; display: flex; align-items: center; gap: 0.2rem; margin: 0 var(--espaco-2); padding: 0.2rem 0.2rem 0.2rem 1.1rem;
+  border: 1.5px solid var(--cor-borda); border-radius: 999px; background: var(--cor-superficie); }
+.anotar:focus-within { border-color: var(--cor-texto); }
+.anotar-campo { flex: 1; width: 100%; min-width: 0; min-height: 2.5rem; border: none; background: none; color: var(--cor-texto); font: inherit; letter-spacing: inherit; }
+.anotar-campo:focus { outline: none; }
+.anotar-campo::placeholder { color: var(--cor-texto-suave); opacity: 1; }
+.anotar-guardar { min-height: 2.5rem; white-space: nowrap; }
+.foco-mini { flex: none; background: var(--cor-sol); border-color: var(--cor-sol); color: var(--cor-sobre-sol); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.conteudo { flex: 1; min-height: 0; background: none; }
+
+/* Caderno aberto e céu: a trilha some e volta por cima, pelo botão de menu. */
+.moldura.imersivo { grid-template-columns: minmax(0, 1fr); }
+.moldura.imersivo > .trilha { display: none; }
+.moldura.imersivo.menu-aberto > .trilha { display: flex; position: absolute; top: 0; left: 0; bottom: 0; z-index: 30; width: var(--largura-trilha); box-shadow: 2px 0 18px rgb(0 0 0 / 0.25); }
+
+/* Tela estreita (celular e tablet em pé): a trilha vai para baixo. */
+@media (max-width: 860px) {
+  .moldura { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; }
+  .trilha { grid-row: 2; flex-direction: row; justify-content: space-around; align-items: flex-start; gap: 0; overflow: visible; border-right: none; border-top: 1px solid var(--cor-borda);
+    padding: 0.35rem max(0.35rem, env(safe-area-inset-right, 0px)) calc(0.25rem + env(safe-area-inset-bottom, 0px)) max(0.35rem, env(safe-area-inset-left, 0px)); }
+  .trilha-marca { display: none; }
+  .lugar { width: auto; flex: 1 1 0; min-width: 0; max-width: 6rem; padding: 0.4rem 0 0.25rem; font-size: 0.7rem; }
+  .lugar .astro { width: 2.1rem; height: 2.1rem; }
+  .lugar[aria-current="page"] .astro { box-shadow: 0 0 0 0.19rem var(--cor-superficie-alternativa), 0 0 0 0.3rem var(--cor-texto); }
+  .trilha-fim { margin-top: 0; display: contents; }
+  .moldura.imersivo.menu-aberto > .trilha { flex-direction: column; justify-content: flex-start; align-items: center; gap: var(--espaco-1); padding: var(--espaco-4) var(--espaco-1); border-top: none; border-right: 1px solid var(--cor-borda); }
+  .moldura.imersivo.menu-aberto > .trilha .lugar { flex: none; width: 5rem; }
+  .moldura.imersivo.menu-aberto > .trilha .trilha-fim { display: grid; margin-top: auto; }
+  .alto { padding: var(--espaco-1) var(--espaco-2); }
+  .alto .alto-seta.avancar { display: none; }
+  .anotar { margin: 0 var(--espaco-1); padding-left: 0.9rem; }
+  .anotar-guardar { padding-inline: var(--espaco-3); }
+}
+/* No celular cabem "Hoje", três espaços e "Mais": os outros da barra continuam em Mais. No tablet em pé cabem todos. */
+@media (max-width: 560px) {
+  .anotar.vazio .anotar-guardar { display: none; }
+  .trilha > .lugar:nth-of-type(n + 5) { display: none; }
+  .moldura.imersivo.menu-aberto > .trilha > .lugar:nth-of-type(n + 5) { display: grid; }
+}
+@media (max-width: 860px) and (min-width: 600px) { .trilha > .lugar:nth-of-type(n + 5) { display: grid; } .lugar { max-width: 5.5rem; } }
+@media (max-width: 420px) { .alto .alto-seta { display: none; } .foco-mini span { display: none; } }
+
+/* ---------- Botões, trocas e campos ---------- */
+.botao { border-radius: 999px; border-width: 1.5px; padding-inline: 1.15rem; }
+.botao.pequeno { padding-inline: 0.9rem; }
+.botao.sol { background: var(--cor-sol); border-color: var(--cor-sol); color: var(--cor-sobre-sol); }
+.botao.sol[data-hovered] { background: var(--cor-sol); filter: brightness(1.06); }
+.botao-icone { border-radius: 50%; }
+.segmentado { border-radius: 999px; border-width: 1.5px; border-color: var(--cor-borda); padding: 0.2rem; background: none; }
+.segmentado-opcao { border-radius: 999px; min-height: 2.3rem; padding-inline: 1rem; font-weight: 600; }
+.entrada-texto.sozinha, textarea.entrada-texto, select.entrada-texto { border-radius: calc(var(--canto) * 0.85); border-width: 1.5px; }
+.cartao { box-shadow: none; }
+.janela { border-radius: calc(var(--canto-grande) * 1.2); }
+
+/* ---------- Páginas ---------- */
+.pagina { padding: var(--espaco-6) var(--espaco-6) var(--espaco-7); max-width: 66rem; gap: var(--espaco-5); }
+@media (max-width: 600px) { .pagina { padding: var(--espaco-5) var(--espaco-4) var(--espaco-6); } h1 { font-size: 1.8rem; } }
+.cabeca { align-self: stretch; display: flex; align-items: flex-end; justify-content: space-between; gap: var(--espaco-4); flex-wrap: wrap; }
+.cabeca > div { display: grid; gap: var(--espaco-2); min-width: 0; }
+.pagina-intro.sempre { display: block; }
+.bloco { align-self: stretch; display: grid; gap: var(--espaco-2); min-width: 0; }
+
+/* Linha de lista: hora ou planeta, texto e detalhe, separadas por um fio. */
+.linha { display: flex; align-items: center; gap: var(--espaco-4); width: 100%; min-height: 3.6rem; padding: var(--espaco-2) var(--espaco-1); border: none; border-top: 1px solid var(--cor-borda);
+  background: none; color: var(--cor-texto); font: inherit; text-align: left; }
+button.linha { cursor: pointer; }
+.bloco > .linha:last-of-type, .sistema > .linha { border-bottom: 1px solid var(--cor-borda); }
+.sistema > .linha { border-top: none; }
+.linha[data-hovered], .linha.viva { background: var(--cor-superficie-alternativa); }
+.linha.vazia { color: var(--cor-texto-suave); }
+.linha-txt { flex: 1; min-width: 0; display: grid; gap: 0.05rem; overflow-wrap: anywhere; }
+.linha-txt small { color: var(--cor-texto-suave); font-size: 0.88rem; }
+.linha-hora { flex: none; width: 3.5rem; font-family: var(--fonte-titulo); font-weight: 700; font-size: 1.05rem; font-variant-numeric: tabular-nums; }
+.linha-valor { flex: none; font-family: var(--fonte-titulo); font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.linha-seta { flex: none; color: var(--cor-texto-suave); }
+.conta { flex: none; width: 0.75rem; height: 0.75rem; border-radius: 50%; background: var(--cor, var(--cor-evento)); }
+
+/* ---------- Hoje ---------- */
+.pagina-hoje { max-width: 70rem; }
+.hoje-grade { align-self: stretch; display: grid; grid-template-columns: minmax(18rem, 26rem) minmax(0, 1fr); gap: var(--espaco-7); align-items: start; }
+@media (max-width: 1080px) { .hoje-grade { grid-template-columns: minmax(0, 1fr); gap: var(--espaco-6); } }
+.hoje-coluna { display: grid; gap: var(--espaco-6); min-width: 0; }
+.hoje-recado { align-self: stretch; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--espaco-3); padding: var(--espaco-3) var(--espaco-4); border-radius: var(--canto-grande); background: var(--cor-superficie-alternativa); }
+.hoje-dia-inteiro { display: flex; flex-wrap: wrap; gap: var(--espaco-2); padding-bottom: var(--espaco-2); }
+.etiqueta-dia { padding: 0.15rem 0.7rem; border-radius: 999px; background: var(--cor-superficie-alternativa); font-size: 0.9rem; font-weight: 600; }
+
+.anel { position: relative; width: 100%; max-width: 26rem; aspect-ratio: 1; margin-inline: auto; }
+.anel > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.a-base { fill: none; stroke: var(--cor-borda); stroke-width: 2; }
+.a-noite { fill: none; stroke: var(--cor-texto-suave); stroke-width: 5; stroke-dasharray: 1 9; stroke-linecap: round; opacity: 0.55; }
+.a-passou { fill: none; stroke: var(--cor-sol-suave); stroke-width: 12; stroke-linecap: round; }
+.a-marca { stroke: var(--cor-borda); stroke-width: 2; stroke-linecap: round; }
+.a-rotulo { fill: var(--cor-texto-suave); font: 600 13px var(--fonte-texto); text-anchor: middle; dominant-baseline: middle; }
+.a-evento { fill: none; stroke-width: 15; stroke-linecap: round; transition: stroke-width var(--transicao); }
+.a-evento.viva { stroke-width: 23; }
+.a-prog { fill: none; stroke-width: 15; stroke-linecap: round; }
+.a-halo { fill: var(--cor-sol-suave); }
+.a-sol { fill: var(--cor-sol); stroke: var(--cor-fundo); stroke-width: 3; }
+.anel-centro { position: absolute; inset: 22%; display: grid; place-content: center; justify-items: center; gap: 0.1rem; text-align: center; }
+.anel-agora { color: var(--cor-texto-suave); font-size: 0.82rem; font-weight: 600; }
+.anel-relogio { font-family: var(--fonte-titulo); font-weight: 700; font-size: clamp(2.3rem, 9vw, 3.5rem); line-height: 1; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.anel-frase { margin-bottom: 0.6rem; color: var(--cor-texto-suave); font-size: 0.95rem; overflow-wrap: anywhere; }
+.anel-legenda { display: flex; flex-wrap: wrap; gap: 0.3rem 1rem; justify-content: center; margin-top: var(--espaco-3); color: var(--cor-texto-suave); font-size: 0.84rem; }
+.anel-legenda span { display: inline-flex; align-items: center; gap: 0.4rem; }
+.anel-legenda i { width: 1.1rem; height: 0.4rem; border-radius: 0.4rem; background: var(--cor-sol-suave); }
+.anel-legenda i.s { height: 0; border-top: 3px dotted var(--cor-texto-suave); background: none; border-radius: 0; }
+.anel-legenda i.o { width: 0.65rem; height: 0.65rem; border-radius: 50%; background: var(--cor-sol); }
+.anel-mini { width: 100%; height: 100%; }
+.anel-mini circle { fill: none; stroke: var(--cor-borda); stroke-width: 2; }
+.anel-mini path { fill: none; stroke-width: 5; stroke-linecap: round; }
+
+/* ---------- Mais ---------- */
+.sistema { display: grid; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); gap: 0 var(--espaco-5); border-top: 1px solid var(--cor-borda); }
+.linha.dupla { padding: 0 var(--espaco-1) 0 0; gap: var(--espaco-2); min-height: 4rem; }
+.abre { flex: 1; min-width: 0; display: flex; align-items: center; gap: var(--espaco-4); min-height: 4rem; padding: var(--espaco-2) var(--espaco-1); border: none; background: none; color: var(--cor-texto); font: inherit; text-align: left; cursor: pointer; }
+.abre[data-hovered] { background: var(--cor-superficie-alternativa); }
+.abre.parada { cursor: default; color: var(--cor-texto-suave); }
+.fixar { flex: none; min-height: 2.3rem; padding: 0 0.85rem; border: none; border-radius: 999px; background: none; box-shadow: inset 0 0 0 1.5px var(--cor-borda); color: var(--cor-texto-suave); font: inherit; font-size: 0.82rem; font-weight: 600; white-space: nowrap; cursor: pointer; }
+.fixar[data-hovered] { box-shadow: inset 0 0 0 1.5px var(--cor-texto); color: var(--cor-texto); }
+.fixar[aria-pressed="true"] { background: var(--cor-texto); color: var(--cor-fundo); box-shadow: none; }
+.mais-pe { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--espaco-3); padding-top: var(--espaco-4); }
+
+/* ---------- Foco: o anel que esvazia ---------- */
+.foco-anel-base { fill: none; stroke: var(--cor-borda); stroke-width: 1.4; }
+.foco-anel-tempo { fill: none; stroke: var(--cor-sol); stroke-width: 5.5; stroke-linecap: round; }
+.foco-anel-texto { fill: var(--cor-texto); font-family: var(--fonte-titulo); font-weight: 700; font-size: 15px; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.foco-com-anel .foco-tempo { display: none; }
+.foco-tempo { font-family: var(--fonte-titulo); font-weight: 700; letter-spacing: -0.03em; }
+
+/* ---------- Agenda: cada dia da semana como um anel pequeno ---------- */
+.agenda-dia-anel { position: relative; flex: none; display: inline-grid; place-items: center; width: 2.9rem; height: 2.9rem; }
+.agenda-dia-anel > svg { position: absolute; inset: 0; }
+.agenda-dia-anel .agenda-dia-numero { font-family: var(--fonte-titulo); font-size: 1.05rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.semana-dia.hoje .anel-mini circle { stroke: var(--cor-texto); }
+.semana-dia.hoje .agenda-dia-anel::after { content: ""; position: absolute; top: -0.2rem; width: 0.6rem; height: 0.6rem; border-radius: 50%; background: var(--cor-sol); }
+
+/* ---------- Energia: fases da lua no lugar das barrinhas ---------- */
+.nivel-energia { border-radius: var(--canto-grande); border-width: 1.5px; border-color: var(--cor-borda); background: none; min-width: 5.6rem; }
+.nivel-energia[data-selected] { border-color: var(--cor-texto); box-shadow: none; background: var(--cor-superficie-alternativa); }
+.nivel-barras { width: 1.9rem; height: 1.9rem; border-radius: 50%; border: 2px solid var(--cor-texto); background: linear-gradient(90deg, var(--cor-texto) var(--cheia, 50%), transparent var(--cheia, 50%)); }
+.nivel-barras .barra { display: none; }
+.nivel-energia:nth-child(1) .nivel-barras { --cheia: 6%; }
+.nivel-energia:nth-child(2) .nivel-barras { --cheia: 28%; }
+.nivel-energia:nth-child(3) .nivel-barras { --cheia: 50%; }
+.nivel-energia:nth-child(4) .nivel-barras { --cheia: 74%; }
+.nivel-energia:nth-child(5) .nivel-barras { --cheia: 100%; }
+
+/* ---------- Dinheiro: o anel do mês ---------- */
+.dinheiro-numero { background: none; box-shadow: none; }
+.dinheiro-numero-sobra { position: relative; border-width: 1.5px; border-color: var(--cor-texto); }
+.dinheiro-anel { position: absolute; top: var(--espaco-3); right: var(--espaco-3); width: 2.9rem; height: 2.9rem; }
+.dinheiro-anel-base { fill: none; stroke: var(--cor-borda); stroke-width: 3; }
+.dinheiro-anel-saiu { fill: none; stroke: var(--c-dinheiro); stroke-width: 4; stroke-linecap: round; }
+.dinheiro-numero-valor { font-family: var(--fonte-titulo); }
+
+/* ---------- Caderno aberto: a mesa acompanha o céu (clara de dia, escura de noite) ----------
+   Quem escolheu uma "cor da barra" própria (classe com-cor) fica com a cor escolhida. */
+.caderno-tela:not(.com-cor), .documento-tela { --t-fundo: var(--cor-fundo); --t-texto: var(--cor-texto); --t-sol: var(--cor-sol); --cad-mesa: var(--cor-superficie-alternativa); }
+.caderno-tela:not(.com-cor) :is(.caderno-topo, .caderno-flutuante), .documento-tela .caderno-topo { --cad-faixa: var(--t-fundo); --cad-fg: var(--t-texto); --cad-destaque: var(--t-texto); }
+.caderno-tela:not(.com-cor) :is(.caderno-barra, .caderno-apresentar-barra) { --cad-faixa: var(--t-texto); --cad-fg: var(--t-fundo); --cad-destaque: var(--t-sol); }
+.caderno-topo { border-bottom: 1px solid var(--cor-borda); }
+.caderno-tela:not(.com-cor) .caderno-aba.atual, .documento-tela .caderno-aba.atual { background: var(--cor-texto); color: var(--cor-superficie); border-radius: 999px; }
+.caderno-tela:not(.com-cor) .caderno-aba-nome, .documento-tela .caderno-aba-nome { border-radius: 999px; }
+.caderno-tela:not(.com-cor) .caderno-barra .caderno-ferramenta.ativa { background: var(--t-sol); color: var(--cor-sobre-sol); border-color: transparent; }
+.caderno-tela:not(.com-cor) .caderno-flutuante { border: 1.5px solid var(--t-texto); box-shadow: 0 6px 20px rgb(19 26 51 / 0.14); }
+.caderno-tela:not(.com-cor) .caderno-contexto .caderno-cor { border-color: color-mix(in srgb, var(--cad-fg) 35%, transparent); }
+.caderno-tela .caderno-folha-area { box-shadow: 0 1px 2px rgb(19 26 51 / 0.16), 0 12px 30px rgb(19 26 51 / 0.14); }
+.caderno-tela .caderno-puxar, .caderno-tela .caderno-puxar-vazia { color: var(--cor-texto-suave); }
+.caderno-tela .caderno-fantasma, .caderno-tela .caderno-fantasma[data-pronto="1"] { border-color: var(--cor-borda-controle); background: none; color: var(--cor-texto-suave); }
+.caderno-tela .caderno-fantasma[data-pronto="1"] { border-color: var(--cor-texto); color: var(--cor-texto); }
+.moldura.imersivo:has(.caderno-topo) .imersivo-menu { color: var(--cad-menu-fg, var(--cor-texto)); }
+.moldura.imersivo:has(.caderno-topo) .imersivo-menu[data-hovered] { background: var(--cor-superficie-alternativa); }
+
+/* Energia no Hoje: as cinco luas numa linha só, mais miúdas que na tela de Saúde. */
+.hoje-energia .niveis-energia { flex-wrap: nowrap; gap: 0.3rem; }
+.hoje-energia .nivel-energia { flex: 1 1 0; min-width: 0; padding: 0.5rem 0.15rem; font-size: 0.78rem; line-height: 1.2; text-align: center; }
+.hoje-energia .nivel-barras { width: 1.5rem; height: 1.5rem; }

@@ -109,6 +109,11 @@ export function EsteMes({ gastos, entradas, contas, grupos, mesMinimo, aoRegistr
           <dd className="dinheiro-numero-ajuda">{t.mes.saiuDetalhe(formatarMoeda(resumo.gastos), formatarMoeda(resumo.contas))}</dd>
         </div>
         <div className="dinheiro-numero dinheiro-numero-sobra">
+          {/* O mês como um anel: o arco é o quanto do que entrou já saiu. */}
+          <svg className="dinheiro-anel" viewBox="0 0 46 46" aria-hidden="true">
+            <circle className="dinheiro-anel-base" cx="23" cy="23" r="19" />
+            {resumo.entrou > 0 && resumo.saiu > 0 && <circle className="dinheiro-anel-saiu" cx="23" cy="23" r="19" strokeDasharray={`${(119.4 * Math.min(1, resumo.saiu / resumo.entrou)).toFixed(1)} 119.4`} transform="rotate(-90 23 23)" />}
+          </svg>
           <dt>{faltou ? t.mes.faltou : t.mes.sobrou}</dt>
           <dd className="dinheiro-numero-valor">{formatarMoeda(Math.abs(resumo.sobra))}</dd>
           <dd className="dinheiro-numero-ajuda">{faltou ? t.mes.faltouAjuda : t.mes.sobrouAjuda}</dd>

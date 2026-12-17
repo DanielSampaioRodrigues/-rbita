@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BLOCOS_ATALHO, BLOCOS_INICIO, carregar, PADRAO, salvar, SECOES_MENU, validar } from "./preferencias";
+import { barraSugerida, BLOCOS_ATALHO, BLOCOS_INICIO, carregar, MAXIMO_BARRA, PADRAO, salvar, SECOES_MENU, validar } from "./preferencias";
 
 class Memoria implements Storage {
   private dados = new Map<string, string>();
@@ -43,8 +43,30 @@ describe("preferências", () => {
 
   it("aceita tema e fundo válidos e descarta os estranhos", () => {
     expect(validar({ tema: "floresta", fundo: { tipo: "padrao", nome: "folhas" } })).toMatchObject({ tema: "floresta", fundo: { tipo: "padrao", nome: "folhas" } });
-    expect(validar({ tema: "inexistente", fundo: { tipo: "imagem", dados: "javascript:x" } })).toMatchObject({ tema: "papel", fundo: null });
+    expect(validar({ tema: "inexistente", fundo: { tipo: "imagem", dados: "javascript:x" } })).toMatchObject({ tema: "ceu", fundo: null });
     expect(validar({ fundo: { tipo: "svg", conteudo: "<svg/>" } }).fundo).toEqual({ tipo: "svg", conteudo: "<svg/>", repetir: true, animar: false });
+  });
+
+  it("quem estava no tema de fábrica antigo passa para o Céu uma vez; quem escolheu outro fica", () => {
+    expect(validar({ tema: "papel" }).tema).toBe("ceu");
+    expect(validar({ tema: "floresta" }).tema).toBe("floresta");
+    // Depois da passagem, quem escolher o Papel de novo fica com ele.
+    expect(validar({ tema: "papel", visual: 2 }).tema).toBe("papel");
+    expect(validar({ estiloFoco: "circulo" }).estiloFoco).toBe("anel");
+    expect(validar({ estiloFoco: "circulo", visual: 2 }).estiloFoco).toBe("circulo");
+  });
+
+  it("a barra guarda só espaços válidos, sem repetir, até o máximo", () => {
+    expect(validar({}).barra).toEqual(["caderno", "agenda", "projetos"]);
+    expect(validar({ barra: ["estudos", "estudos", "inicio", "ajustes", "nada", "foco"] }).barra).toEqual(["estudos", "foco"]);
+    expect(validar({ barra: [] }).barra).toEqual([]);
+    expect(validar({ barra: ["caderno", "agenda", "projetos", "ideias", "rotinas", "estudos", "foco", "saude"] }).barra).toHaveLength(MAXIMO_BARRA);
+  });
+
+  it("quem vem de versão sem barra recebe os três primeiros espaços que não escondeu", () => {
+    const antigo = validar({ menu: { ordem: [], ocultos: ["caderno", "agenda"] } });
+    expect(antigo.barra).toEqual(["projetos", "ideias", "rotinas"]);
+    expect(barraSugerida(["foco", "saude"])).toEqual(["foco", "saude"]);
   });
 
   it("tela inicial guarda ordem válida e acrescenta blocos que faltam", () => {

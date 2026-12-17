@@ -35,11 +35,11 @@ describe("aparência", () => {
     escuro(false);
     forcarTrava(false);
     const { vars, el } = raizFalsa();
-    aplicarAparencia({ ...PADRAO, semTrava: true }, el);
+    aplicarAparencia({ ...PADRAO, tema: "papel", semTrava: true }, el);
     expect(vars.get("--cor-fundo")).toBe(papel.claro.fundo);
     definirPreviaTema(meu, papel);
     // A prévia reaplica sozinha no <html> de verdade; aqui confere pela mesma regra.
-    aplicarAparencia({ ...PADRAO, semTrava: true }, el);
+    aplicarAparencia({ ...PADRAO, tema: "papel", semTrava: true }, el);
     expect(vars.get("--cor-fundo")).toBe("#ffeedd");
   });
 });

@@ -190,6 +190,7 @@ export function PaginaFoco() {
           rotulo={ativo ? t.restante(formatarRestante(restante)) : t.min(estado.minutos)}
           correndo={estado.terminaEm != null}
           baixoEstimulo={prefs.baixoEstimulo}
+          texto={ativo ? formatarRestante(restante) : t.min(estado.minutos)}
         />
         <div className="foco-controles">
           {ativo ? (

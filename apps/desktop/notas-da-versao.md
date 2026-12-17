@@ -1,3 +1,29 @@
+O Órbita ficou mais leve. Nada do que você escreveu ou guardou muda: seus cadernos, projetos, compromissos e ajustes continuam onde estão. O que mudou foi a cara e o caminho para chegar nas coisas.
+
+- **Abre em "Hoje"**: a primeira tela mostra o seu dia num anel de 24 horas. O sol marca a hora de agora, os compromissos são arcos, e a noite fica pontilhada. Ao lado: o que vem hoje, o que você pode continuar de onde parou e como está a sua energia.
+
+- **Barra com poucos lugares**: Hoje, os espaços que você mais usa e "Mais". No computador ela fica do lado; no celular e no tablet em pé, embaixo.
+
+- **"Mais" guarda todo o resto**: todos os espaços, Aparência, Ajustes e o céu em 3D. Em cada espaço há o botão **"Pôr na barra"**; toque de novo ("Na barra") para tirar. Cabem até seis; no celular aparecem os três primeiros. "Esconder espaços" tira da vista o que você não usa.
+
+- **Anotar sem sair da tela**: o campo no alto guarda uma ideia ou tarefa com Enter. O microfone abre a captura completa.
+
+- **Cores novas (tema "Céu")**: claro de dia, azul-escuro de noite, com letras de título novas. Quem estava no tema de fábrica antigo (Papel) passou para o Céu; quem tinha escolhido outro tema continua com ele. Para voltar: Mais > Aparência > Tema. A fonte do texto continua sendo a que você escolheu.
+
+- **O céu em 3D não abre mais sozinho**: ele continua existindo, em Mais > "O céu em 3D".
+
+- **Caderno aberto**: acompanha o tema (claro de dia, escuro de noite) em vez de ficar sempre escuro.
+
+- **Foco**: o tempo aparece num anel que vai esvaziando, com os minutos no meio. Os outros desenhos (disco, ponteiro, ampulheta, barra) continuam na escolha de estilo.
+
+- **Agenda, Saúde e Dinheiro**: na semana, cada dia mostra um anel pequeno com os horários ocupados; a energia virou cinco fases da lua; em Dinheiro, um anel mostra quanto do que entrou já saiu.
+
+- **Saiu**: a tela inicial montável (os blocos que dava para arrumar). O que ela mostrava está no Hoje ou em Mais.
+
+---
+
+<!-- Abaixo: o que veio na 0.55.0. -->
+
 O caderno aberto mudou de cara. Nada do que você escreveu muda; só o arranjo da tela.
 
 - **Mais folha, menos barra**: em cima fica uma barra só. A folha ocupa quase a largura toda no tablet e no celular (no computador com a tela deitada continua a página inteira; dá para trocar em Configurações do caderno, "Encaixe"). O contador de páginas virou um "2 de 11" pequeno no canto.

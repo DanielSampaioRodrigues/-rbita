@@ -13,6 +13,8 @@ interface PropsMostrador {
   correndo?: boolean;
   /** Baixo estímulo: tira até o fio de areia parado. */
   baixoEstimulo?: boolean;
+  /** O tempo escrito (ex.: "24:10" ou "25 min"): só o anel mostra, no meio dele. */
+  texto?: string;
 }
 
 const prender = (f: number) => (Number.isFinite(f) ? Math.min(1, Math.max(0, f)) : 1);
@@ -120,8 +122,23 @@ export function Barra({ fracao, rotulo }: PropsMostrador) {
   );
 }
 
+/** Anel que esvazia conforme o tempo passa (o mesmo desenho do anel do dia): o arco é o tempo que falta. */
+export function Anel({ fracao, rotulo, texto }: PropsMostrador) {
+  const f = prender(fracao);
+  const volta = 2 * Math.PI * 43;
+  return (
+    <svg className="relogio foco-anel" viewBox="0 0 100 100" role="img" aria-label={rotulo}>
+      <circle cx="50" cy="50" r="43" className="foco-anel-base" />
+      {f > 0 && <circle cx="50" cy="50" r="43" className="foco-anel-tempo" strokeDasharray={`${(volta * f).toFixed(2)} ${volta.toFixed(2)}`} transform="rotate(-90 50 50)" />}
+      {texto && <text className="foco-anel-texto" x="50" y="50" textAnchor="middle" dominantBaseline="central" aria-hidden="true">{texto}</text>}
+    </svg>
+  );
+}
+
 export function Mostrador({ estilo, ...props }: PropsMostrador & { estilo: EstiloFoco }) {
   switch (estilo) {
+    case "anel":
+      return <Anel {...props} />;
     case "analogico":
       return <RelogioPonteiro {...props} />;
     case "ampulheta":
@@ -137,6 +154,8 @@ export function Mostrador({ estilo, ...props }: PropsMostrador & { estilo: Estil
 export function Miniatura({ estilo }: { estilo: EstiloFoco }) {
   const comum = { width: "1.4em", height: "1.4em", viewBox: "0 0 24 24", "aria-hidden": true, fill: "none", stroke: "currentColor", strokeWidth: 1.8, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
   switch (estilo) {
+    case "anel":
+      return <svg {...comum}><circle cx="12" cy="12" r="8" opacity="0.35" /><path d="M12 4a8 8 0 1 1-7.4 5" strokeWidth={2.6} /></svg>;
     case "analogico":
       return (
         <svg {...comum}>

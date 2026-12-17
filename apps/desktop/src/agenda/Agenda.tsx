@@ -1,4 +1,6 @@
 import { CalendarDays, ChevronLeft, ChevronRight, Flag, Plus, Repeat } from "../icones";
+import { AnelMini } from "../hoje/AnelDoDia";
+import { faixasDoDia } from "../hoje/anel";
 import { useEffect, useMemo, useState } from "react";
 import { Button, ToggleButton, ToggleButtonGroup } from "react-aria-components";
 import { api, CORES_ETIQUETA, type Evento, type Prazo } from "../api";
@@ -214,7 +216,8 @@ function Semana({ de, ocorrencias, prazos, modelo, aoAbrir, aoAbrirProjeto }: { 
               ) : (
                 <>
                   <span className="agenda-dia-nome">{t.diasSemanaCurtos[d.getDay()]}</span>
-                  <span className="agenda-dia-numero">{d.getDate()}</span>
+                  {/* O dia como um anel pequeno: de relance dá para ver se ele está cheio ou livre. */}
+                  <span className="agenda-dia-anel"><AnelMini faixas={faixasDoDia(doDia, d)} /><span className="agenda-dia-numero">{d.getDate()}</span></span>
                 </>
               )}
               {eHoje && <span className="selo">{t.hoje}</span>}

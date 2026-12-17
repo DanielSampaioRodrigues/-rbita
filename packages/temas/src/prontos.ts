@@ -1,4 +1,5 @@
 import type { Tema } from "./tipos";
+import { ceu } from "./ceu";
 import { papel } from "./papel";
 
 const neutroClaro = { destaque: "#575c63", foco: "#3d4249" };
@@ -83,6 +84,6 @@ export const floresta: Tema = {
 };
 
 /** Ordem em que aparecem na tela: primeiro os neutros, depois os temáticos. */
-export const TEMAS: Tema[] = [papel, cinzaCalmo, minimo, biblioteca, espaco, floresta];
+export const TEMAS: Tema[] = [ceu, papel, cinzaCalmo, minimo, biblioteca, espaco, floresta];
 
 export const temaPorId = (id: string): Tema => TEMAS.find((t) => t.id === id) ?? papel;

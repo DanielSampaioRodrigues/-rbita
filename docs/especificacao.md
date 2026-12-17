@@ -302,7 +302,22 @@ A interface deve ir além da do Escuta: a pessoa monta o próprio ambiente, do m
 - **Ajustar sozinho** mexe primeiro só nas cores de frente; se os fundos pedem letras opostas, o texto segue os painéis e o fundo da janela e as áreas destacadas mudam de claridade.
 - **Cores da imagem** (IA): "Suaves" (padrão, calmo e com pouco contraste) ou "Vivas" (fiel ao estilo pedido).
 
-## Órbita em 3D: a tela de entrada (em construção, 18/11/2026)
+## O desenho leve: "céu de dia e de noite" (0.56.0; decisão de Dan, 17/12/2026)
+
+Dan achou o Órbita "pesado", "complicado de mexer" e "cansativo", e pediu para remodelar "mais leve, mas com identidade" (um primeiro protótipo, no estilo Apple, foi recusado por ter "cara de IA" e "de site"). O protótipo aprovado ("anel do dia") virou o app na 0.56.0. **Nenhum dado muda**: é só a casca. Esta seção vale sobre o que a seção seguinte ("Órbita em 3D") dizia da tela de entrada.
+
+- **A entrada é "Hoje"** (`paginas/Hoje.tsx`, `hoje/`): o dia num **anel de 24 horas** (meio-dia em cima). O sol marca o agora, os compromissos são arcos (na cor da etiqueta; sem cor, um azul calmo), a noite (23h às 7h) é pontilhada e o que já passou fica num tom claro. No meio: a hora, uma frase ("livre até as 14:00") e "Começar um foco". Ao lado: "O que vem hoje" (com as contas a vencer), "Continuar de onde parei" (caderno, projetos, livros), a energia em cinco luas e o modo baixa energia. O anel é parado: só muda quando o relógio anda (a cada 30 s). As contas do anel estão em `hoje/anel.ts`, testadas.
+- **O céu em 3D deixou de ser a entrada.** Continua igual, em **Mais > "O céu em 3D"**; nunca abre sozinho. Com baixo estímulo, abre calmo (parado, menos efeitos). O botão "Hoje" do céu volta para o Hoje.
+- **A barra de planetas** (`app/Moldura.tsx`): "Hoje", os espaços que a pessoa pôs na barra (`prefs.barra`, até 6; de fábrica os três primeiros que ela usa) e "Mais". Do lado no computador; embaixo em tela estreita (até 860 px; no celular aparecem os três primeiros). Cada espaço é um círculo chapado na cor dele (`--c-<espaço>`), sem degradê (pedido de Dan).
+- **"Mais"** (`app/Mais.tsx`): todos os espaços em quatro grupos (Dia a dia, Criar, Aprender, Cuidar), cada um com **"Pôr na barra" / "Na barra"**; "Esconder espaços" e "Mostrar de novo" (substituem o menu arrumável e os "Módulos escondidos"); Aparência, Ajustes, o céu, atalhos, bloquear e o interruptor de baixo estímulo.
+- **Anotar no alto**: um campo em todas as telas guarda uma ideia com Enter (princípio 5); o microfone abre a captura completa. Ao lado, voltar e avançar, a busca (Ctrl + K) e o baixo estímulo.
+- **Tema "Céu"** (`packages/temas/src/ceu.ts`), novo padrão: claro de dia, azul-escuro de noite, sem sombras, botões em pílula e linhas finas. Títulos em Bricolage Grotesque (OFL, embutida); o texto continua na fonte que a pessoa escolheu. O sol (`--cor-sol`) é a única cor forte e marca "agora". No baixo estímulo, sol e planetas ficam em tons do tema. Estilos em `estilos/ceu.css`, carregado por último.
+- **Passagem de quem já usava** (`preferencias.ts`, campo `visual: 2`, uma vez só): tema de fábrica antigo (Papel) vira Céu e o disco de fábrica do Foco vira anel; quem escolheu outro tema ou outro mostrador fica com ele. A barra nasce com os três primeiros espaços que a pessoa não escondeu. As notas da versão contam a troca.
+- **Mesmo desenho nas outras telas**: Foco com o anel que esvazia (os outros mostradores continuam); Agenda com um anel pequeno em cada dia da semana; energia em fases da lua; Dinheiro com o anel do "quanto do que entrou já saiu"; **caderno aberto acompanha o tema** (deixa de ser sempre escuro; caderno com "cor da barra" escolhida continua com ela).
+- **Saiu**: a tela inicial montável (blocos) e o menu lateral arrumável. O que mostravam está no Hoje e em Mais.
+- **Ainda falta**: levar o desenho novo, com calma, ao miolo de cada tela (Projetos, Estudos, Leitura, Ajustes ainda têm os cartões antigos, só com as cores e os botões novos); arrastar para ordenar a barra; rever o céu 3D com as cores novas.
+
+## Órbita em 3D: agora em "Mais" (foi a tela de entrada de 18/11 a 17/12/2026)
 
 Pedido de Dan depois de mostrar o app a uma pessoa que "se perdeu logo no começo" e achou que "parece manual": o Órbita abre num **céu em 3D**, sem menu à vista. Protótipo aprovado por Dan em 18/11/2026. Código em `apps/desktop/src/orbita/` (`universo.ts` monta a árvore e faz as contas, testado; `texturas.ts` pinta os planetas; `cena.ts` desenha e move; `Orbita.tsx` é a tela).
 

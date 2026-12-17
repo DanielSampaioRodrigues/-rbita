@@ -49,7 +49,7 @@ async function carregar(visiveis: Secao[]): Promise<DadosOrbita> {
   };
 }
 
-/** `calmo`: aberto de dentro do baixo estímulo. Começa parado e com menos efeitos, não grava preferência, e "Lista" só fecha o céu (`aoLista`). */
+/** `calmo`: aberto de dentro do baixo estímulo. Começa parado e com menos efeitos e não grava preferência. "Hoje" fecha o céu (`aoLista`). */
 export function Orbita({ aoIr, aoAbrirProjeto, aoCapturar, aoBuscar, calmo = false, aoLista }: { aoIr: (s: Secao) => void; aoAbrirProjeto: (id: string) => void; aoCapturar: () => void; aoBuscar: () => void; calmo?: boolean; aoLista?: () => void }) {
   useEntrarImersivo();
   const { prefs, mudar } = usePreferencias();
@@ -67,7 +67,7 @@ export function Orbita({ aoIr, aoAbrirProjeto, aoCapturar, aoBuscar, calmo = fal
   const [velCalma, setVelCalma] = useState<0 | 1 | 2>(2);
   const vel = calmo ? velCalma : orb.velocidade, red = calmo || orb.reduzido;
   const inicial = useRef({ vel, red });
-  const lista = () => (calmo && aoLista ? aoLista() : mudarOrbita({ inicio: false }));
+  const lista = () => (aoLista ? aoLista() : mudarOrbita({ inicio: false }));
   const mudarOrbita = useCallback((m: Partial<typeof orb>) => mudar({ orbita: { ...orbRef.current, ...m } }), [mudar]);
   const visiveis = useMemo(() => prefs.menu.ordem.filter((s) => !prefs.menu.ocultos.includes(s) && !SECOES_JUNTAS[s]), [prefs.menu]);
 

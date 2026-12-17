@@ -67,8 +67,12 @@ export interface Preferencias {
   temasProprios: Tema[];
   /** Tela inicial montável: ordem dos blocos, escondidos e largos. */
   inicio: { ordem: string[]; ocultos: string[]; largos: string[] };
-  /** Menu lateral montável: ordem das seções e as escondidas (que continuam abertas por atalho). */
+  /** Ordem dos espaços e os escondidos (que continuam abertos por atalho). */
   menu: { ordem: SecaoMenu[]; ocultos: SecaoMenu[] };
+  /** Os espaços que a pessoa pôs na barra de planetas, na ordem. "Hoje" vem sempre antes e "Mais" depois. */
+  barra: SecaoMenu[];
+  /** Versão do desenho do app que estas preferências já conhecem (2 = o céu de dia e de noite, 0.56.0). */
+  visual: number;
   /** Como o tempo do Foco aparece: disco, relógio de ponteiro, ampulheta ou barra. */
   estiloFoco: EstiloFoco;
   /** Lembrete "como está o corpo?" (água, comida, banheiro, pausa): de quantos em quantos minutos. 0 = desligado. */
@@ -84,7 +88,7 @@ export interface Preferencias {
 export const LEMBRETES_CORPO = [0, 60, 120, 180] as const;
 export type LembreteCorpo = (typeof LEMBRETES_CORPO)[number];
 
-export const ESTILOS_FOCO = ["circulo", "analogico", "ampulheta", "barra"] as const;
+export const ESTILOS_FOCO = ["anel", "circulo", "analogico", "ampulheta", "barra"] as const;
 export type EstiloFoco = (typeof ESTILOS_FOCO)[number];
 
 /** `inicio`: abrir no céu (ou na lista de sempre). `velocidade`: 0 rápido, 1 lento, 2 parado. `reduzido`: menos efeitos. `perguntou`: já ofereceu reduzir neste aparelho. `dicaVista`: a pessoa já dispensou a linha que conta, no baixo estímulo, que o céu existe. */
@@ -121,7 +125,7 @@ export const PADRAO: Preferencias = {
   baixaEnergia: false,
   bloqueioAuto: 0,
   procurarAtualizacao: true,
-  tema: "papel",
+  tema: "ceu",
   fundo: null,
   imagemFundo: "",
   fundoVisivel: 0,
@@ -132,7 +136,9 @@ export const PADRAO: Preferencias = {
   temasProprios: [],
   inicio: { ordem: [...BLOCOS_INICIO], ocultos: [...BLOCOS_ATALHO], largos: ["energia", "hoje", "continuar", "novidades"] },
   menu: { ordem: [...SECOES_MENU], ocultos: [] },
-  estiloFoco: "circulo",
+  barra: ["caderno", "agenda", "projetos"],
+  visual: 2,
+  estiloFoco: "anel",
   lembreteCorpo: 0,
   orbita: { ...ORBITA_PADRAO },
   recuperacaoPendente: false,
@@ -174,7 +180,9 @@ export function validar(bruto: unknown): Preferencias {
     procurarAtualizacao: typeof p.procurarAtualizacao === "boolean" ? p.procurarAtualizacao : PADRAO.procurarAtualizacao,
     bloqueioAuto: BLOQUEIOS.includes(p.bloqueioAuto as (typeof BLOQUEIOS)[number]) ? (p.bloqueioAuto as number) : PADRAO.bloqueioAuto,
     temasProprios,
-    tema: [...TEMAS, ...temasProprios].some((t) => t.id === p.tema) ? (p.tema as string) : PADRAO.tema,
+    // Quem estava no tema de fábrica antigo (Papel) passa, uma vez, para o Céu, que é o desenho novo.
+    // Quem escolheu outro tema fica com ele.
+    tema: p.visual !== 2 && p.tema === "papel" ? PADRAO.tema : [...TEMAS, ...temasProprios].some((t) => t.id === p.tema) ? (p.tema as string) : PADRAO.tema,
     fundo: validarFundo(p.fundo),
     imagemFundo: typeof p.imagemFundo === "string" ? p.imagemFundo : PADRAO.imagemFundo,
     semTrava: p.semTrava === true,
@@ -184,7 +192,10 @@ export function validar(bruto: unknown): Preferencias {
     fundoVisivel: typeof p.fundoVisivel === "number" && p.fundoVisivel >= 0 && p.fundoVisivel <= 100 ? Math.round(p.fundoVisivel) : PADRAO.fundoVisivel,
     inicio: validarInicio(p.inicio),
     menu: validarMenu(p.menu),
-    estiloFoco: dentro(p.estiloFoco, ESTILOS_FOCO) ? p.estiloFoco : PADRAO.estiloFoco,
+    barra: validarBarra(p.barra, validarMenu(p.menu)),
+    visual: 2,
+    // O anel é o jeito novo de fábrica: quem estava no disco de fábrica passa para ele, uma vez.
+    estiloFoco: p.visual !== 2 && p.estiloFoco === "circulo" ? PADRAO.estiloFoco : dentro(p.estiloFoco, ESTILOS_FOCO) ? p.estiloFoco : PADRAO.estiloFoco,
     lembreteCorpo: LEMBRETES_CORPO.includes(p.lembreteCorpo as LembreteCorpo) ? (p.lembreteCorpo as LembreteCorpo) : PADRAO.lembreteCorpo,
     orbita: validarOrbita(p.orbita),
     recuperacaoPendente: p.recuperacaoPendente === true,
@@ -289,6 +300,26 @@ function validarMenu(bruto: unknown): Preferencias["menu"] {
   // As travadas nunca ficam escondidas, nem se o arquivo disser o contrário.
   const ocultos = [...new Set(lista(b.ocultos))].filter((s) => !SECOES_TRAVADAS.includes(s));
   return { ordem, ocultos };
+}
+
+/** Quantos espaços cabem na barra, além de "Hoje" e "Mais". */
+export const MAXIMO_BARRA = 6;
+/** Ficam fora da barra: "Hoje" já é o primeiro lugar, e Aparência e Ajustes moram em "Mais". */
+export const FORA_DA_BARRA: readonly SecaoMenu[] = ["inicio", "aparencia", "ajustes"];
+/** Pode ir para a barra? */
+export const podeIrNaBarra = (s: SecaoMenu): boolean => !FORA_DA_BARRA.includes(s) && !SECOES_JUNTAS[s];
+
+function validarBarra(bruto: unknown, menu: Preferencias["menu"]): SecaoMenu[] {
+  // Quem vem de uma versão sem barra recebe os três primeiros espaços que não escondeu.
+  if (!Array.isArray(bruto)) return barraSugerida(SECOES_MENU.filter((s) => !menu.ocultos.includes(s)));
+  const validos = bruto.filter((x): x is SecaoMenu => (SECOES_MENU as readonly unknown[]).includes(x) && podeIrNaBarra(x as SecaoMenu));
+  return [...new Set(validos)].slice(0, MAXIMO_BARRA);
+}
+
+/** A barra de quem acabou de escolher os espaços: os três primeiros entre os mais usados no dia a dia. */
+export function barraSugerida(visiveis: readonly SecaoMenu[]): SecaoMenu[] {
+  const preferencia: SecaoMenu[] = ["caderno", "agenda", "projetos", "ideias", "rotinas", "estudos", "foco", "saude", "leitura", "dinheiro", "organizacao", "hobbies"];
+  return preferencia.filter((s) => visiveis.includes(s) && podeIrNaBarra(s)).slice(0, 3);
 }
 
 /** Tema em uso: um pronto ou um próprio. */

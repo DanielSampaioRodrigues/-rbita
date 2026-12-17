@@ -15,10 +15,10 @@ class Memoria implements Storage {
 }
 
 describe("estilo do foco", () => {
-  it("começa no disco e guarda a escolha", () => {
-    expect(validar({}).estiloFoco).toBe("circulo");
+  it("começa no anel e guarda a escolha", () => {
+    expect(validar({}).estiloFoco).toBe("anel");
     expect(validar({ estiloFoco: "ampulheta" }).estiloFoco).toBe("ampulheta");
-    expect(validar({ estiloFoco: "estranho" }).estiloFoco).toBe("circulo");
+    expect(validar({ estiloFoco: "estranho" }).estiloFoco).toBe("anel");
   });
 
   it("o ponteiro volta ao 12 quando o tempo acaba", () => {

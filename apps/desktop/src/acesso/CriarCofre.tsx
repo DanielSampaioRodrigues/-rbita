@@ -7,7 +7,7 @@ import { EscolhaModo } from "../componentes/EscolhaModo";
 import { RestaurarBackup } from "../componentes/RestaurarBackup";
 import { ICONES } from "../app/Moldura";
 import { usePreferencias } from "../estado";
-import { SECOES_JUNTAS, SECOES_MENU, SECOES_SUGERIDAS, SECOES_TRAVADAS, type SecaoMenu } from "../preferencias";
+import { barraSugerida, SECOES_JUNTAS, SECOES_MENU, SECOES_SUGERIDAS, SECOES_TRAVADAS, type SecaoMenu } from "../preferencias";
 import { textos } from "../textos/pt-BR";
 import { useHelloDisponivel } from "../useHello";
 import { MolduraAcesso } from "./Moldura";
@@ -55,7 +55,7 @@ export function CriarCofre({ aoConcluir }: { aoConcluir: () => void }) {
     setErro(null);
     try {
       await api.criarCofre(null, "direto");
-      mudar({ recuperacaoPendente: true, menu: { ordem: prefs.menu.ordem, ocultos: MODULOS.filter((s) => !usar.includes(s)) } });
+      mudar({ recuperacaoPendente: true, menu: { ordem: prefs.menu.ordem, ocultos: MODULOS.filter((s) => !usar.includes(s)) }, barra: barraSugerida(usar) });
       aoConcluir();
     } catch (e) {
       setErro(e instanceof Error ? e.message : String(e));

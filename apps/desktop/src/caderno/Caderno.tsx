@@ -2938,7 +2938,7 @@ function CadernoAberto({ caderno, abas, aoTrocar, aoFecharAba, aoFechar }: { cad
   };
 
   return (
-    <div className={apresentando ? "caderno-tela apresentando" : "caderno-tela"}
+    <div className={`caderno-tela${apresentando ? " apresentando" : ""}${corBarra ? " com-cor" : ""}`}
       style={corBarra ? ({ ...temaCaderno.estilo, "--cad-faixa": corBarra, "--cad-fg": corContraste(corBarra), "--cad-destaque": corContraste(corBarra) } as React.CSSProperties) : temaCaderno.estilo}>
       {exportando && (
         <div ref={caixaExportar} className="caderno-exportar" aria-hidden="true">
