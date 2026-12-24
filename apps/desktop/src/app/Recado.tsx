@@ -7,6 +7,9 @@ const EVENTO = "orbita:recado";
 /** O mesmo recado, para quem não é uma tela (o editor de texto, por exemplo). */
 export const mostrarRecado = (texto: string) => void window.dispatchEvent(new CustomEvent(EVENTO, { detail: texto }));
 
+/** Quanto tempo o recado fica: o bastante para ler com calma, e mais se o texto for maior. */
+export const tempoDoRecado = (texto: string) => Math.max(5000, 3000 + texto.length * 80);
+
 export function ProvedorRecado({ children }: { children: ReactNode }) {
   const [recado, setRecado] = useState<{ texto: string; vez: number } | null>(null);
   const mostrar = useCallback((texto: string) => setRecado({ texto, vez: Date.now() }), []);
@@ -19,7 +22,7 @@ export function ProvedorRecado({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (!recado) return;
-    const tempo = setTimeout(() => setRecado(null), 5000);
+    const tempo = setTimeout(() => setRecado(null), tempoDoRecado(recado.texto));
     return () => clearTimeout(tempo);
   }, [recado]);
 
@@ -27,7 +30,7 @@ export function ProvedorRecado({ children }: { children: ReactNode }) {
     <Contexto.Provider value={mostrar}>
       {children}
       <div className="recado-area" role="status" aria-live="polite">
-        {recado && <p className="recado" key={recado.vez}>{recado.texto}</p>}
+        {recado && <p className="recado" key={recado.vez} onClick={() => setRecado(null)}>{recado.texto}</p>}
       </div>
     </Contexto.Provider>
   );

@@ -38,6 +38,9 @@ export function Estante({ cadernos, pastas, Miniatura, medidaDe, papelDe, aoAbri
   const [onde, setOnde] = useState<Record<string, OndeParou>>({});
   const mudancas = useMudancas();
   useEffect(() => { let vivo = true; void lerOnde().then((o) => { if (vivo) setOnde(o); }); return () => { vivo = false; }; }, [mudancas]);
+  // "Ver os apagados" só aparece na estante vazia se houver algum para recuperar.
+  const [temApagados, setTemApagados] = useState(false);
+  useEffect(() => { let vivo = true; void api.listarApagadosCaderno().then((l) => { if (vivo) setTemApagados(l.length > 0); }, () => undefined); return () => { vivo = false; }; }, [mudancas, cadernos]);
   const [pastaId, setPastaIdBruto] = useState(() => lerPref("caderno-pasta") ?? "");
   const setPastaId = (id: string) => { setPastaIdBruto(id); gravarPref("caderno-pasta", id); };
   const [ordem, setOrdemBruta] = useState<Ordem>(() => { const v = lerPref("caderno-ordem"); return v === "nome" || v === "recente" ? v : "criacao"; });
@@ -73,7 +76,7 @@ export function Estante({ cadernos, pastas, Miniatura, medidaDe, papelDe, aoAbri
 
       {parou && !procurando && <ParouAqui caderno={parou} onde={onde[parou.id]} Miniatura={Miniatura} medidaDe={medidaDe} papelDe={papelDe} aoAbrir={() => aoAbrir(parou)} />}
 
-      {cadernos.length === 0 && pastas.length === 0 ? <><p className="estante-vazia">{te.vazia}</p><button type="button" className="estante-apagados" onClick={aoApagados}>{t.apagados.ver}</button></> : (
+      {cadernos.length === 0 && pastas.length === 0 ? <><p className="estante-vazia">{te.vazia}</p>{temApagados && <button type="button" className="estante-apagados" onClick={aoApagados}>{t.apagados.ver}</button>}</> : (
         <section className="estante-corpo" aria-label={te.titulo}>
           <div className="estante-abas">
             <div className="estante-abas-rolo" role="group" aria-label={te.pastas}>

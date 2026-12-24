@@ -1,3 +1,4 @@
+import { abrirLink } from "../app/abrirLink";
 import { useEffect, useState } from "react";
 import { Button, Form } from "react-aria-components";
 import { api, type PlanoSaude, type TipoPlano } from "../api";
@@ -61,7 +62,7 @@ export function PlanosSaude({ semIntro }: { semIntro?: boolean }) {
     <div className="saude-planos">
       <div className="crise-agora">
         <p>{t.agora}</p>
-        <Button className="link" onPress={() => void api.abrirEndereco("https://cvv.org.br/chat/")}>{t.conversar}</Button>
+        <Button className="link" onPress={() => abrirLink("https://cvv.org.br/chat/")}>{t.conversar}</Button>
       </div>
       {!semIntro && <p className="texto-suave">{t.intro}</p>}
       {planos.length === 0 ? (

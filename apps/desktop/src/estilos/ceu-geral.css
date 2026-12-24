@@ -112,3 +112,15 @@
 
 /* Lista comprida: o resto vem aos poucos. */
 .mostrar-mais { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: var(--espaco-2) var(--espaco-3); padding: var(--espaco-4) 0; list-style: none; }
+
+/* Primeira vez: tudo no mesmo alinhamento, um respiro antes do botão, e as ações da escolha sempre à vista. */
+.primeira-comecar { margin-top: var(--espaco-3); }
+.primeira-links { flex-direction: column; align-items: flex-start; }
+.primeira-links .link { text-align: left; }
+.primeira-acoes { position: sticky; bottom: 0; z-index: 1; margin-inline: calc(-1 * var(--espaco-1)); padding: var(--espaco-3) var(--espaco-1) calc(var(--espaco-3) + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--cor-borda); background: var(--cor-fundo); }
+:root[data-vidro="true"] .primeira-acoes { background: var(--cor-superficie); }
+
+/* Numa janela comprida, os botões ficam sempre à vista no pé. O esfumado diz que há mais para baixo. */
+.janela { scroll-padding-bottom: 5.5rem; }
+:is(.janela-dialogo, .janela-dialogo > .formulario) > .janela-acoes:last-child { position: sticky; bottom: 0; z-index: 2; max-width: none; margin: 0 -4px calc(-1 * var(--espaco-3)); padding: var(--espaco-3) 4px; background: var(--cor-superficie); }
+:is(.janela-dialogo, .janela-dialogo > .formulario) > .janela-acoes:last-child::before { content: ""; position: absolute; inset: auto 0 100%; height: var(--espaco-4); background: linear-gradient(to top, var(--cor-superficie), transparent); pointer-events: none; }

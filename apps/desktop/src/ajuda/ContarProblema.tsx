@@ -1,6 +1,6 @@
+import { abrirLink } from "../app/abrirLink";
 import { useMemo, useState } from "react";
 import { Button } from "react-aria-components";
-import { api } from "../api";
 import { useRecado } from "../app/Recado";
 import { detalhesTecnicos } from "../app/problemas";
 import { Campo } from "../componentes/Campo";
@@ -31,7 +31,7 @@ export function ContarProblema() {
         </>
       )}
       <div className="botoes">
-        <Button className="botao principal" isDisabled={vazio} onPress={() => void api.abrirEndereco(enderecoDoRecado(texto, tudo))}>{t.abrirPagina}</Button>
+        <Button className="botao principal" isDisabled={vazio} onPress={() => abrirLink(enderecoDoRecado(texto, tudo))}>{t.abrirPagina}</Button>
         <Button className="botao" isDisabled={vazio} onPress={() => void copiar()}>{t.copiar}</Button>
       </div>
       <p className="campo-ajuda">{t.publica}</p>

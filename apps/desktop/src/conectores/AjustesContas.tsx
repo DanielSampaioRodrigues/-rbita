@@ -1,8 +1,8 @@
 // Ajustes > Contas conectadas: a conta Google dos conectores (Drive, Docs, Classroom)
 // e o Zotero. Tudo opcional; nada liga sozinho.
+import { abrirLink } from "../app/abrirLink";
 import { useEffect, useState } from "react";
 import { Button } from "react-aria-components";
-import { api } from "../api";
 import { Aviso, Campo } from "../componentes/Campo";
 import { Segmentado } from "../componentes/Segmentado";
 import { Cloud, ExternalLink } from "../icones";
@@ -106,7 +106,7 @@ function CartaoZotero() {
           <Campo rotulo={tz.usuario} valor={usuario} aoMudar={setUsuario} numerico maximo={20} />
           <Campo rotulo={tz.chave} valor={chave} aoMudar={setChave} secreto maximo={64} />
           <p className="campo-ajuda">{tz.ajudaChave}</p>
-          <Button className="botao pequeno com-icone" onPress={() => void api.abrirEndereco("https://www.zotero.org/settings/keys")}><ExternalLink aria-hidden="true" size="1em" /> {tz.abrirSite}</Button>
+          <Button className="botao pequeno com-icone" onPress={() => abrirLink("https://www.zotero.org/settings/keys")}><ExternalLink aria-hidden="true" size="1em" /> {tz.abrirSite}</Button>
         </>
       ) : <p className="campo-ajuda">{tz.ajudaComputador}</p>}
       <div className="botoes">

@@ -97,7 +97,7 @@ export function Agenda({ aoAbrirProjeto }: { aoAbrirProjeto: (id: string) => voi
   return (
     <div className="pagina pagina-larga agenda">
       <Cabeca titulo={t.titulo}>
-        <Button className="botao principal" onPress={() => setEditando({ evento: novoEvento(ref, visao === "modelo"), dia: null })}>
+        <Button className="botao principal" onPress={() => setEditando({ evento: novoEvento(ref, visao === "modelo", new Date()), dia: null })}>
           <Plus aria-hidden="true" size="1.1em" /> {visao === "modelo" ? t.novoBloco : t.novo}
         </Button>
       </Cabeca>
@@ -201,9 +201,18 @@ function ListaDoDia({ ocorrencias, prazos, aoAbrir, aoAbrirProjeto }: { ocorrenc
 function Semana({ de, ocorrencias, prazos, modelo, aoAbrir, aoAbrirProjeto }: { de: Date; ocorrencias: Ocorrencia[]; prazos: Prazo[]; modelo: boolean; aoAbrir: (o: Ocorrencia) => void; aoAbrirProjeto: (id: string) => void }) {
   const grupos = porDia(ocorrencias);
   const hoje = chaveDia(new Date());
+  // Em tela estreita os dias ficam um embaixo do outro: os que já passaram se recolhem numa linha, e hoje fica à vista.
+  const [passados, setPassados] = useState(false);
+  const jaPassaram = modelo ? [] : Array.from({ length: 7 }, (_, i) => somarDias(de, i)).filter((d) => chaveDia(d) < hoje);
+  const recolhe = jaPassaram.length > 0 && jaPassaram.length < 7;
   if (modelo && ocorrencias.length === 0) return <AgendaVazia texto={t.nadaNaSemanaModelo} />;
   return (
-    <div className="semana">
+    <div className={recolhe && !passados ? "semana recolhida" : "semana"}>
+      {recolhe && (
+        <Button className="semana-passados" aria-expanded={passados} onPress={() => setPassados(!passados)}>
+          {passados ? t.esconderPassados : t.verPassados(jaPassaram.length)}
+        </Button>
+      )}
       {Array.from({ length: 7 }, (_, i) => somarDias(de, i)).map((d) => {
         const chave = chaveDia(d);
         const doDia = grupos.get(chave) ?? [];
@@ -211,7 +220,7 @@ function Semana({ de, ocorrencias, prazos, modelo, aoAbrir, aoAbrirProjeto }: { 
         const doPrazo = prazos.filter((p) => p.data === chave);
         const vazio = doDia.length === 0 && doPrazo.length === 0;
         return (
-          <section key={chave} className={eHoje ? "semana-dia hoje" : "semana-dia"} aria-label={modelo ? t.diasSemana[d.getDay()] : fmtDiaLongo.format(d)}>
+          <section key={chave} className={eHoje ? "semana-dia hoje" : recolhe && chave < hoje ? "semana-dia passado" : "semana-dia"} aria-label={modelo ? t.diasSemana[d.getDay()] : fmtDiaLongo.format(d)}>
             <h2 className="agenda-dia-cabecalho">
               {modelo ? (
                 <span className="agenda-dia-nome">{t.diasSemana[d.getDay()]}</span>

@@ -577,7 +577,7 @@ button.estante-capa { cursor: pointer; }
 .cad-apagado-nome small { color: var(--cor-texto-suave); }
 .cad-apagado-acoes { display: flex; flex-wrap: wrap; gap: 6px; }
 .botao.leve { border-color: transparent; }
-.estante-apagados { min-height: 44px; padding: 0 10px; border: none; border-radius: 10px; background: none; color: var(--cor-texto-suave); font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.estante-apagados { align-self: flex-start; justify-self: start; min-height: 44px; padding: 0; border: none; border-radius: 10px; background: none; color: var(--cor-texto-suave); font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 /* ---------- Ligações da folha ---------- */
 .caderno-ligacoes { position: absolute; inset: 0; pointer-events: none; }
 .caderno-ligacao { position: absolute; display: grid; place-items: center; width: 44px; height: 44px; margin: -22px 0 0 -22px; padding: 0; border: none; background: none; color: #24324b; cursor: pointer; pointer-events: auto; }

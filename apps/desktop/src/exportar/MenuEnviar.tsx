@@ -5,7 +5,7 @@ import { Button } from "react-aria-components";
 import { conectar, contaConectada, conectoresDisponiveis, ESCOPO_TAREFAS, temEscopo, type ContaConectada } from "../conectores/google";
 import { salvarNoDrive } from "../conectores/drive";
 import { JanelaClassroom } from "../conectores/JanelaClassroom";
-import { api } from "../api";
+import { abrirLink } from "../app/abrirLink";
 import { ExternalLink } from "../icones";
 import { useRecado } from "../app/Recado";
 import { Janela } from "../componentes/Janela";
@@ -91,7 +91,7 @@ export function useEnviar({ opcoes, aoEscolher, google }: {
         <p>{noDrive ? tg.salvoTexto(noDrive.nome) : ""}</p>
         <div className="janela-acoes">
           <Button className="botao" onPress={() => setNoDrive(null)}>{textos.comum.fechar}</Button>
-          <Button className="botao principal com-icone" autoFocus onPress={() => { const d = noDrive; setNoDrive(null); if (d) void api.abrirEndereco(d.link).catch(() => undefined); }}>
+          <Button className="botao principal com-icone" autoFocus onPress={() => { const d = noDrive; setNoDrive(null); if (d) abrirLink(d.link); }}>
             <ExternalLink aria-hidden="true" size="1em" /> {noDrive?.docs ? tg.abrirDocs : tg.abrirDrive}
           </Button>
         </div>

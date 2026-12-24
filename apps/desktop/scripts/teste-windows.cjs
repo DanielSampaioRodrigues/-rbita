@@ -138,7 +138,7 @@ async function umaJanela(p) {
   passo("janela: ficar perto do relógio");
   await ir(p, "Ajustes");
   await conteudo(p).getByRole("button", { name: nome("Janela e atualizações") }).first().click();
-  await conteudo(p).getByRole("switch").first().click();
+  await conteudo(p).locator(".interruptor").first().click();
   await espera(500);
   await foto(p, "2-ajustes-janela");
   ps("Get-Process orbita | ForEach-Object { [void]$_.CloseMainWindow() }");
@@ -149,8 +149,10 @@ async function umaJanela(p) {
   abrir(EXE);
   await espera(3500);
   confere(processos() === 1 && visivel(), "abrir de novo trouxe a janela que já existia");
-  await conteudo(p).getByRole("switch").first().click();
+  await conteudo(p).locator(".interruptor").first().click();
   await espera(500);
+  const cabe = await p.evaluate(() => ({ janela: window.outerHeight, tela: screen.availHeight }));
+  confere(cabe.janela <= cabe.tela + 16, `a janela cabe na tela (${cabe.janela} de ${cabe.tela})`);
 }
 
 async function telas(p) {

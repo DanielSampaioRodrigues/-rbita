@@ -188,9 +188,12 @@
 .semana .ocorrencia > * { grid-column: 2; }
 .semana .ocorrencia-titulo { font-size: 0.95rem; font-weight: 600; line-height: 1.25; }
 .semana .ocorrencia-hora { font-size: 0.8rem; }
+.semana-passados { display: none; }
 .agenda-livre { padding-top: var(--espaco-1); font-size: 0.85rem; }
 @media (max-width: 1100px) {
   .semana { border-bottom: 1px solid var(--cor-borda); }
+  .semana-passados { display: block; min-height: 44px; padding: 0; border: none; background: none; color: var(--cor-texto-suave); font: inherit; font-size: 0.95rem; text-align: left; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+  .semana.recolhida .semana-dia.passado { display: none; }
   .semana-dia, .semana-dia.hoje { padding: var(--espaco-3) var(--espaco-1); }
   .semana-dia + .semana-dia { border-left: none; border-top: 1px solid var(--cor-borda); }
   .semana-dia.hoje { box-shadow: inset 3px 0 0 var(--cor-texto); padding-left: var(--espaco-3); }

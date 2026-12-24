@@ -1343,12 +1343,13 @@ fn imagem_da_web(url: &str) -> bool {
     u.scheme() == "https" && casa.contains('.') && ![".local", ".localhost", ".internal", ".lan", ".home"].iter().any(|f| casa.ends_with(f))
 }
 
-/// Abre no navegador do computador um endereço dos serviços ligados (Classroom, Drive,
-/// Docs, Zotero). Só https e só estes endereços.
+/// Abre no navegador do computador um endereço da web: os serviços ligados, a página de
+/// recados, a conversa do CVV e os links que a pessoa pôs no caderno. Só endereço de site
+/// (http ou https); nada de arquivo do computador nem de programa.
 #[tauri::command]
 pub async fn abrir_endereco(app: tauri::AppHandle, url: String) -> Result<(), Erro> {
     if !endereco_permitido(&url) {
-        return Err(Erro::Interno("endereço fora dos serviços ligados".into()));
+        return Err(Erro::Interno("este link não é um endereço da web".into()));
     }
     use tauri_plugin_opener::OpenerExt;
     app.opener().open_url(&url, None::<&str>).map_err(|e| Erro::Interno(e.to_string()))
@@ -1356,7 +1357,7 @@ pub async fn abrir_endereco(app: tauri::AppHandle, url: String) -> Result<(), Er
 
 fn endereco_permitido(url: &str) -> bool {
     let Ok(u) = reqwest::Url::parse(url) else { return false };
-    u.scheme() == "https" && matches!(u.host_str(), Some("classroom.google.com" | "drive.google.com" | "docs.google.com" | "www.zotero.org" | "zotero.org"))
+    matches!(u.scheme(), "https" | "http") && u.username().is_empty() && u.password().is_none() && u.host_str().is_some_and(|h| h.contains('.'))
 }
 
 #[cfg(test)]
@@ -1375,13 +1376,14 @@ mod testes_conectores {
     }
 
     #[test]
-    fn so_abre_os_enderecos_dos_servicos() {
+    fn so_abre_endereco_da_web() {
         use super::endereco_permitido;
-        assert!(endereco_permitido("https://classroom.google.com/c/abc/a/def/details"));
-        assert!(endereco_permitido("https://docs.google.com/document/d/x/edit"));
-        assert!(!endereco_permitido("http://classroom.google.com/"));
-        assert!(!endereco_permitido("https://classroom.google.com.exemplo.com/"));
-        assert!(!endereco_permitido("file:///C:/x"));
+        for u in ["https://classroom.google.com/c/abc/a/def/details", "https://cvv.org.br/chat/", "https://github.com/a/b/issues/new?title=x&body=y", "http://exemplo.com.br/"] {
+            assert!(endereco_permitido(u), "{u}");
+        }
+        for u in ["file:///C:/x", "file://servidor.local/x", "javascript:alert(1)", "ms-settings:privacy", "calc.exe", "https://google.com:a@exemplo.com/", "https://semponto/"] {
+            assert!(!endereco_permitido(u), "{u}");
+        }
     }
 
     #[test]

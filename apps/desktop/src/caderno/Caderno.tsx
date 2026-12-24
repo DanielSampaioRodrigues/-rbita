@@ -1,3 +1,4 @@
+import { abrirLink } from "../app/abrirLink";
 import { memo, useCallback, useEffect, useId, useLayoutEffect, useMemo, useReducer, useRef, useState } from "react";
 import { createPortal, flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
@@ -2689,7 +2690,7 @@ function CadernoAberto({ caderno, abas, aoTrocar, aoFecharAba, aoFechar }: { cad
       setVeioDe(selId);
       irPara(l.alvo);
     } else if (l.tipo === "caderno") void api.listarCadernos().then((cs) => { const c = cs.find((x) => x.id === l.alvo); if (c) aoTrocar(c); else recado(t.ligacao.sumiuCaderno); }, (e) => recado(mensagem(e)));
-    else { const url = endereco(l.alvo); if (url) void api.abrirEndereco(url).catch((e) => recado(mensagem(e))); }
+    else { const url = endereco(l.alvo); if (url) abrirLink(url); }
   };
   const aoSeguir = useCallback((l: Ligacao) => seguirRef.current(l), []);
   const numeroDeOnde = veioDe && veioDe !== selId ? paginas.findIndex((p) => p.id === veioDe) + 1 : 0;

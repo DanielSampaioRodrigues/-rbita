@@ -511,6 +511,8 @@
 .recado-area { position: fixed; left: 50%; bottom: var(--espaco-5); transform: translateX(-50%); z-index: 20; pointer-events: none; }
 
 .recado {
+  pointer-events: auto;
+  cursor: pointer;
   padding: var(--espaco-2) var(--espaco-4);
   border-radius: var(--canto);
   background: var(--cor-texto);

@@ -24,6 +24,7 @@ interface Props {
   aoAbrirProjeto: (id: string) => void;
   aoIr: (secao: Secao) => void;
   aoLigarBaixa: () => void;
+  aoAjuda: () => void;
 }
 
 /** O relógio da tela: anda de meio em meio minuto (a roda não precisa de mais que isso). */
@@ -47,7 +48,7 @@ const DIAS_DE_COSTUME = 28;
  * Hoje: a tela de entrada. A roda mostra o dia inteiro (onde estou, o que vem, quanto falta) e a
  * energia; do lado, o que vem e o "continuar". Retomar importa tanto quanto começar.
  */
-export function Hoje({ aoAbrirProjeto, aoIr, aoLigarBaixa }: Props) {
+export function Hoje({ aoAbrirProjeto, aoIr, aoLigarBaixa, aoAjuda }: Props) {
   const agora = useAgora();
   const mudancas = useMudancas();
   const { prefs, mudar } = usePreferencias();
@@ -174,7 +175,7 @@ export function Hoje({ aoAbrirProjeto, aoIr, aoLigarBaixa }: Props) {
           <section aria-labelledby="hoje-continuar">
             <h2 id="hoje-continuar">{t.continuar}</h2>
             {continuar.length === 0 ? (
-              <p className="linha vazia">{t.nadaContinuar}</p>
+              <p className="linha vazia"><span>{t.nadaContinuar} <Button className="link" onPress={aoAjuda}>{t.primeirosPassos}</Button></span></p>
             ) : continuar.map((x) => (
               <Button key={x.id} className="linha" onPress={x.abrir}>
                 <span className="linha-txt"><span className="linha-nome">{x.nome}</span><small>{x.det}</small></span>

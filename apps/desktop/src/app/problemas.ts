@@ -64,3 +64,7 @@ export function detalhesTecnicos(): string {
   }
   return linhas.join("\n");
 }
+
+/** Leva a "Contar um problema" de qualquer lugar do Órbita. */
+export const CONTAR_PROBLEMA = "orbita:contar-problema";
+export const irContarProblema = () => void window.dispatchEvent(new Event(CONTAR_PROBLEMA));

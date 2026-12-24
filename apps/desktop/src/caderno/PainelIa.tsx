@@ -7,6 +7,7 @@
 import DOMPurify from "dompurify";
 import { useEffect, useRef, useState } from "react";
 import { Button, Checkbox, Dialog, DialogTrigger, Menu, MenuItem, MenuTrigger, Popover } from "react-aria-components";
+import { irContarProblema } from "../app/problemas";
 import { api, ErroOrbita, type EstadoIa } from "../api";
 import { useRecado } from "../app/Recado";
 import { Aviso } from "../componentes/Campo";
@@ -279,12 +280,14 @@ export function PainelIa({ cadernoId, obterContexto, temDesenho, aoPorNaPagina, 
                 else if (k === "conferir") void conferir();
                 else if (k === "palavras") setLetraAberta("palavras");
                 else if (k === "alfabeto") setLetraAberta("alfabeto");
+                else if (k === "ruim") irContarProblema();
               }}>
                 <MenuItem id="foto" className="menu-item" isDisabled={fotos.length >= 6}>{t.anexarFoto}</MenuItem>
                 <MenuItem id="imagem" className="menu-item">{t.acoes.imagem}</MenuItem>
                 {aoConferirEscrita && temDesenho && <MenuItem id="conferir" className="menu-item">{t.acoes.conferir}</MenuItem>}
                 {aoConferirEscrita && <MenuItem id="palavras" className="menu-item">{textos.caderno.correcao.minhaLetra(0)}</MenuItem>}
                 {aoConferirEscrita && <MenuItem id="alfabeto" className="menu-item">{textos.caderno.correcao.ensinarLetraCurto}</MenuItem>}
+                <MenuItem id="ruim" className="menu-item">{textos.ia.respostaRuim}</MenuItem>
               </Menu>
             </Popover>
           </MenuTrigger>

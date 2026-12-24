@@ -1,5 +1,7 @@
 // O que abre ao lado de cada ferramenta do texto. Um balão por vez; os assuntos maiores têm
 // partes, que abrem no mesmo lugar e voltam com uma seta.
+import { abrirLink } from "../../app/abrirLink";
+import { endereco } from "../Ligacoes";
 import { mostrarTodas } from "../fita";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
@@ -266,7 +268,7 @@ function BalaoLink({ f, aoFechar }: { f: Formato; aoFechar: () => void }) {
       <div className="cad-nome"><input className="entrada-texto" type="text" inputMode="url" autoCapitalize="none" data-foco="" value={end} onChange={(ev) => setEnd(ev.target.value)} placeholder="https://" aria-label={t.linkEndereco} />
         <button type="submit" className="botao principal" disabled={!end.trim()}>{tb.porLink}</button></div>
       {f.e.vazia && !tinha.current && <p className="cad-ajuda">{tb.escolhaTrecho}</p>}
-      {tinha.current && <div className="cad-lista"><LinhaBalao desenho="lixeira" nome={t.linkTirar} aoTocar={() => { aoFechar(); f.porLink(""); }} /></div>}
+      {tinha.current && <div className="cad-lista">{endereco(end) && <LinhaBalao desenho="link" nome={t.linkAbrir} aoTocar={() => { aoFechar(); abrirLink(endereco(end)!); }} />}<LinhaBalao desenho="lixeira" nome={t.linkTirar} aoTocar={() => { aoFechar(); f.porLink(""); }} /></div>}
     </form>
   );
 }

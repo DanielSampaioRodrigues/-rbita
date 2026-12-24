@@ -14,4 +14,4 @@
 
 **Primeira vez:** a versão 0.20.0 ainda precisa ser instalada à mão. Dali em diante, as versões novas chegam pelo app.
 
-**Descartado:** loja da Microsoft (conta, revisão e espera a cada versão) e servidor próprio (custo e manutenção).
+**Descartado na época:** loja da Microsoft (conta, revisão e espera a cada versão), que voltou em 24/12/2026 como segundo caminho ([0016](0016-loja-da-microsoft.md)), e servidor próprio (custo e manutenção).

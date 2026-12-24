@@ -163,6 +163,8 @@ export function Projetos({ aoAbrir: abrirProjeto }: { aoAbrir: (id: string) => v
   // O resumo é sempre de todos os projetos; a pasta só filtra a lista.
   const ativos = contarNoLimite(projetos);
   const emUso = projetos.filter((p) => p.estado === "em_uso").length;
+  // Ninguém precisa de limite, pasta e linha do tempo antes de ter o primeiro projeto.
+  const semNada = pastas !== null && projetos.length === 0 && pastas.length === 0;
   const visiveis = pasta ? projetos.filter((p) => p.pastas.includes(pasta.id)) : projetos;
 
   return (
@@ -182,11 +184,20 @@ export function Projetos({ aoAbrir: abrirProjeto }: { aoAbrir: (id: string) => v
       }}
     >
     <div className="pagina">
-      <Cabeca titulo={t.titulo} intro={`${t.intro} ${t.dicaVisoes}`}>
+      <Cabeca titulo={t.titulo} intro={semNada ? undefined : `${t.intro} ${t.dicaVisoes}`}>
         <Button className="botao principal" onPress={() => setCriando(true)}>
           <Plus aria-hidden="true" size="1.1em" /> {t.novo}
         </Button>
       </Cabeca>
+      <Aviso>{erro}</Aviso>
+      {semNada && (
+        <div className="rotina-vazio largura-leitura">
+          <p className="rotina-vazio-titulo">{t.primeiroTitulo}</p>
+          <p className="texto-suave">{t.primeiroTexto}</p>
+          <ol className="rotina-vazio-passos">{t.primeiroPassos.map((x) => <li key={x}>{x}</li>)}</ol>
+        </div>
+      )}
+      {pastas !== null && !semNada && (<>
       {/* Quantos projetos estão tocando, num anel; a mesma linha abre "Mudar o limite". */}
       <details className="limite-inline pj-limite">
         <summary>
@@ -208,7 +219,6 @@ export function Projetos({ aoAbrir: abrirProjeto }: { aoAbrir: (id: string) => v
         />
         <p className="campo-ajuda">{textos.limite.explicacao}</p>
       </details>
-      <Aviso>{erro}</Aviso>
 
       {pastas && (
         <SortableContext items={pastas.map((p) => idArrastePasta(p.id))} strategy={rectSortingStrategy}>
@@ -279,6 +289,7 @@ export function Projetos({ aoAbrir: abrirProjeto }: { aoAbrir: (id: string) => v
           </section>
         );
       })}
+      </>)}
 
       <Janela titulo={editandoPasta?.id ? tp.editarTitulo : tp.novaTitulo} aberta={editandoPasta !== null} aoFechar={() => setEditandoPasta(null)}>
         {editandoPasta && (

@@ -5,7 +5,7 @@
 // COMO USAR (o script NÃO monta o app; só serve o que já foi montado):
 //   cd apps/desktop
 //   pnpm motor && rm -rf dist-web && VITE_ORBITA_WEB=1 pnpm exec vite build
-//   node scripts/teste-web-ia.cjs          (opções: --porta 8781, --mostrar)
+//   node scripts/teste-web-ia.cjs          (opções: --porta 8783, --mostrar)
 //
 // O roteiro: passa pela primeira vez; cadastra o Claude em Ajustes (conferir a chave
 // = pedir a lista de modelos); cria um projeto e usa "Planejar com a IA" até a
@@ -29,7 +29,7 @@ const arg = (nome, padrao) => {
   const i = process.argv.indexOf(nome);
   return i >= 0 ? process.argv[i + 1] : padrao;
 };
-const PORTA = Number(arg("--porta", "8781"));
+const PORTA = Number(arg("--porta", "8783"));
 const MOSTRAR = process.argv.includes("--mostrar");
 const DIST = path.resolve(__dirname, "../dist-web");
 const URL_APP = `http://localhost:${PORTA}/`;

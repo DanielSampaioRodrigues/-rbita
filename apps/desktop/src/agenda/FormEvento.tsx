@@ -23,8 +23,10 @@ export const juntar = (data: string, h: string) => {
 /** Ordem de exibição dos dias: segunda a domingo. */
 const ORDEM_DIAS = [1, 2, 3, 4, 5, 6, 0];
 
-export function novoEvento(dia: Date, modelo = false): Evento {
-  const inicio = new Date(dia.getFullYear(), dia.getMonth(), dia.getDate(), 9, 0);
+/** Um compromisso em branco: às 9h ou, se for hoje e já passou disso (`agora`), na próxima hora cheia. */
+export function novoEvento(dia: Date, modelo = false, agora?: Date): Evento {
+  const eHoje = !modelo && agora !== undefined && chaveDia(agora) === chaveDia(dia);
+  const inicio = new Date(dia.getFullYear(), dia.getMonth(), dia.getDate(), eHoje ? Math.min(22, Math.max(9, agora.getHours() + 1)) : 9, 0);
   return {
     id: "",
     titulo: "",
@@ -152,12 +154,18 @@ export function FormEvento({ inicial, dia, aoFechar }: { inicial: Evento; dia: s
         </div>
       )}
       {repetir !== "nao" && <CampoData rotulo={t.ate} tipo="date" valor={ate} aoMudar={setAte} />}
-      <div className="campo">
-        <Interruptor rotulo={t.modelo} ligado={modelo} aoMudar={setModelo} />
-        <p className="campo-ajuda">{t.modeloExplicacao}</p>
-      </div>
-      <EscolherCorEvento valor={cor} aoMudar={setCor} />
-      <CampoRico rotulo={t.notas} valor={notas} aoMudar={setNotas} />
+      {/* O que é opcional fica recolhido: para marcar o dentista bastam o nome, o dia e a hora. */}
+      <details className="cuidado-recolhivel" open={inicial.modelo || !!inicial.cor || !!inicial.notas}>
+        <summary>{t.maisOpcoes}</summary>
+        <div className="formulario">
+          <div className="campo">
+            <Interruptor rotulo={t.modelo} ligado={modelo} aoMudar={setModelo} />
+            <p className="campo-ajuda">{t.modeloExplicacao}</p>
+          </div>
+          <EscolherCorEvento valor={cor} aoMudar={setCor} />
+          <CampoRico rotulo={t.notas} valor={notas} aoMudar={setNotas} />
+        </div>
+      </details>
       <Aviso>{erro}</Aviso>
       <div className="janela-acoes">
         {inicial.id && (

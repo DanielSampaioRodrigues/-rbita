@@ -1,6 +1,7 @@
 import { Bot, Cpu } from "../icones";
 import { useEffect, useState } from "react";
 import { Button } from "react-aria-components";
+import { irContarProblema } from "../app/problemas";
 import { api, type EstadoIa, type FuncaoIa, type ProvedorVisivel } from "../api";
 import { Escolha } from "../componentes/Escolha";
 import { Interruptor } from "../componentes/Interruptor";
@@ -143,6 +144,11 @@ export function AjustesIa() {
       <div className="campo">
         <Interruptor rotulo={t.sensivel} ligado={estado.bloquearSensivel} aoMudar={async (v) => setEstado(await api.bloquearSensivelIa(v))} />
         <p className="campo-ajuda">{t.sensivelAjuda}</p>
+      </div>
+
+      <div className="campo">
+        <Button className="link" onPress={irContarProblema}>{t.respostaRuim}</Button>
+        <p className="campo-ajuda">{t.respostaRuimAjuda}</p>
       </div>
 
       <JanelaProvedor

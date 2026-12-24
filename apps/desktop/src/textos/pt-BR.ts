@@ -228,6 +228,7 @@ export const textos = {
     acontecendo: (h: string) => `agora, até as ${h}`,
     continuar: "Continuar",
     nadaContinuar: "Quando você abrir um caderno, um projeto ou um livro, ele aparece aqui.",
+    primeirosPassos: "Ver os primeiros passos",
     ondeParei: (x: string) => `Parei em: ${x}`,
     tipos: { caderno: "Caderno", projeto: "Projeto", livro: "Leitura" },
     soEssencial: "Mostrar só o essencial hoje",
@@ -713,6 +714,7 @@ export const textos = {
     },
   },
   comum: {
+    linkNaoAbriu: (e: string) => `Não consegui abrir o navegador. O endereço é ${e}`,
     mostrarMais: (n: number) => `Mostrar mais ${n}`,
     faltam: (n: number) => (n === 1 ? "Falta 1." : `Faltam ${n}.`),
     continuar: "Continuar",
@@ -1014,6 +1016,9 @@ export const textos = {
     resumo: (n: number, limite: number | null, emUso: number) => `Tocando: ${limite == null ? n : `${n} de ${limite}`} · Em uso: ${emUso}`,
     mudarLimite: "Mudar o limite",
     grupos: { ativo: "Ativos", em_uso: "Em uso", pausado: "Pausados", concluido: "Concluídos" },
+    primeiroTitulo: "Seu primeiro projeto",
+    primeiroTexto: "Projeto é qualquer coisa com mais de um passo: um curso, uma mudança de casa, um conserto.",
+    primeiroPassos: ["Dê um nome.", "Escreva só o próximo passo, bem pequeno.", "Quando parar, anote onde parou. Pausar é válido, e o Órbita guarda o lugar."],
     vazioGrupo: { ativo: "Nenhum projeto ativo.", em_uso: "Nenhum projeto em uso.", pausado: "Nenhum projeto pausado.", concluido: "Nenhum projeto concluído." },
     ajudaEmUso: "Prontos e funcionando, sob seu cuidado. Não contam no limite de projetos ativos.",
     emUsoDesde: (quando: string) => `Em uso · última olhada ${quando}`,
@@ -1135,6 +1140,9 @@ export const textos = {
     corAjuda: "Só para reconhecer de relance. No modo de baixo estímulo, as cores ficam neutras.",
     nadaNoDiaDica: "Para marcar algo, use Novo compromisso.",
     diaLivre: "Livre",
+    maisOpcoes: "Semana-modelo, cor e notas",
+    verPassados: (n: number) => (n === 1 ? "Ver o dia que já passou" : `Ver os ${n} dias que já passaram`),
+    esconderPassados: "Esconder os dias que já passaram",
     semanaDe: (n: number) => (n === 1 ? "1 compromisso" : `${n} compromissos`),
   },
   rotinas: {
@@ -2971,6 +2979,7 @@ export const textos = {
       link: "Link",
       linkEndereco: "Endereço do link",
       linkTirar: "Tirar o link",
+      linkAbrir: "Abrir o link",
       linha: "Linha",
       recolhivel: "Bloco recolhível",
       data: "Data de hoje",
@@ -4191,6 +4200,8 @@ export const textos = {
   },
   ia: {
     titulo: "Inteligência artificial (opcional)",
+    respostaRuim: "Contar uma resposta ruim",
+    respostaRuimAjuda: "A IA pode errar, e às vezes responde algo ofensivo ou perigoso. Se acontecer, conte. O Órbita não manda nada sozinho: você escreve e decide.",
     explicacao:
       "Nada no Órbita depende da IA. Se quiser usar, escolha um provedor e cole a chave da sua conta: o custo fica com você. A IA sugere e você confirma antes de gravar. Só no caderno ela mexe direto, e dá para desfazer tudo o que ela fez.",
     nenhum: "Nenhum provedor ainda.",
@@ -4611,7 +4622,7 @@ export const textos = {
   },
   janela: {
     titulo: "Janela e bloqueio",
-    bandeja: "Ao fechar a janela, deixar o Órbita na bandeja",
+    bandeja: "Ao fechar a janela, deixar o Órbita perto do relógio",
     bandejaAjuda:
       "O Órbita fica no ícone perto do relógio, pronto para capturar com Ctrl + Alt + Espaço. Para sair de vez, clique no ícone com o botão direito e escolha Sair.",
     bloqueio: "Bloquear sozinho depois de um tempo sem uso",

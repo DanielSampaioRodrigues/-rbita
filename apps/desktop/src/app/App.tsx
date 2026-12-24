@@ -54,6 +54,7 @@ import { Mais } from "./Mais";
 import { Rede } from "./Rede";
 import { Ajuda } from "../ajuda/Ajuda";
 import { Moldura, type Lugar, type Secao } from "./Moldura";
+import { CONTAR_PROBLEMA } from "./problemas";
 import { ProvedorRecado } from "./Recado";
 import { ProvedorAtualizacao } from "../atualizacao/atualizacao";
 import { AvisoAtualizacao, AvisoDaLoja } from "../atualizacao/TelasAtualizacao";
@@ -120,6 +121,11 @@ export function App() {
   const irParaAjuda = useCallback(() => navegar({ secao: "inicio", projeto: null, tela: "ajuda" }), [navegar]);
   const verNovidades = useCallback(() => { mudar({ baixaEnergia: false }); pedirAbrir("abaAjuda", "novidades"); irParaAjuda(); }, [mudar, irParaAjuda]);
   const contarProblema = useCallback(() => { mudar({ baixaEnergia: false }); pedirAbrir("abaAjuda", "problema"); irParaAjuda(); }, [mudar, irParaAjuda]);
+  // Quem está lá dentro (o painel da IA, os Ajustes) também pode levar até "Contar um problema".
+  useEffect(() => {
+    window.addEventListener(CONTAR_PROBLEMA, contarProblema);
+    return () => window.removeEventListener(CONTAR_PROBLEMA, contarProblema);
+  }, [contarProblema]);
   const voltar = useCallback(() => setHistorico((h) => ({ ...h, posicao: Math.max(0, h.posicao - 1) })), []);
   const avancar = useCallback(() => setHistorico((h) => ({ ...h, posicao: Math.min(h.lugares.length - 1, h.posicao + 1) })), []);
 
@@ -255,7 +261,7 @@ export function App() {
       pagina = <Mais aoIr={irPara} aoVerAtalhos={() => setAtalhosAbertos(true)} aoBloquear={() => void bloquear()} aoAjuda={irParaAjuda} />;
     else if (telaExtra === "ajuda")
       pagina = <Ajuda aoIr={irPara} aoTudo={irParaMais} aoVerAtalhos={() => setAtalhosAbertos(true)} aoPlanoDeCrise={() => setPlanoCrise(true)} />;
-    else pagina = <Hoje aoAbrirProjeto={abrirProjeto} aoIr={irPara} aoLigarBaixa={() => mudar({ baixaEnergia: true })} />;
+    else pagina = <Hoje aoAbrirProjeto={abrirProjeto} aoIr={irPara} aoLigarBaixa={() => mudar({ baixaEnergia: true })} aoAjuda={irParaAjuda} />;
     tela = (
       <ProvedorAtualizacao procurarAoAbrir={prefs.procurarAtualizacao}>
        <ProvedorSincronia>

@@ -59,7 +59,11 @@ pub fn run() {
             // A janela nasce aqui (e não sozinha, pelo tauri.conf.json) para a pasta dela
             // poder ser outra no Órbita da loja.
             let config = app.config().app.windows.first().expect("falta a janela no tauri.conf.json").clone();
-            let mut janela = tauri::WebviewWindowBuilder::from_config(app.handle(), &config)?;
+            // A janela nunca sai do Órbita: um site abre no navegador do computador (abrir_endereco).
+            let mut janela = tauri::WebviewWindowBuilder::from_config(app.handle(), &config)?.on_navigation(endereco_do_app);
+            if let Some(t) = app.state::<bandeja::Bandeja>().tamanho() {
+                janela = janela.inner_size(t.largura, t.altura).maximized(t.maximizada);
+            }
             if let Some(p) = pacote::pasta_da_janela() {
                 janela = janela.data_directory(p);
             }
@@ -76,6 +80,7 @@ pub fn run() {
         .on_window_event(|janela, evento| {
             if let WindowEvent::CloseRequested { api, .. } = evento {
                 let app = janela.app_handle();
+                app.state::<bandeja::Bandeja>().lembrar_tamanho(janela);
                 if app.state::<bandeja::Bandeja>().ligada() && app.tray_by_id("principal").is_some() {
                     api.prevent_close();
                     let _ = janela.hide();
@@ -356,6 +361,23 @@ pub fn run() {
         ])
         .run(tauri::generate_context!())
         .expect("erro ao iniciar o Órbita");
+}
+
+/// O que a janela pode abrir dentro dela: só as telas do próprio Órbita.
+fn endereco_do_app(url: &tauri::Url) -> bool {
+    match url.scheme() {
+        "tauri" | "about" | "blob" | "data" => true,
+        "http" | "https" => matches!(url.host_str(), Some("tauri.localhost" | "localhost")),
+        _ => false,
+    }
+}
+
+#[cfg(test)]
+#[test]
+fn a_janela_nao_sai_do_orbita() {
+    let pode = |u: &str| endereco_do_app(&tauri::Url::parse(u).unwrap());
+    assert!(pode("http://tauri.localhost/") && pode("tauri://localhost/") && pode("http://localhost:1420/"));
+    assert!(!pode("https://exemplo.com/") && !pode("https://tauri.localhost.exemplo.com/") && !pode("file:///C:/x"));
 }
 
 /// Ctrl+Alt+Espaço, de qualquer programa: traz o Órbita para a frente com a captura aberta.

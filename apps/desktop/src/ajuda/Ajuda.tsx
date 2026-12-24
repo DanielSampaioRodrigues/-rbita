@@ -1,7 +1,7 @@
+import { abrirLink } from "../app/abrirLink";
 import { useState } from "react";
 import { Button, Tab, TabList, TabPanel, Tabs } from "react-aria-components";
 import notas from "../../notas-da-versao.md?raw";
-import { api } from "../api";
 import { pegarPedido } from "../app/abrirDepois";
 import { Cabeca } from "../app/Cabeca";
 import type { Secao } from "../app/secoes";
@@ -67,14 +67,14 @@ export function Ajuda({ aoIr, aoTudo, aoVerAtalhos, aoPlanoDeCrise }: Props) {
           <h3>{t.sobre.privacidadeTitulo}</h3>
           <p>{t.sobre.privacidade}</p>
           <div className="botoes">
-            <Button className="botao" onPress={() => void api.abrirEndereco(t.sobre.enderecoPrivacidade)}>{t.sobre.verPrivacidade}</Button>
+            <Button className="botao" onPress={() => abrirLink(t.sobre.enderecoPrivacidade)}>{t.sobre.verPrivacidade}</Button>
           </div>
           <h3>{t.sobre.cuidadoTitulo}</h3>
           <p>{t.sobre.cuidado}</p>
           <h3>{t.sobre.licencaTitulo}</h3>
           <p>{textos.atualizacao.licenca}</p>
           <div className="botoes">
-            <Button className="botao" onPress={() => void api.abrirEndereco(t.sobre.enderecoCodigo)}>{t.sobre.verCodigo}</Button>
+            <Button className="botao" onPress={() => abrirLink(t.sobre.enderecoCodigo)}>{t.sobre.verCodigo}</Button>
           </div>
           <Licencas />
         </TabPanel>

@@ -152,8 +152,8 @@ export function CriarCofre({ aoConcluir }: { aoConcluir: () => void }) {
         <p>{t.boasVindasTexto}</p>
         <ul className="primeira-pontos">{t.pontos.map((x) => <li key={x}>{x}</li>)}</ul>
         <Aviso>{erro}</Aviso>
-        <Button className="botao principal grande" autoFocus onPress={() => (setErro(null), setPasso("usar"))}>{t.comecar}</Button>
-        <div className="links">
+        <Button className="botao principal grande primeira-comecar" autoFocus onPress={() => (setErro(null), setPasso("usar"))}>{t.comecar}</Button>
+        <div className="links primeira-links">
           {comConta && <Button className="link" isDisabled={ocupado} onPress={entrarGoogle}>{ocupado ? textos.sincronia.entrando : t.jaUsoGoogle}</Button>}
           {contas.length > 0 && <Button className="link" onPress={() => setPasso("nuvem")}>{textos.nuvem.jaUso}</Button>}
           <Button className="link" onPress={() => setPasso("restaurar")}>{textos.backup.tenhoBackup}</Button>
@@ -166,11 +166,12 @@ export function CriarCofre({ aoConcluir }: { aoConcluir: () => void }) {
     const tudo = usar.length === MODULOS.length;
     return (
       <MolduraAcesso passo={c.passo(2, 2)}>
+        <h1>{t.usarTitulo}</h1>
+        <p className="texto-suave">{t.usarTexto}</p>
         <div className="linha-ajuste esticado">
-          <h1>{t.usarTitulo}</h1>
+          <span className="texto-suave pequeno" role="status">{t.quantos(usar.length, MODULOS.length)}</span>
           <Button className="botao" onPress={() => setUsar(tudo ? [] : [...MODULOS])}>{tudo ? t.desmarcarTudo : t.escolherTudo}</Button>
         </div>
-        <p className="texto-suave">{t.usarTexto}</p>
         <div className="primeira-modulos" role="group" aria-label={t.usarTitulo}>
           {MODULOS.map((s) => {
             const ligado = usar.includes(s);
@@ -184,13 +185,13 @@ export function CriarCofre({ aoConcluir }: { aoConcluir: () => void }) {
             );
           })}
         </div>
-        <Aviso>{erro}</Aviso>
-        <div className="botoes">
-          <span className="texto-suave pequeno">{t.quantos(usar.length, MODULOS.length)}</span>
-          <Button className="botao" onPress={() => setPasso("boasVindas")}>{c.voltar}</Button>
-          <Button className="botao principal grande" isDisabled={ocupado} onPress={() => void criarDireto()}>{ocupado ? t.protegendo : t.abrirOrbita}</Button>
-        </div>
         <p className="texto-suave pequeno">{t.semTrava}</p>
+        <Aviso>{erro}</Aviso>
+        {/* Sempre à vista: a lista é comprida, e quem já escolheu não precisa rolar até o fim. */}
+        <div className="botoes primeira-acoes">
+          <Button className="botao principal grande" isDisabled={ocupado} onPress={() => void criarDireto()}>{ocupado ? t.protegendo : t.abrirOrbita}</Button>
+          <Button className="botao" onPress={() => setPasso("boasVindas")}>{c.voltar}</Button>
+        </div>
       </MolduraAcesso>
     );
   }
