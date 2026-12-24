@@ -6,7 +6,7 @@ Esta versão conserta o que falhava no Windows e deixa os primeiros passos mais 
 
 - **Links**: o chat do CVV, "Contar um problema", a política de privacidade e os links que você escreve nas notas não abriam nada. Agora abrem no seu navegador.
 
-- **A janela cabe na tela** do notebook, com todos os botões à vista. Ela volta no tamanho em que você fechou.
+- **A janela cabe na tela** do notebook, com todos os botões à vista. Ela volta no tamanho em que você fechou. Em tela baixa, a roda do Hoje encolhe até caber.
 
 - **Alto contraste do Windows**: a aba escolhida, as chaves e os passos feitos voltam a aparecer marcados.
 

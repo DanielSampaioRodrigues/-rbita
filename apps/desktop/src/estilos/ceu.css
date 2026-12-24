@@ -239,7 +239,8 @@ button.linha { cursor: pointer; }
 
 .hoje-recado { align-self: stretch; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--espaco-3); padding: var(--espaco-3) var(--espaco-4); border-radius: var(--canto-grande); background: var(--cor-superficie-alternativa); }
 
-.roda { position: relative; width: calc(100% - 1.2rem); max-width: 27.5rem; margin-inline: auto; }
+/* Em janela baixa (notebook com a escala do Windows em 150%), a roda encolhe até caber. */
+.roda { position: relative; width: calc(100% - 1.2rem); max-width: min(27.5rem, max(20rem, calc(100dvh - 7rem))); margin-inline: auto; }
 .roda > svg { display: block; width: 100%; height: auto; overflow: visible; }
 .roda text { font: 15px var(--fonte-texto); fill: var(--cor-texto-suave); }
 .roda-energia { fill: var(--cor-vida); cursor: help; }

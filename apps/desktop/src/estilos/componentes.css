@@ -469,6 +469,9 @@
   background: var(--cor-superficie);
   box-shadow: 0 6px 24px rgb(0 0 0 / 0.14);
   padding: var(--espaco-1);
+  /* Em tela baixa, o menu rola por dentro em vez de escapar da caixa. */
+  overflow: auto;
+  overscroll-behavior: contain;
 }
 
 .menu { outline: none; display: grid; }
