@@ -52,6 +52,9 @@
   /* Letra transparente de propósito: a resposta embaixo da fita e o texto por cima do PDF. */
   .fita-texto:not(.vista), .textLayer { forced-color-adjust: none; }
 
+  /* O risco da lista do Hoje é um fundo: aqui vira um risco de letra. */
+  .fazer.feito .risco { text-decoration: line-through 0.13rem; }
+
   /* Enfeite não ajuda aqui. */
   .serra { display: none; }
 }
