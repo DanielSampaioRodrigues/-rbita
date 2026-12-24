@@ -102,6 +102,23 @@ export function svgPapel(papel: Papel, largura: number, altura: number, cores: C
   );
 }
 
+/**
+ * Um azulejo da folha, para repetir no fundo do quadro infinito: a folha inteira teria
+ * milhares de pontos ou linhas e pesaria muito. Só para os modelos que se repetem iguais
+ * nos dois sentidos; nos outros (ou com margem e cabeçalho) devolve null.
+ * As linhas caem nas mesmas posições da folha inteira (múltiplos do espaçamento).
+ */
+export function azulejoPapel(papel: Papel, cores: CoresPapel): { uri: string; lado: number } | null {
+  if (papel.margem || papel.cabecalho || !["pautado", "quadriculado", "pontilhado"].includes(papel.modelo)) return null;
+  const esp = Math.max(6, papel.espacamento || 32), lw = Math.max(0.3, papel.espessura || 1);
+  const el: string[] = [];
+  // Cada borda do azulejo leva metade do desenho; a outra metade vem do vizinho.
+  if (papel.modelo === "pontilhado") for (const x of [0, esp]) for (const y of [0, esp]) el.push(ponto(x, y, Math.max(1.6, lw * 1.4), cores.linha));
+  else for (const v of [0, esp]) { el.push(linhaH(v, 0, esp, cores.linha, lw)); if (papel.modelo === "quadriculado") el.push(linhaV(v, 0, esp, cores.linha, lw)); }
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${esp} ${esp}" width="${esp}" height="${esp}">${el.join("")}</svg>`;
+  return { uri: `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`, lado: esp };
+}
+
 /** A mesma folha como `data:` URI, pronta para `background-image` ou `<img>`. */
 export function papelDataUri(papel: Papel, largura: number, altura: number, cores: CoresPapel): string {
   return `data:image/svg+xml;utf8,${encodeURIComponent(svgPapel(papel, largura, altura, cores))}`;

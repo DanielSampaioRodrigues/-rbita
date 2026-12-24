@@ -2,7 +2,7 @@
 // conectores das setas e a borracha por objeto. Tudo puro (sem React, sem DOM),
 // para testar à parte; o Caderno.tsx só chama.
 
-import { formaAtingida, limitesDe, tracoAtingido, type Elemento, type Forma, type Imagem, type Limites, type Texto } from "@orbita/caderno";
+import { formaAtingida, limitesDe, tracoAtingido, type Cena, type Elemento, type Forma, type Imagem, type Limites, type Texto } from "@orbita/caderno";
 
 /** Mede uma caixa de texto (largura e altura reais, em px de referência). */
 export type MedidaTexto = { altura: (t: Texto) => number; largura: (t: Texto) => number };
@@ -36,7 +36,16 @@ export function elementoNoPonto(el: Elemento, x: number, y: number, tol: number,
   return dentroDaCaixa(limitesDoElemento(el, m), x, y, tol / 2);
 }
 
-const FECHADAS = new Set(["retangulo", "elipse", "triangulo", "losango", "estrela"]);
+/** A cena que acabou de ser lida do cofre, mais o que a pessoa já fez enquanto ela carregava. */
+export function juntarCenas(lida: Cena, local: Cena | undefined): Cena {
+  if (!local) return lida;
+  const ids = new Set(local.elementos.map((e) => e.id));
+  const documento = local.documento ?? lida.documento;
+  return { ...lida, elementos: [...lida.elementos.filter((e) => !ids.has(e.id)), ...local.elementos], ...(documento === undefined ? {} : { documento }) };
+}
+
+/** Formas que têm um lado de dentro (viram caixa: dá para escrever nelas). */
+export const FECHADAS: ReadonlySet<string> = new Set(["retangulo", "elipse", "triangulo", "losango", "estrela"]);
 
 /** O objeto de cima (o último desenhado) sob o ponto, ou undefined. Primeiro
  *  vale o contorno (traço, borda da forma, imagem, texto); se nada encostar,

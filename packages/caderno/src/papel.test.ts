@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { papelPadrao, svgPapel, papelDataUri, type Papel } from "./index";
+import { azulejoPapel, papelPadrao, svgPapel, papelDataUri, type Papel } from "./index";
 
 const cores = { fundo: "#fff", linha: "#99a" };
 const com = (p: Partial<Papel>): Papel => ({ ...papelPadrao(), ...p });
@@ -46,5 +46,16 @@ describe("caderno: folhas (svgPapel)", () => {
     const uri = papelDataUri(com({ modelo: "liso" }), 100, 100, cores);
     expect(uri.startsWith("data:image/svg+xml;utf8,")).toBe(true);
     expect(decodeURIComponent(uri)).toContain("<svg");
+  });
+});
+
+describe("azulejo da folha (fundo leve do quadro infinito)", () => {
+  const cores = { fundo: "#ffffff", linha: "#cccccc" };
+  it("só para folhas que se repetem iguais", () => {
+    expect(azulejoPapel({ ...papelPadrao(), modelo: "pontilhado", espacamento: 40 }, cores)?.lado).toBe(40);
+    expect(azulejoPapel({ ...papelPadrao(), modelo: "quadriculado" }, cores)?.lado).toBe(32);
+    expect(azulejoPapel(papelPadrao(), cores)).toBeNull();
+    expect(azulejoPapel({ ...papelPadrao(), modelo: "pautado", margem: true }, cores)).toBeNull();
+    expect(azulejoPapel({ ...papelPadrao(), modelo: "partitura" }, cores)).toBeNull();
   });
 });

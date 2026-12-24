@@ -6,8 +6,8 @@ import { rectSortingStrategy, SortableContext, sortableKeyboardCoordinates, useS
 import { CSS } from "@dnd-kit/utilities";
 import { Button, Form, Label, Menu, MenuItem, MenuTrigger, Popover, Radio, RadioGroup } from "react-aria-components";
 import { EditorContent, useEditor } from "@tiptap/react";
-import { apagarComRabisco, ehRabisco, caminhoDeForma, reconhecerForma, cenaVazia, desenhoDeTraco, MODELOS_PINCEL, novaSemente, elementoDentro, escalar, FERRAMENTAS, formaAtingida, fragmentosAoApagar, lerCena, limitesDe, MODELOS_PAPEL, papelDataUri, papelPadrao, rotacionar, serializarCena, TAMANHOS, TIPOS_FORMA, transladar, type AlinharTexto, type Cena, type CoresPapel, type Elemento, type Ferramenta, type Forma, type Imagem, type ModeloPapel, type ModeloPincel, type Papel, type Ponto, type Ponto2, type Texto, type TipoForma, type Traco } from "@orbita/caderno";
-import { agrupar, ajustarConectores, desagrupar, elementoNoPonto, expandirGrupos, idsNoRetangulo, imagemAtingida, limitesDoElemento, moverUmNivel, objetoNoPonto, objetoParaPegar, ordenarTudo, soltarSetasMovidas, temGrupo, type MedidaTexto } from "./edicao";
+import { apagarComRabisco, ehRabisco, caminhoDeForma, reconhecerForma, cenaVazia, desenhoDeTraco, MODELOS_PINCEL, novaSemente, elementoDentro, escalar, FERRAMENTAS, formaAtingida, fragmentosAoApagar, lerCena, limitesDe, MODELOS_PAPEL, papelDataUri, azulejoPapel, papelPadrao, rotacionar, serializarCena, TAMANHOS, TIPOS_FORMA, transladar, type AlinharTexto, type Cena, type CoresPapel, type Elemento, type Ferramenta, type Forma, type Imagem, type ModeloPapel, type ModeloPincel, type Papel, type Ponto, type Ponto2, type Texto, type TipoForma, type Traco } from "@orbita/caderno";
+import { agrupar, ajustarConectores, desagrupar, elementoNoPonto, expandirGrupos, FECHADAS, idsNoRetangulo, imagemAtingida, juntarCenas, limitesDoElemento, moverUmNivel, objetoNoPonto, objetoParaPegar, ordenarTudo, soltarSetasMovidas, temGrupo, type MedidaTexto } from "./edicao";
 import { areaParaExportar, crescerAte, deslocamentoPara, ehInfinito, escalaDaImagem, medidaInfinito, tamanhoInfinito } from "./infinito";
 import { ensinarPalavra, lerMinhaLetra } from "./minhaLetra";
 import { comporSeparado, encaixar, lerAlfabeto, podeEscrever } from "./alfabeto";
@@ -57,17 +57,20 @@ import { useTemaCaderno } from "./temaCaderno";
 import { FitaTexto } from "./editor/Fita";
 import { extensoesBase } from "./editor/extensoes";
 import { acaoDoGesto, criarDetectorDeToques, type AcaoGesto } from "./gestos";
-import { comPasso, paginaDoPasso, type Historia } from "./historia";
+import { comPasso, comTextoPronto, paginaDoPasso, type Historia } from "./historia";
 import { gravarOnde, lerOnde, type OndeParou } from "./onde";
 import { ENCAIXE_PADRAO, larguraDaPagina, paginaAoSoltar, paginaNaPosicao, type Encaixe } from "./visor";
+import { assentarTexto, caixaDe, centrarNaForma, escreverNaForma, ligarCaixas, LADOS_CAIXA, novaCaixa, type Cantos, type LadoCaixa } from "./caixas";
 import { Estante } from "./Estante";
+import { Lugares } from "./BalaoLugares";
+import { enquadrar, lugarAtual, lugaresDe, nomeDoLugar, type Area, type Lugar } from "./lugares";
 import { CAPAS_ARTE, CAPAS_GALERIA, estiloCapa, letraDaEtiqueta, motivoDe, PanoCapa, type CapaPintada } from "./capasProntas";
 import { NOMES_DESENHO_CAPA } from "./desenhosCapa";
 import { CAPA_NA_PAGINA, capaIntocada, capaJaDecidida, capaNaPagina, SEM_CAPA, cenaDaCapaAntiga, lerCenaCapa, temCapaCena, tituloDaCapa } from "./capa";
 import { FONTES } from "../preferencias";
 import { avisarMudanca, useMudancas } from "../dados";
 import { contraste } from "@orbita/temas";
-import { CORES_PASTA, NOMES_COR_PASTA } from "../componentes/coresPasta";
+import { corContraste, CORES_PASTA, NOMES_COR_PASTA } from "../componentes/coresPasta";
 import { ABRIR_MENU, useEntrarImersivo } from "../app/Imersivo";
 import { useRecado } from "../app/Recado";
 import { Nanquim } from "../app/secoes";
@@ -308,6 +311,11 @@ function FormCaderno({ inicial, pastas, ia, aoMudarIa, aoFechar, aoCriar }: { in
           if (pg) await api.salvarPaginaCaderno({ ...pg, papel: { ...papelPadrao(), modelo: folha, corPapel: creme ? PAPEL_CREME : "" } });
         }
         if (comCapa && modo === "caderno") await criarPaginaCapa(cad, capa, nomeFinal, 0.5);
+        // Quadro infinito: fundo de pontos, que ajuda a alinhar sem prender a escrita em linhas.
+        if (modo === "infinito") {
+          const [pg] = await api.listarPaginasCaderno(cad.id);
+          if (pg) await api.salvarPaginaCaderno({ ...pg, papel: { ...papelPadrao(), modelo: "pontilhado", espacamento: 40 } });
+        }
         // Documento de texto: a primeira página já é de texto.
         if (modo === "documento") {
           const [pg] = await api.listarPaginasCaderno(cad.id);
@@ -618,6 +626,8 @@ const ALINHAR_CSS: Record<AlinharTexto, "left" | "center" | "right"> = { esquerd
 
 /** Lista vazia estável (evita re-render das páginas sem seleção). */
 const vazio: string[] = [];
+/** O texto de um HTML, sem as marcas (parágrafos viram espaços). */
+const textoLiso = (html: string) => new DOMParser().parseFromString(html.replace(/<(\/(p|div|li|h\d)|br)\b/gi, " $&"), "text/html").body.textContent ?? "";
 /** Cena vazia estável (página ainda carregando): não refaz o desenho à toa. */
 const CENA_VAZIA: Cena = cenaVazia();
 
@@ -670,7 +680,7 @@ function lerAjustes(): Record<Ferramenta, AjusteTraco> {
 
 /** Desenha a folha (o papel) num tamanho dado, pela SVG do pacote. */
 /** A folha de uma página; a página-capa guarda o modelo da capa em `capa`. */
-type PapelPagina = Papel & { capa?: CapaPintada; texto?: boolean };
+type PapelPagina = Papel & { capa?: CapaPintada; texto?: boolean; lugares?: Lugar[] };
 /** A cor do papel de uma página (na capa, a cor não importa: ela cobre a folha toda). */
 const papelDaPagina = (pg: PaginaCaderno) => resolverCorFolha(folhaDe(pg).corPapel, "#ffffff");
 /** Página de texto (editor no estilo do Pages/Word, com o desenho por cima). */
@@ -732,14 +742,17 @@ function Folha({ papel, tamanho, className, imagemUrl }: { papel: Papel; tamanho
   // A imagem da folha só é refeita quando o papel ou o tamanho mudam de
   // verdade (a chave em texto evita refazer a cada re-render, ex.: trocar a cor).
   const chave = `${tamanho}|${JSON.stringify(papel)}`;
-  const { uri, fundo, med } = useMemo(() => {
+  const { uri, fundo, med, azulejo } = useMemo(() => {
     const m = medidaDe(tamanho);
     const cores = coresDaFolha(papel);
-    return { uri: papelDataUri(papel, m.largura, m.altura, cores), fundo: cores.fundo, med: m };
+    // O quadro infinito é enorme: em vez da folha inteira, um azulejo que se repete.
+    const az = ehInfinito(tamanho) ? azulejoPapel(papel, cores) : null;
+    if (az) return { uri: az.uri, fundo: cores.fundo, med: m, azulejo: `${(az.lado / m.largura) * 100}% ${(az.lado / m.altura) * 100}%` };
+    return { azulejo: "", uri: papelDataUri(papel, m.largura, m.altura, cores), fundo: cores.fundo, med: m };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [chave]);
   if (capa) return <div className={className} style={{ aspectRatio: `${med.largura} / ${med.altura}`, ...estiloCapa(capa) }}>{capa.desenho !== undefined && <PanoCapa desenho={capa.desenho} />}</div>;
-  return <div className={className} style={{ aspectRatio: `${med.largura} / ${med.altura}`, backgroundImage: `url("${uri}")`, backgroundSize: "100% 100%", backgroundColor: fundo }} />;
+  return <div className={className} style={{ aspectRatio: `${med.largura} / ${med.altura}`, backgroundImage: `url("${uri}")`, backgroundSize: azulejo || "100% 100%", backgroundColor: fundo }} />;
 }
 
 /** Tablet ou celular (iPad inclusive, que se apresenta como Mac com toque).
@@ -1006,7 +1019,14 @@ function CadernoAberto({ caderno, abas, aoTrocar, aoFecharAba, aoFechar }: { cad
   useEffect(() => { api.estadoIa().then(setIa, () => {}); }, []);
   const [historia, setHistoria] = useState<Record<string, Historia>>({});
   const passoSeq = useRef(0);
+  // Quadro infinito: o pedaço que está na tela, e o que estava da última vez.
+  const vistaInicial = useRef<Area | null>(null);
+  const [vista, setVista] = useState<Area | null>(null);
   const carregadas = useRef<Set<string>>(new Set());
+  /** Páginas cujo desenho já chegou do cofre. Antes disso nada é gravado por cima delas. */
+  const lidas = useRef<Set<string>>(new Set());
+  const montado = useRef(true);
+  useEffect(() => { montado.current = true; return () => { montado.current = false; }; }, []);
   const timers = useRef<Record<string, ReturnType<typeof setTimeout>>>({});
 
   const carregar = useCallback(async () => {
@@ -1016,6 +1036,7 @@ function CadernoAberto({ caderno, abas, aoTrocar, aoFecharAba, aoFechar }: { cad
       // Abre onde a pessoa parou; caderno novo abre na folha de escrever, não na capa.
       const parou = pgs.find((p) => p.id === onde[caderno.id]?.pagina) ?? pgs.find((p) => !capaDaPagina(p)) ?? pgs[0];
       if (primeira && parou && parou !== pgs[0]) rolarPara.current = parou.id;
+      if (primeira) vistaInicial.current = onde[caderno.id]?.vista ?? null;
       setPaginas(pgs);
       setSelId((s) => (pgs.some((p) => p.id === s) ? s : parou?.id ?? ""));
     } catch (e) {
@@ -1051,26 +1072,27 @@ function CadernoAberto({ caderno, abas, aoTrocar, aoFecharAba, aoFechar }: { cad
   useEffect(() => {
     const n = paginas.findIndex((p) => p.id === selId) + 1;
     if (!n) return;
-    const guardar = () => void gravarOnde(caderno.id, { pagina: selId, n, total: paginas.length, quando: Date.now() }).catch(() => {});
+    const guardar = () => void gravarOnde(caderno.id, { pagina: selId, n, total: paginas.length, quando: Date.now(), ...(vista ? { vista } : {}) }).catch(() => {});
     const id = setTimeout(guardar, 900);
     return () => clearTimeout(id);
-  }, [selId, paginas, caderno.id]);
+  }, [selId, paginas, caderno.id, vista]);
 
   // Carrega a cena (os traços) de cada página uma vez.
   useEffect(() => {
-    let vivo = true;
     for (const p of paginas) {
       if (carregadas.current.has(p.id)) continue;
       carregadas.current.add(p.id);
       api.carregarCenaCaderno(p.id).then((txt) => {
-        if (!vivo) return;
-        const c = lerCena(txt);
+        // A lista de páginas pode ter mudado enquanto esta carregava: o que chegou vale do mesmo jeito.
+        if (!montado.current || lidas.current.has(p.id)) return;
+        lidas.current.add(p.id);
+        const lida = lerCena(txt), local = cenasRef.current[p.id], c = juntarCenas(lida, local);
         setCenas((m) => ({ ...m, [p.id]: c }));
-        setHistoria((h) => ({ ...h, [p.id]: { pilha: [c], vez: [0], i: 0 } }));
-      }, () => carregadas.current.delete(p.id));
+        setHistoria((h) => ({ ...h, [p.id]: local ? { pilha: [lida, c], vez: [0, ++passoSeq.current], i: 1 } : { pilha: [c], vez: [0], i: 0 } }));
+        if (local) agendarSalvarCena(p.id, c);
+      }, (e) => { carregadas.current.delete(p.id); if (montado.current) setErro(mensagem(e)); });
     }
-    return () => { vivo = false; };
-  }, [paginas]);
+  }, [paginas]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const infinito = caderno.modo === "infinito";
   // Documento de texto: abre na ferramenta Texto e com a página na largura toda (letra maior).
@@ -1079,6 +1101,7 @@ function CadernoAberto({ caderno, abas, aoTrocar, aoFecharAba, aoFechar }: { cad
 
   const agendarSalvarCena = (id: string, nova: Cena) => {
     clearTimeout(timers.current[id]);
+    if (!lidas.current.has(id)) return; // ainda carregando: junta com o que está no cofre quando chegar
     timers.current[id] = setTimeout(() => void api.salvarCenaCaderno(id, serializarCena(nova)).catch((e) => setErro(mensagem(e))), 700);
   };
   /** A cena com o texto da página de texto preservado (o desenho não mexe nele). */
@@ -1182,14 +1205,63 @@ function CadernoAberto({ caderno, abas, aoTrocar, aoFecharAba, aoFechar }: { cad
     const c = cenasRef.current[pid];
     if (!c) return;
     const el = c.elementos.find((e) => e.id === id);
+    const nasceu = caixaNova.current?.texto === id ? caixaNova.current : null;
+    if (nasceu) caixaNova.current = null;
     if (el && el.tipo === "texto" && textoVazio(el.texto)) {
-      const nova: Cena = { ...c, elementos: c.elementos.filter((e) => e.id !== id) };
+      // Caixa só de texto que ficou em branco some com a seta que veio com ela.
+      const g = el.grupo, sozinha = !!g && c.elementos.filter((e) => e.grupo === g).length === 2;
+      const nova: Cena = { ...c, elementos: c.elementos.filter((e) => e.id !== id && !(nasceu && nasceu.solta && e.id === nasceu.seta)).map((e) => { if (!sozinha || e.grupo !== g) return e; const { grupo: _g, ...resto } = e; return resto; }) };
       setCenas((m) => ({ ...m, [pid]: nova }));
-      registrarCena(pid, nova);
+      setHistoria((h) => ({ ...h, [pid]: comTextoPronto(h[pid], nova, id, ++passoSeq.current) }));
       agendarSalvarCena(pid, nova);
     } else {
-      registrarCena(pid, c);
+      let els = c.elementos;
+      if (nasceu?.solta) els = assentarTexto(els, id, nasceu.lado, nasceu.lugar, MEDIDA);
+      els = ajustarConectores(centrarNaForma(els, id, MEDIDA), MEDIDA);
+      const nova: Cena = els === c.elementos ? c : comDocumento(pid, { elementos: els });
+      if (nova !== c) { setCenas((m) => ({ ...m, [pid]: nova })); agendarSalvarCena(pid, nova); }
+      setHistoria((h) => ({ ...h, [pid]: comTextoPronto(h[pid], nova, id, ++passoSeq.current) }));
     }
+  };
+  // Caixas ligadas (quadro infinito) e escrever dentro de uma forma. Ao acabar, volta para a
+  // seleção com a caixa selecionada, para seguir para a próxima.
+  const caixaNova = useRef<{ texto: string; seta: string; solta: boolean; lado: LadoCaixa; lugar: Cantos } | null>(null);
+  const voltarSelecao = useRef<{ texto: string; pid: string; ids: string[]; ferramenta: FerramentaUI } | null>(null);
+  const abrirTextoDaCaixa = (pid: string, texto: string, ids: string[]) => {
+    voltarSelecao.current = { texto, pid, ids, ferramenta: ehSelecao ? ferramenta : "selecao" };
+    setFerramenta("texto");
+    setEditandoTexto(texto);
+  };
+  const escreverNaCaixa = (pid: string, id: string) => {
+    const els = cenasRef.current[pid]?.elementos ?? [];
+    const e = els.find((x) => x.id === id);
+    if (e?.tipo === "texto") { abrirTextoDaCaixa(pid, id, expandirGrupos(els, [id])); return; }
+    const r = escreverNaForma(els, id, tamTexto, MEDIDA, () => crypto.randomUUID());
+    if (!r) return;
+    if (r.elementos !== els) mudarCena(pid, { elementos: r.elementos });
+    abrirTextoDaCaixa(pid, r.texto, r.ids);
+  };
+  const caixaAoLado = (pid: string, ids: string[], lado: LadoCaixa, ponto?: { x: number; y: number }) => {
+    const r = novaCaixa(cenasRef.current[pid]?.elementos ?? [], ids, lado, MEDIDA, tamTexto, () => crypto.randomUUID(), ponto);
+    if (!r) return;
+    mudarCena(pid, { elementos: ajustarConectores(r.elementos, MEDIDA) });
+    caixaNova.current = { texto: r.texto, seta: r.seta, solta: r.ids.length === 1, lado, lugar: r.lugar };
+    abrirTextoDaCaixa(pid, r.texto, r.ids);
+  };
+  /** A primeira caixa: no meio do que está à vista, pronta para escrever. */
+  const caixaNoMeio = () => {
+    if (!sel) return;
+    const m = meioDaVista(), id = crypto.randomUUID();
+    const f: Forma = { tipo: "forma", id, forma: "retangulo", x1: Math.round(m.x - 120), y1: Math.round(m.y - 44), x2: Math.round(m.x + 120), y2: Math.round(m.y + 44), cor, espessura: 3 };
+    const r = escreverNaForma([...(cenasRef.current[sel.id]?.elementos ?? []), f], id, tamTexto, MEDIDA, () => crypto.randomUUID());
+    if (!r) return;
+    mudarCena(sel.id, { elementos: r.elementos });
+    abrirTextoDaCaixa(sel.id, r.texto, r.ids);
+  };
+  const ligarSelecao = (pid: string, ids: string[], alvo: string) => {
+    const els = cenasRef.current[pid]?.elementos ?? [], c = caixaDe(els, ids);
+    const novos = c ? ligarCaixas(els, c.base.id, alvo, () => crypto.randomUUID()) : els;
+    if (novos !== els) mudarCena(pid, { elementos: ajustarConectores(novos, MEDIDA) });
   };
   // Página de texto: o editor tem o próprio desfazer; aqui só guarda (sem encher o histórico do desenho).
   const atualizarDocumento = (pid: string, html: string) =>
@@ -1224,6 +1296,10 @@ function CadernoAberto({ caderno, abas, aoTrocar, aoFecharAba, aoFechar }: { cad
     for (const [pid, c] of Object.entries(cenasRef.current)) {
       if (c.elementos.some((e) => e.id === ant)) { aoFimTexto(pid, ant); break; }
     }
+    // Veio de uma caixa selecionada: volta para ela (se a pessoa não trocou de ferramenta).
+    const v = voltarSelecao.current;
+    voltarSelecao.current = null;
+    if (v?.texto === ant && !editandoTexto && ferramenta === "texto") { setFerramenta(v.ferramenta); setSelPid(v.pid); setSelIds(v.ids); }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [editandoTexto]);
   // Ao sair da seleção (laço ou cursor), limpa a seleção.
@@ -1303,6 +1379,10 @@ function CadernoAberto({ caderno, abas, aoTrocar, aoFecharAba, aoFechar }: { cad
       if (e.shiftKey) ordenarSelecao(selPid, selIds, frente); else nivelSelecao(selPid, selIds, frente);
       return;
     }
+    // Quadro infinito: Ctrl e uma seta criam a próxima caixa para aquele lado (Alt + ← já é "voltar" no app).
+    const ladoTecla = ({ ArrowUp: "cima", ArrowRight: "direita", ArrowDown: "baixo", ArrowLeft: "esquerda" } as Record<string, LadoCaixa | undefined>)[e.key];
+    if (infinito && ctrl && !e.altKey && !e.shiftKey && !e.repeat && ladoTecla && caixaDe(cenas[selPid]?.elementos ?? [], selIds)) { e.preventDefault(); caixaAoLado(selPid, selIds, ladoTecla); return; }
+    if (e.key === "Enter" && !ctrl && caixaSel) { e.preventDefault(); escreverNaCaixa(selPid, caixaSel.texto?.id ?? caixaSel.base.id); return; }
     const setas: Record<string, [number, number]> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
     if (setas[e.key] && !ctrl && !e.altKey) {
       e.preventDefault();
@@ -1645,7 +1725,8 @@ function CadernoAberto({ caderno, abas, aoTrocar, aoFecharAba, aoFechar }: { cad
     const fim = cont ? { x: cont.fim.x + dx, y: cont.fim.y + dy } : null;
     const novo = crescerAte(fim, medida) ?? (dx || dy ? medida : null);
     if (!novo) return;
-    const pg = { ...p, tamanho: tamanhoInfinito(novo.largura, novo.altura) };
+    const lugares = lugaresDe(p.papel);
+    const pg = { ...p, tamanho: tamanhoInfinito(novo.largura, novo.altura), ...((dx || dy) && lugares.length ? { papel: { ...(p.papel as object), lugares: lugares.map((l) => ({ ...l, x: l.x + dx, y: l.y + dy })) } } : {}) };
     setPaginas((ps) => ps.map((x) => (x.id === p.id ? pg : x)));
     void api.salvarPaginaCaderno(pg).catch((e) => setErro(mensagem(e)));
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -1658,7 +1739,54 @@ function CadernoAberto({ caderno, abas, aoTrocar, aoFecharAba, aoFechar }: { cad
     el.scrollLeft += a.dx;
     el.scrollTop += a.dy;
   }, [paginas]);
-  // Ao abrir, a tela começa no meio do que já foi feito (ou no meio do quadro, se vazio).
+  // Ir para um pedaço do quadro: acerta o zoom para caber e põe o meio dele no meio da tela.
+  const alvoVista = useRef<{ cx: number; cy: number } | null>(null);
+  const centrarNoAlvo = () => {
+    const a = alvoVista.current, el = area.current;
+    const bloco = a && paginas[0] ? el?.querySelector<HTMLElement>(`#pg-${paginas[0].id}`) : null;
+    if (!a || !el || !bloco) return;
+    alvoVista.current = null;
+    el.scrollLeft = bloco.offsetLeft + a.cx * zoomRef.current - el.clientWidth / 2;
+    el.scrollTop = bloco.offsetTop + a.cy * zoomRef.current - el.clientHeight / 2;
+  };
+  function irParaArea(a: Area, zoomMaximo = ZOOM_MAX) {
+    const el = area.current;
+    if (!el) return;
+    const v = enquadrar(a, { w: el.clientWidth, h: el.clientHeight }, { min: ZOOM_MIN_INFINITO, max: zoomMaximo });
+    alvoVista.current = { cx: v.cx, cy: v.cy };
+    if (Math.abs(v.z - zoomRef.current) < 0.001) { centrarNoAlvo(); return; }
+    zoomRef.current = v.z;
+    setZoom(v.z);
+  }
+  useLayoutEffect(centrarNoAlvo, [zoom]); // eslint-disable-line react-hooks/exhaustive-deps
+  // O que está na tela agora (para "Lugar", para guardar e para abrir ali da próxima vez).
+  useEffect(() => {
+    const el = area.current;
+    if (!infinito || !el || !larguraArea) return;
+    let id: ReturnType<typeof setTimeout> | undefined;
+    const medir = () => {
+      const bloco = el.querySelector<HTMLElement>(".caderno-folha-bloco"), z = zoomRef.current;
+      if (!bloco) return;
+      setVista({ x: Math.round((el.scrollLeft - bloco.offsetLeft) / z), y: Math.round((el.scrollTop - bloco.offsetTop) / z), w: Math.round(el.clientWidth / z), h: Math.round(el.clientHeight / z) });
+    };
+    const depois = () => { clearTimeout(id); id = setTimeout(medir, 180); };
+    depois();
+    el.addEventListener("scroll", depois, { passive: true });
+    return () => { clearTimeout(id); el.removeEventListener("scroll", depois); };
+  }, [infinito, larguraArea, alturaArea, zoom]);
+  const quadro = infinito ? paginas[0] : undefined;
+  const lugares = lugaresDe(quadro?.papel);
+  const tudoDoQuadro = (): Area | null => {
+    const c = quadro && contornoDoQuadro(quadro.id)?.caixa;
+    return c ? { x: c.x0, y: c.y0, w: Math.max(1, c.x1 - c.x0), h: Math.max(1, c.y1 - c.y0) } : null;
+  };
+  const lugarAqui = infinito ? lugarAtual(vista, lugares, tudoDoQuadro()) : null;
+  const guardarLugares = (l: Lugar[]) => { if (quadro) void salvar({ ...quadro, papel: { ...(quadro.papel as object), lugares: l } }); };
+  const verInteiro = () => {
+    const a = tudoDoQuadro();
+    if (a) irParaArea({ x: a.x - a.w * 0.06 - 20, y: a.y - a.h * 0.06 - 20, w: a.w * 1.12 + 40, h: a.h * 1.12 + 40 }, 1);
+  };
+  // Ao abrir, a tela volta para onde a pessoa parou; sem isso, começa no meio do que já foi feito (ou no meio do quadro, se vazio).
   const quadroCentrado = useRef(false);
   useLayoutEffect(() => {
     if (!infinito || quadroCentrado.current || !larguraArea) return;
@@ -1667,6 +1795,7 @@ function CadernoAberto({ caderno, abas, aoTrocar, aoFecharAba, aoFechar }: { cad
     const bloco = el.querySelector<HTMLElement>(`#pg-${p.id}`);
     if (!bloco) return;
     quadroCentrado.current = true;
+    if (vistaInicial.current) { irParaArea(vistaInicial.current); return; }
     const m = medidaDe(p.tamanho);
     const c = contornoDoQuadro(p.id)?.centro ?? { x: m.largura / 2, y: m.altura / 2 };
     const esc = larguraNaTela(p) / m.largura;
@@ -2056,7 +2185,10 @@ function CadernoAberto({ caderno, abas, aoTrocar, aoFecharAba, aoFechar }: { cad
         // Página importada (PDF ou imagem) mantém o fundo quando a folha vai para várias páginas.
         if (alvo !== "atual" && folhaDe(pg).modelo === "proprio") continue;
         const capa = alvo === "atual" ? (papel as PapelPagina).capa : capaDaPagina(pg);
-        await api.salvarPaginaCaderno({ ...pg, papel: capa ? { ...semCapa(papel), capa } : semCapa(papel) });
+        const { texto: _texto, lugares: _lugares, ...folha } = semCapa(papel) as PapelPagina;
+        const lugares = lugaresDe(pg.papel);
+        // O que é da página, e não da folha, fica como está: ser de texto e os lugares do quadro.
+        await api.salvarPaginaCaderno({ ...pg, papel: { ...folha, ...(capa ? { capa } : {}), ...(ehPaginaTexto(pg) ? { texto: true } : {}), ...(lugares.length ? { lugares } : {}) } });
       }
       await carregar();
     } catch (e) {
@@ -2425,7 +2557,9 @@ function CadernoAberto({ caderno, abas, aoTrocar, aoFecharAba, aoFechar }: { cad
   };
   const corDaSelecao = ehSelecao ? (cenas[selPid]?.elementos ?? []).find((e) => selIds.includes(e.id) && e.tipo !== "imagem") as Traco | Forma | Texto | undefined : undefined;
   const [iaNaSelecao, setIaNaSelecao] = useState(0);
+  const caixaSel = ehSelecao && selPid ? caixaDe(cenas[selPid]?.elementos ?? [], selIds) : null;
   const areaTransf: AcoesArea = {
+    escrever: caixaSel ? () => escreverNaCaixa(selPid, caixaSel.texto?.id ?? caixaSel.base.id) : null,
     virarTexto: letraSel.length ? () => void virarTexto() : null,
     lendo: lendoLetra,
     ia: () => { setPainel("ia"); setIaNaSelecao((n) => n + 1); },
@@ -2719,6 +2853,7 @@ function CadernoAberto({ caderno, abas, aoTrocar, aoFecharAba, aoFechar }: { cad
     if (c) return c;
     const lida = lerCena(await api.carregarCenaCaderno(pid));
     carregadas.current.add(pid);
+    lidas.current.add(pid);
     cenasRef.current = { ...cenasRef.current, [pid]: lida };
     setCenas((m) => ({ ...m, [pid]: lida }));
     setHistoria((h) => ({ ...h, [pid]: { pilha: [lida], vez: [0], i: 0 } }));
@@ -2917,6 +3052,11 @@ function CadernoAberto({ caderno, abas, aoTrocar, aoFecharAba, aoFechar }: { cad
           <BotaoCad desenho="voltar" nome={t.voltarEstante} className="cad-voltar" aoTocar={aoFechar} />
           <AbasCadernos abas={abas} atual={caderno} aoTrocar={aoTrocar} aoFecharAba={aoFecharAba} />
           {zoom !== 1 && !infinito && <button type="button" className="cad-onde" onClick={voltarZoom} aria-label={t.zoom.voltar(Math.round(zoom * 100))}>{tm.zoom(Math.round(zoom * 100))}</button>}
+          {infinito && quadro && (
+            <button type="button" className="cad-onde" aria-haspopup="dialog" aria-expanded={balao?.qual === "lugares"} onClick={(e) => abrirBalao("lugares", e)}>
+              {lugarAqui ? <><span className="so-largo">{tm.lugares.antes}</span><b>{lugarAqui === "tudo" ? tm.lugares.tudo : lugarAqui.nome}</b></> : <b>{tm.lugares.nenhum}</b>}
+            </button>
+          )}
           {!infinito && paginas.length > 0 && (
             <button type="button" className="cad-onde" aria-haspopup="dialog" aria-expanded={balao?.qual === "paginas"} aria-label={tm.pagina(indiceSel + 1, paginas.length)} onClick={(e) => abrirBalao("paginas", e)}>
               {sel?.marcado && <Nanquim desenho="marcador" className="cad-ic marca" />}<span className="so-largo">{tm.paginaAntes}</span><b>{indiceSel + 1}</b>{tm.paginaDepois(paginas.length)}
@@ -3008,7 +3148,8 @@ function CadernoAberto({ caderno, abas, aoTrocar, aoFecharAba, aoFechar }: { cad
                   aoAgrupar={agruparSelecao} aoDesagrupar={desagruparSelecao}
                   aoFimSelecao={() => fimGestoSelecao(p.id)}
                   aoApagarSelecao={apagarSelecao} areaTransf={areaTransf}
-                  aoEditarTexto={(id) => { setFerramenta("texto"); setEditandoTexto(id); }}
+                  aoEditarTexto={(id) => escreverNaCaixa(p.id, id)}
+                  ligar={infinito ? { nova: (ids, lado, ponto) => caixaAoLado(p.id, ids, lado, ponto), com: (ids, alvo) => ligarSelecao(p.id, ids, alvo) } : undefined}
                   aoNovoTexto={(x, y, largura) => aoNovoTexto(p.id, x, y, ferramenta === "nota", largura)}
                   aoPatchTexto={(id, patch) => atualizarTexto(p.id, id, patch)}
                   aoMoverTexto={(id, x, y) => atualizarTexto(p.id, id, { x, y })}
@@ -3114,6 +3255,7 @@ function CadernoAberto({ caderno, abas, aoTrocar, aoFecharAba, aoFechar }: { cad
       {balao && balao.qual === "por" && (
         <Balao aberto={balao} lado={lado} rotulo={infinito ? tm.porQuadro : tm.por} aoFechar={fecharBalao}>
           <div className="cad-lista">
+            {infinito && <LinhaBalao desenho="quadro" nome={tm.caixa} ajuda={tm.caixaAjuda} aoTocar={() => { fecharBalao(); caixaNoMeio(); }} />}
             <LinhaBalao desenho="imagem" nome={tm.imagem} aoTocar={() => { fecharBalao(); fileRef.current?.click(); }} />
             {!infinito && <LinhaBalao desenho="papel" nome={tm.pdf} aoTocar={() => { fecharBalao(); importarRef.current?.click(); }} />}
             <LinhaBalao desenho="adesivo" nome={tm.adesivo} ajuda={tm.adesivoAjuda} aoTocar={() => { fecharBalao(); setAdesivosAberto(true); }} />
@@ -3169,6 +3311,16 @@ function CadernoAberto({ caderno, abas, aoTrocar, aoFecharAba, aoFechar }: { cad
           <h2>{tm.comoVer}</h2>
           <EscolhasBalao rotulo={tm.comoVer} valor={lateral ? "lado" : encaixe} aoMudar={(v) => { if (v === "lado") mudarLateral(true); else { mudarLateral(false); mudarEncaixe(v); } }}
             opcoes={[{ valor: "largura", nome: tm.verLargura, desenho: "largura" }, { valor: "pagina", nome: tm.verInteira, desenho: "inteira" }, { valor: "lado", nome: tm.verLado, desenho: "duas" }]} />
+        </Balao>
+      )}
+      {balao && balao.qual === "lugares" && quadro && (
+        <Balao aberto={balao} lado="cima" rotulo={tm.lugares.titulo} aoFechar={fecharBalao}>
+          <Lugares lugares={lugares} atual={lugarAqui} pagina={quadro} cena={cenas[quadro.id]} imagemUrl={imagemUrl} medida={MEDIDA} largura={medidaDe(quadro.tamanho).largura} zoom={zoom} Miniatura={MiniaturaPagina}
+            sugestao={() => (vista ? nomeDoLugar(cenas[quadro.id]?.elementos ?? [], vista, lugares.length, MEDIDA, textoLiso) : "")}
+            aoIr={(l) => { fecharBalao(); irParaArea(l); }} aoInteiro={() => { fecharBalao(); verInteiro(); }}
+            aoGuardar={(nome) => { if (vista) guardarLugares([...lugares, { id: crypto.randomUUID(), nome, ...vista }]); }}
+            aoNome={(id, nome) => guardarLugares(lugares.map((l) => (l.id === id ? { ...l, nome } : l)))} aoTirar={(id) => guardarLugares(lugares.filter((l) => l.id !== id))}
+            aoZoom={(f) => { const el = area.current; if (el) aplicarZoom(zoomRef.current * f, el.clientWidth / 2, el.clientHeight / 2); }} />
         </Balao>
       )}
       {balao && balao.qual === "menu" && (
@@ -3534,7 +3686,7 @@ function AdicionarPagina({ atual, total, aoAdicionar, aoImportar, aoCancelar }: 
   );
 }
 
-function PaginaView({ id, pagina, numero, selecionada, aoDocumento, aoContinuarTexto, fluir, cena, ferramenta, cor, ajuste, modeloPincel, forma, editandoTexto, selecionados, imagemUrl, soCaneta, multiToque, aoCaneta, opcoes, larguraTela, bloco, acrescentar, negritoTexto, slotTexto, aoTamTexto, regua, unidadeRegua, aoMudarRegua, aoUnidadeRegua, aoSelecionar, aoDesenhar, aoNovaForma, aoApagarParcial, aoApagarFim, aoNovoTexto, aoPatchTexto, aoFimTexto, aoApagarTexto, aoSelecionarTexto, aoSelecionarLaco, aoMoverSelecao, aoEscalarSelecao, aoRotacionarSelecao, aoOrdenarSelecao, aoNivelSelecao, aoAgrupar, aoDesagrupar, aoFimSelecao, aoApagarSelecao, aoEditarTexto, areaTransf, sobre }: {
+function PaginaView({ id, pagina, numero, selecionada, aoDocumento, aoContinuarTexto, fluir, cena, ferramenta, cor, ajuste, modeloPincel, forma, editandoTexto, selecionados, imagemUrl, soCaneta, multiToque, aoCaneta, opcoes, larguraTela, bloco, acrescentar, negritoTexto, slotTexto, aoTamTexto, regua, unidadeRegua, aoMudarRegua, aoUnidadeRegua, aoSelecionar, aoDesenhar, aoNovaForma, aoApagarParcial, aoApagarFim, aoNovoTexto, aoPatchTexto, aoFimTexto, aoApagarTexto, aoSelecionarTexto, aoSelecionarLaco, aoMoverSelecao, aoEscalarSelecao, aoRotacionarSelecao, aoOrdenarSelecao, aoNivelSelecao, aoAgrupar, aoDesagrupar, aoFimSelecao, aoApagarSelecao, aoEditarTexto, ligar, areaTransf, sobre }: {
   id: string; pagina: PaginaCaderno; numero?: number; selecionada?: boolean;
   /** Página de texto: o texto digitado mudou; e "continuar numa página nova". */
   aoDocumento: (html: string) => void; aoContinuarTexto: (resto: string) => void; fluir: boolean;
@@ -3557,6 +3709,8 @@ function PaginaView({ id, pagina, numero, selecionada, aoDocumento, aoContinuarT
   aoRotacionarSelecao: (ids: string[], ax: number, ay: number, graus: number) => void; aoOrdenarSelecao: (frente: boolean) => void;
   aoNivelSelecao: (frente: boolean) => void; aoAgrupar: () => void; aoDesagrupar: () => void;
   aoFimSelecao: () => void; aoApagarSelecao: () => void; aoEditarTexto: (id: string) => void; areaTransf: AcoesArea;
+  /** Quadro infinito: criar a próxima caixa e ligar a outra. */
+  ligar?: LigarCaixas;
   /** Camada por cima da página (o corretor da escrita à mão), com a escala da tela. */
   sobre?: (escala: number) => React.ReactNode;
 }) {
@@ -3578,10 +3732,13 @@ function PaginaView({ id, pagina, numero, selecionada, aoDocumento, aoContinuarT
   // "Página inteira": o bloco tem o tamanho da área e a página fica no meio dele
   // (assim nada da próxima aparece). "Largura toda": o bloco é a própria página.
   const larguraPg = larguraTela ? `${Math.round(larguraTela)}px` : "min(100%, 1500px)";
+  // A seleção usa a tinta que aparece nesta folha (clara ou escura), qualquer que seja o tema.
+  const folhaClara = corContraste(resolverCorFolha(folhaDe(pagina).corPapel, "#ffffff")) === "#1f2937";
+  const tintaSel = { "--sel-tinta": folhaClara ? "#1c2948" : "#eef2fb", "--sel-papel": folhaClara ? "#ffffff" : "#1c2948" } as React.CSSProperties;
   const estiloBloco: React.CSSProperties = bloco ? { width: bloco.largura, height: bloco.altura } : { width: larguraPg };
   return (
     <section id={id} className={bloco ? "caderno-folha-bloco inteira" : "caderno-folha-bloco"} style={estiloBloco} aria-label={numero ? t.paginas.numero(numero) : undefined}>
-      <div ref={areaRef} className="caderno-folha-area" style={{ aspectRatio: `${med.largura} / ${med.altura}`, width: bloco ? larguraPg : undefined }}
+      <div ref={areaRef} className="caderno-folha-area" style={{ ...tintaSel, aspectRatio: `${med.largura} / ${med.altura}`, width: bloco ? larguraPg : undefined }}
         onPointerDownCapture={aoSelecionar} onContextMenu={(e) => e.preventDefault()}>
         <Folha papel={folhaDe(pagina)} tamanho={pagina.tamanho} className="caderno-folha caderno-folha-fundo" imagemUrl={imagemUrl} />
         {ehPaginaTexto(pagina) && escala > 0 && (
@@ -3595,7 +3752,7 @@ function PaginaView({ id, pagina, numero, selecionada, aoDocumento, aoContinuarT
           aoNovo={aoNovoTexto} aoPatch={aoPatchTexto} aoFim={aoFimTexto} aoApagar={aoApagarTexto} aoSelecionar={aoSelecionarTexto} />
         <CamadaSelecao elementos={cena.elementos} selecionados={selecionados} modo={modoSel} acrescentar={acrescentar} soCaneta={soCaneta} escala={escala} largura={med.largura} altura={med.altura}
           aoSelecionar={aoSelecionarLaco} aoMover={aoMoverSelecao} aoEscalar={aoEscalarSelecao} aoRotacionar={aoRotacionarSelecao} aoOrdenar={aoOrdenarSelecao} aoNivel={aoNivelSelecao}
-          aoAgrupar={aoAgrupar} aoDesagrupar={aoDesagrupar} aoFim={aoFimSelecao} aoApagar={aoApagarSelecao} aoEditarTexto={aoEditarTexto} area={areaTransf} />
+          aoAgrupar={aoAgrupar} aoDesagrupar={aoDesagrupar} aoFim={aoFimSelecao} aoApagar={aoApagarSelecao} aoEditarTexto={aoEditarTexto} ligar={ligar} area={areaTransf} />
         {regua && <CamadaRegua regua={regua} unidade={unidadeRegua} escala={escala} largura={med.largura} altura={med.altura} aoMudar={aoMudarRegua} aoUnidade={aoUnidadeRegua} />}
         {sobre && escala > 0 && sobre(escala)}
         {ehPaginaTexto(pagina) && <div ref={setSlotAviso} className="caderno-doc-aviso" />}
@@ -3674,6 +3831,7 @@ function CaixaTexto({ caixa: tx, escala, editando, ativa, negritoPadrao, slot, a
   aoPatch: (patch: Partial<Texto>) => void; aoFim: () => void; aoApagar: () => void; aoSelecionar: () => void;
 }) {
   const ref = useRef<HTMLDivElement>(null);
+  const emEdicao = editando && ativa;
   // Mede o tamanho real (para a seleção abraçar o texto).
   useLayoutEffect(() => {
     const el = ref.current;
@@ -3684,9 +3842,8 @@ function CaixaTexto({ caixa: tx, escala, editando, ativa, negritoPadrao, slot, a
     const ro = new ResizeObserver(medir);
     ro.observe(el);
     return () => ro.disconnect();
-  }, [tx.id, escala]);
+  }, [tx.id, escala, emEdicao]);
   const ehNota = !!tx.fundo;
-  const emEdicao = editando && ativa;
   // A caixa abraça o texto (largura automática), com um limite para quebrar a
   // linha. Em edição, um mínimo para caber o cursor.
   const estiloCaixa: React.CSSProperties = {
@@ -3748,6 +3905,8 @@ function CaixaEditor({ tx, estilo, slot, negritoPadrao, aoTamPadrao, aoPatch, ao
   const editor = useEditor({
     extensions: extensoesCaixa,
     content: tx.texto || "",
+    // Dentro de uma forma, "1. a chegada" é um nome, não o começo de uma lista.
+    enableInputRules: !tx.grupo,
     autofocus: "end",
     editorProps: {
       attributes: { class: "caderno-caixa-area", "aria-label": t.texto.campo, spellcheck: "true", lang: "pt-BR" },
@@ -3814,9 +3973,9 @@ function CaixaEditor({ tx, estilo, slot, negritoPadrao, aoTamPadrao, aoPatch, ao
  *  - laço ("laco"): contorna à mão livre o que quer selecionar.
  *  Com Shift (ou "acrescentar" ligado), cada toque soma ou tira da seleção.
  *  Selecionado: arrastar move, os cantos redimensionam, a alça de cima gira. */
-/** Copiar, recortar, colar e duplicar (barra da seleção e toque longo). */
+interface LigarCaixas { nova: (ids: string[], lado: LadoCaixa, ponto?: { x: number; y: number }) => void; com: (ids: string[], alvo: string) => void }
 
-function CamadaSelecao({ elementos, selecionados, modo, acrescentar, soCaneta, escala, largura, altura, aoSelecionar, aoMover, aoEscalar, aoRotacionar, aoOrdenar, aoNivel, aoAgrupar, aoDesagrupar, aoFim, aoApagar, aoEditarTexto, area }: {
+function CamadaSelecao({ elementos, selecionados, modo, acrescentar, soCaneta, escala, largura, altura, aoSelecionar, aoMover, aoEscalar, aoRotacionar, aoOrdenar, aoNivel, aoAgrupar, aoDesagrupar, aoFim, aoApagar, aoEditarTexto, ligar, area }: {
   elementos: Elemento[]; selecionados: string[]; modo: "laco" | "selecao" | null; acrescentar: boolean; escala: number; largura: number; altura: number;
   /** Com "só caneta", o dedo arrasta a folha e não seleciona. */
   soCaneta: boolean;
@@ -3824,7 +3983,7 @@ function CamadaSelecao({ elementos, selecionados, modo, acrescentar, soCaneta, e
   aoEscalar: (ids: string[], ax: number, ay: number, fator: number) => void;
   aoRotacionar: (ids: string[], ax: number, ay: number, graus: number) => void; aoOrdenar: (frente: boolean) => void;
   aoNivel: (frente: boolean) => void; aoAgrupar: () => void; aoDesagrupar: () => void;
-  aoFim: () => void; aoApagar: () => void; aoEditarTexto: (id: string) => void; area: AcoesArea;
+  aoFim: () => void; aoApagar: () => void; aoEditarTexto: (id: string) => void; area: AcoesArea; ligar?: LigarCaixas;
 }) {
   const ref = useRef<SVGSVGElement>(null);
   // Segurar o dedo (ou a caneta, ou o mouse) num lugar vazio: aparece "Colar" ali.
@@ -3850,7 +4009,9 @@ function CamadaSelecao({ elementos, selecionados, modo, acrescentar, soCaneta, e
   const folga = escala ? 5 / escala : 5;
   const lim = limReal ? { x: limReal.x - folga, y: limReal.y - folga, largura: limReal.largura + folga * 2, altura: limReal.altura + folga * 2 } : null;
   const centro: Ponto2 | null = lim ? [lim.x + lim.largura / 2, lim.y + lim.altura / 2] : null;
-  const pGirar: Ponto2 | null = lim ? [lim.x + lim.largura / 2, lim.y - (escala ? 34 / escala : 34)] : null;
+  // Texto não gira, e caixa selecionada no quadro mostra as bolinhas no lugar da alça de girar.
+  const caixa = ligar ? caixaDe(elementos, selecionados) : null;
+  const pGirar: Ponto2 | null = lim && !caixa && !sel.every((e) => e.tipo === "texto") ? [lim.x + lim.largura / 2, lim.y - (escala ? 34 / escala : 34)] : null;
 
   const pt = (e: React.PointerEvent): Ponto2 => {
     const r = ref.current!.getBoundingClientRect();
@@ -3894,9 +4055,9 @@ function CamadaSelecao({ elementos, selecionados, modo, acrescentar, soCaneta, e
     if (modo === "selecao") {
       const obj = objetoNoPonto(elementos, x, y, tolToque, MEDIDA);
       if (obj) {
-        // Toque duplo num texto: abre para editar.
+        // Toque duplo num texto ou numa forma fechada: abre para escrever.
         const agora = Date.now();
-        if (obj.tipo === "texto" && !somar && ultimoToque.current?.id === obj.id && agora - ultimoToque.current.t < 450) {
+        if (escrevivel(obj) && !somar && ultimoToque.current?.id === obj.id && agora - ultimoToque.current.t < 450) {
           ultimoToque.current = null;
           gesto.current = null;
           aoEditarTexto(obj.id);
@@ -3924,7 +4085,7 @@ function CamadaSelecao({ elementos, selecionados, modo, acrescentar, soCaneta, e
     // Rodeando à mão: caixa, forma e imagem se pegam e já se movem no mesmo toque; dentro da
     // seleção move; senão, começa um laço novo.
     const pega = somar ? undefined : objetoParaPegar(elementos, x, y, tolToque, MEDIDA, largura * altura);
-    if (pega?.tipo === "texto") {
+    if (pega && escrevivel(pega)) {
       const agora = Date.now();
       if (ultimoToque.current?.id === pega.id && agora - ultimoToque.current.t < 450) { ultimoToque.current = null; gesto.current = null; aoEditarTexto(pega.id); return; }
       ultimoToque.current = { id: pega.id, t: agora };
@@ -4035,6 +4196,7 @@ function CamadaSelecao({ elementos, selecionados, modo, acrescentar, soCaneta, e
   let ancora: AncoraSelecao | null = null;
   const caixaTela = ref.current?.getBoundingClientRect();
   if (ativa && lim && escala && caixaTela) ancora = { meio: caixaTela.left + (lim.x + lim.largura / 2) * escala, cima: caixaTela.top + lim.y * escala, baixo: caixaTela.top + (lim.y + lim.altura) * escala };
+  if (ancora && caixa) ancora = { ...ancora, baixo: ancora.baixo + 34 }; // as bolinhas ficam entre a caixa e a barrinha
   const podeAgrupar = selecionados.length > 1 && new Set(sel.map((e) => e.grupo ?? e.id)).size > 1;
   const podeDesagrupar = temGrupo(elementos, selecionados);
   return (
@@ -4058,6 +4220,10 @@ function CamadaSelecao({ elementos, selecionados, modo, acrescentar, soCaneta, e
           </>
         )}
       </svg>
+      {caixa && lim && ativa && escala > 0 && ligar && (
+        <Bolinhas lim={lim} escala={escala} ponto={pt} alvo={(x, y) => objetoNoPonto(elementos.filter((e) => !selecionados.includes(e.id) && !(e.tipo === "forma" && !FECHADAS.has(e.forma)) && e.tipo !== "traco"), x, y, tolToque, MEDIDA)}
+          aoNova={(lado, p) => ligar.nova(selecionados, lado, p)} aoLigar={(id) => ligar.com(selecionados, id)} />
+      )}
       {ancora && createPortal(
         <BarraSelecao ancora={ancora} area={area} somando={acrescentar} aoApagar={aoApagar}
           ordem={{ tudo: aoOrdenar, nivel: aoNivel, agrupar: podeAgrupar ? aoAgrupar : null, desagrupar: podeDesagrupar ? aoDesagrupar : null }} />, document.body)}
@@ -4068,6 +4234,59 @@ function CamadaSelecao({ elementos, selecionados, modo, acrescentar, soCaneta, e
         </div>
       )}
     </div>
+  );
+}
+
+/** Dá para escrever dentro: caixa de texto ou forma fechada. */
+const escrevivel = (e: Elemento) => e.tipo === "texto" || (e.tipo === "forma" && FECHADAS.has(e.forma));
+
+/** As quatro bolinhas em volta da caixa: tocar cria a próxima já ligada; arrastar até outra
+ *  coisa liga as duas, e soltar no vazio cria a caixa ali. */
+function Bolinhas({ lim, escala, ponto, alvo, aoNova, aoLigar }: {
+  lim: { x: number; y: number; largura: number; altura: number }; escala: number; ponto: (e: React.PointerEvent) => Ponto2; alvo: (x: number, y: number) => Elemento | undefined;
+  aoNova: (lado: LadoCaixa, p?: { x: number; y: number }) => void; aoLigar: (id: string) => void;
+}) {
+  const [fio, setFio] = useState<{ de: Ponto2; ate: Ponto2; em: string } | null>(null);
+  const puxa = useRef<{ x: number; y: number; andou: boolean } | null>(null);
+  const F = 22; // metade da área de toque: ela começa na borda da caixa e vai para fora
+  const lugar: Record<LadoCaixa, Ponto2> = {
+    cima: [(lim.x + lim.largura / 2) * escala, lim.y * escala - F], baixo: [(lim.x + lim.largura / 2) * escala, (lim.y + lim.altura) * escala + F],
+    esquerda: [lim.x * escala - F, (lim.y + lim.altura / 2) * escala], direita: [(lim.x + lim.largura) * escala + F, (lim.y + lim.altura / 2) * escala],
+  };
+  const la = fio?.em ? alvo(fio.ate[0], fio.ate[1]) : undefined, limAlvo = la ? limitesDoElemento(la, MEDIDA) : null;
+  return (
+    <>
+      {fio && (
+        <svg className="cad-fio" aria-hidden="true">
+          <line x1={fio.de[0]} y1={fio.de[1]} x2={fio.ate[0] * escala} y2={fio.ate[1] * escala} />
+          {limAlvo && <rect x={limAlvo.x * escala - 5} y={limAlvo.y * escala - 5} width={limAlvo.largura * escala + 10} height={limAlvo.altura * escala + 10} rx={6} />}
+        </svg>
+      )}
+      {LADOS_CAIXA.map((lado) => (
+        <button key={lado} type="button" className="cad-bolinha" style={{ left: lugar[lado][0], top: lugar[lado][1] }} aria-label={tm.selecao.novaCaixa[lado]} title={tm.selecao.novaCaixa[lado]}
+          onPointerDown={(e) => { if (e.button) return; e.stopPropagation(); puxa.current = { x: e.clientX, y: e.clientY, andou: false }; try { e.currentTarget.setPointerCapture(e.pointerId); } catch { /* ok */ } }}
+          onPointerMove={(e) => {
+            const g = puxa.current;
+            if (!g) return;
+            if (!g.andou && Math.hypot(e.clientX - g.x, e.clientY - g.y) < 10) return;
+            g.andou = true;
+            const p = ponto(e);
+            setFio({ de: lugar[lado], ate: p, em: alvo(p[0], p[1])?.id ?? "" });
+          }}
+          onPointerUp={(e) => {
+            const g = puxa.current;
+            setFio(null);
+            if (!g?.andou) return; // foi só um toque: o clique cuida
+            const p = ponto(e), a = alvo(p[0], p[1]);
+            const dentro = p[0] > lim.x && p[0] < lim.x + lim.largura && p[1] > lim.y && p[1] < lim.y + lim.altura;
+            if (a) aoLigar(a.id); else if (!dentro) aoNova(lado, { x: p[0], y: p[1] }); // de volta em cima da caixa: desistiu
+          }}
+          onPointerCancel={() => { puxa.current = null; setFio(null); }}
+          onClick={() => { const g = puxa.current; puxa.current = null; if (!g?.andou) aoNova(lado); }}>
+          <span aria-hidden="true" />
+        </button>
+      ))}
+    </>
   );
 }
 

@@ -1,6 +1,7 @@
 // Onde a pessoa parou em cada caderno (a página e quando), para abrir ali e para a estante
 // dizer "Você parou aqui". Fica no cofre de valores, sem mudar o banco.
 import { api } from "../api";
+import { ehArea, type Area } from "./lugares";
 
 export interface OndeParou {
   /** Id da página. */
@@ -8,12 +9,14 @@ export interface OndeParou {
   /** Número dela e quantas havia (para mostrar "página 3 de 5" sem abrir o caderno). */
   n: number; total: number;
   quando: number;
+  /** Quadro infinito: o pedaço que estava na tela (em unidades do quadro). */
+  vista?: Area;
 }
 
 const CHAVE = "caderno.onde";
 const ehOnde = (v: unknown): v is OndeParou => {
   const o = v as Partial<OndeParou> | null;
-  return !!o && typeof o === "object" && typeof o.pagina === "string" && typeof o.n === "number" && typeof o.total === "number" && typeof o.quando === "number";
+  return !!o && typeof o === "object" && typeof o.pagina === "string" && typeof o.n === "number" && typeof o.total === "number" && typeof o.quando === "number" && (o.vista === undefined || ehArea(o.vista));
 };
 
 export async function lerOnde(): Promise<Record<string, OndeParou>> {

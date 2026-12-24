@@ -16,6 +16,8 @@ export interface AcoesArea {
   /** Só quando uma imagem está selecionada (sozinha). */
   imagem: null | { recortar: () => void; fundo: () => void; girar: () => void; espelhar: () => void; trocar: () => void };
   virarTexto: null | (() => void);
+  /** Só numa caixa (texto ou forma fechada): escrever dentro dela. */
+  escrever: null | (() => void);
   /** A IA está lendo a letra agora. */
   lendo: boolean;
   ia: () => void;
@@ -49,11 +51,15 @@ export function BarraSelecao({ ancora, area, ordem, somando, aoApagar }: {
     window.addEventListener("keydown", tecla, true);
     return () => { window.removeEventListener("pointerdown", fora, true); window.removeEventListener("keydown", tecla, true); };
   }, [aberto]);
-  const w = medida?.w ?? 420, h = medida?.h ?? 46, larg = window.innerWidth, alt = window.innerHeight;
-  const x = Math.max(8, Math.min(ancora.meio - w / 2, larg - w - 8));
+  const w = medida?.w ?? 420, h = medida?.h ?? 46;
+  // Dentro da folha: não cobre a margem das ferramentas (de lado ou embaixo). Sem espaço, usa a tela.
+  const vao = document.querySelector(".caderno-area")?.getBoundingClientRect();
+  const cabe = !!vao && vao.width >= w + 16;
+  const ini = cabe ? vao.left : 0, larg = cabe ? vao.right : window.innerWidth, alt = Math.min(vao?.bottom ?? Infinity, window.innerHeight);
+  const x = Math.max(ini + 8, Math.min(ancora.meio - w / 2, larg - w - 8));
   // Embaixo da seleção; se não couber, em cima (depois da alça de girar); se nem assim, no pé da tela.
   let y = ancora.baixo + 14;
-  if (y + h > alt - 12) y = ancora.cima - h - 52;
+  if (y + h > alt - 4) y = alt - h - 4 >= ancora.baixo ? alt - h - 4 : ancora.cima - h - 52;
   if (y < 60) y = alt - h - 16;
   const paraCima = y > alt * 0.5;
   const feito = (f: () => void) => () => { setAberto(null); f(); };
@@ -65,6 +71,7 @@ export function BarraSelecao({ ancora, area, ordem, somando, aoApagar }: {
   );
   return (
     <div ref={ref} className={paraCima ? "cad-sel para-cima" : "cad-sel"} role="toolbar" aria-label={t.selecao.acoes} style={{ left: x, top: y, visibility: medida ? undefined : "hidden" }}>
+      {area.escrever && botao(ts.escrever, "lapis", area.escrever)}
       {area.virarTexto && botao(area.lendo ? ts.lendo : ts.virarTexto, "texto", area.virarTexto, { desligado: area.lendo })}
       {area.cor && botao(ts.cor, "gota", () => setAberto((a) => (a === "cor" ? null : "cor")), { aberto: aberto === "cor" })}
       {area.imagem && botao(t.imagem.recortar, "recortar", area.imagem.recortar)}

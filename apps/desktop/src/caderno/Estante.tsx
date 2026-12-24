@@ -174,12 +174,15 @@ function ParouAqui({ caderno, onde, Miniatura, medidaDe, papelDe, aoAbrir }: { c
     if (!pg || !largura) return null;
     const med = medidaLarga(pg, medidaDe), alt = ref.current?.clientHeight ?? 220;
     const els = dado?.cena?.elementos ?? [];
+    // Quadro: o pedaço que estava na tela.
+    const v = caderno.modo === "infinito" ? onde.vista : undefined;
+    if (v) { const k = largura / v.w; return { k: med.largura * k, x: v.x * k, y: (v.y + v.h / 2) * k - alt / 2 }; }
     const fim = limitesDaCena(els.slice(-14)), tudo = limitesDaCena(els);
     // Folha: na largura toda. Quadro sem fim: aproxima até o que há nele.
     const k = caderno.modo === "infinito" && tudo ? Math.min(1, Math.max(0.25, largura / Math.max(tudo.largura + 160, 700))) : largura / med.largura;
     const y = fim ? (fim.y + fim.altura / 2) * k - alt / 2 : 0, x = caderno.modo === "infinito" && tudo ? (tudo.x + tudo.largura / 2) * k - largura / 2 : 0;
     return { k: med.largura * k, x: Math.max(0, Math.min(x, med.largura * k - largura)), y: Math.max(0, Math.min(y, med.altura * k - alt)) };
-  }, [pg, dado, largura, medidaDe, caderno.modo, ref]);
+  }, [pg, dado, largura, medidaDe, caderno.modo, onde.vista, ref]);
   const lugar = caderno.modo === "caderno" ? te.pagina(onde.n, quandoFoi(onde.quando)) : `${caderno.modo === "infinito" ? te.quadro : te.documento}, ${quandoFoi(onde.quando)}`;
   return (
     <button type="button" className="estante-parou" onClick={aoAbrir}>

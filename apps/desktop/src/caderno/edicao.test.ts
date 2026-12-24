@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Elemento, Forma } from "@orbita/caderno";
-import { agrupar, ajustarConectores, desagrupar, expandirGrupos, idsNoRetangulo, imagemAtingida, moverUmNivel, objetoNoPonto, objetoParaPegar, soltarSetasMovidas, type MedidaTexto } from "./edicao";
+import { agrupar, ajustarConectores, desagrupar, expandirGrupos, idsNoRetangulo, imagemAtingida, juntarCenas, moverUmNivel, objetoNoPonto, objetoParaPegar, soltarSetasMovidas, type MedidaTexto } from "./edicao";
 
 const m: MedidaTexto = { altura: (t) => t.tamanho * 1.4, largura: (t) => t.largura };
 const ret = (id: string, x: number, y: number, l = 20): Forma => ({ tipo: "forma", id, forma: "retangulo", x1: x, y1: y, x2: x + l, y2: y + l, cor: "#000", espessura: 2 });
@@ -67,5 +67,14 @@ describe("caderno: edição de objetos", () => {
   it("retângulo de seleção pega só o que está inteiro dentro", () => {
     const els = [ret("a", 10, 10), ret("b", 90, 90)];
     expect(idsNoRetangulo(els, { x: 0, y: 0, largura: 100, altura: 100 }, m)).toEqual(["a"]);
+  });
+});
+
+describe("o que chegou do cofre depois de a pessoa já ter escrito", () => {
+  const el = (id: string) => ({ tipo: "texto" as const, id, x: 0, y: 0, largura: 100, texto: id, cor: "#000", tamanho: 16 });
+  it("junta os dois, sem perder nem repetir nada", () => {
+    expect(juntarCenas({ elementos: [el("a"), el("b")], documento: "<p>x</p>" }, { elementos: [el("b"), el("c")] })).toEqual({ elementos: [el("a"), el("b"), el("c")], documento: "<p>x</p>" });
+    const lida = { elementos: [el("a")] };
+    expect(juntarCenas(lida, undefined)).toBe(lida);
   });
 });

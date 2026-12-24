@@ -1,6 +1,6 @@
 import type { Cena } from "@orbita/caderno";
 import { describe, expect, it } from "vitest";
-import { comPasso, paginaDoPasso, type Historia } from "./historia";
+import { comPasso, comTextoPronto, paginaDoPasso, type Historia } from "./historia";
 
 const cena = (): Cena => ({ elementos: [] });
 
@@ -33,5 +33,15 @@ describe("desfazer do caderno", () => {
     expect(h!.pilha.length).toBe(50);
     expect(h!.i).toBe(49);
     expect(h!.vez[49]).toBe(80);
+  });
+  it("criar a caixa e escrever é um passo só; em branco, nenhum", () => {
+    const tx = (texto: string): Cena => ({ elementos: [{ tipo: "texto", id: "t", x: 0, y: 0, largura: 100, texto, cor: "#000", tamanho: 16 }] });
+    const base = comPasso(undefined, { elementos: [] }, 1), criou = comPasso(base, tx(""), 2);
+    const escreveu = comTextoPronto(criou, tx("<p>oi</p>"), "t", 3);
+    expect([escreveu.i, escreveu.pilha.length, escreveu.vez.at(-1)]).toEqual([2, 3, 3]);
+    expect(comTextoPronto(criou, { elementos: [] }, "t", 3)).toEqual(base);
+    // Mudar um texto que já existia é um passo novo.
+    expect(comTextoPronto(escreveu, tx("<p>oi, tudo?</p>"), "t", 4).i).toBe(3);
+    expect(comTextoPronto(escreveu, tx("<p>oi</p>"), "t", 4)).toBe(escreveu);
   });
 });

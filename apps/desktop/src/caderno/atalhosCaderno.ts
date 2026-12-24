@@ -65,6 +65,8 @@ export const ATALHOS_CADERNO: { teclas: string[][]; descricao: string }[] = [
   { teclas: [["Ctrl", "A"]], descricao: "Selecionar tudo da página (com Seleção ou Laço)" },
   { teclas: [["Delete"]], descricao: "Apagar o que está selecionado" },
   { teclas: [["Setas"]], descricao: "Mover o que está selecionado (Shift: passo maior)" },
+  { teclas: [["Enter"]], descricao: "Escrever dentro da caixa selecionada" },
+  { teclas: [["Ctrl", "Setas"]], descricao: "Quadro infinito: nova caixa para aquele lado, já ligada" },
   { teclas: [["Ctrl", "G"], ["Ctrl", "Shift", "G"]], descricao: "Agrupar e desagrupar" },
   { teclas: [["Ctrl", "]"], ["Ctrl", "["]], descricao: "Um nível para a frente ou para trás (Shift: para a frente ou para trás de tudo)" },
   { teclas: [["Ctrl", "+"], ["Ctrl", "−"], ["Ctrl", "0"]], descricao: "Aproximar, afastar e voltar a 100%" },
@@ -82,6 +84,7 @@ export const GESTOS_CADERNO: { gesto: string; descricao: string }[] = [
   { gesto: "Quatro dedos, um toque", descricao: "Esconder e mostrar as barras" },
   { gesto: "Pinça com dois dedos (ou com o polegar)", descricao: "Aproximar e afastar" },
   { gesto: "Arrastar com um dedo (com \"Só a caneta escreve\")", descricao: "Mover a página" },
+  { gesto: "Quadro infinito: arrastar a bolinha de uma caixa até outra", descricao: "Ligar as duas com uma seta" },
   { gesto: "Desenhar uma forma e segurar parado no fim", descricao: "Vira a forma perfeita" },
 ];
 
