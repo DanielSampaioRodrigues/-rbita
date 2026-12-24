@@ -373,6 +373,7 @@ fn hora_valida(h: &str) -> bool {
 
 const TIPOS_REGISTRO: [&str; 6] = ["sono", "sintoma", "sobrecarga", "coisa_boa", "potencialidade", "regulacao"];
 /// Quais registros são do lado positivo (para os gráficos separarem).
+#[cfg(test)]
 pub const TIPOS_POSITIVOS: [&str; 3] = ["coisa_boa", "potencialidade", "regulacao"];
 
 /// Lista dos tipos entre aspas para o `IN (...)` do SQL (strings nossas, seguras).
