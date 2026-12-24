@@ -597,6 +597,23 @@ export interface GrupoLivro {
   criadoEm: number;
 }
 
+/** Os tipos de ficha (ver `banco/fichas.rs`): registros simples de Compras, Saúde, Pets e Lazer. */
+export type EspecieFicha = "compra" | "exame" | "vacina" | "ciclo" | "pet" | "pet_vem" | "pet_cuidado" | "obra";
+
+/** Uma ficha. O que é próprio de cada tipo vai em `dados`; PDFs e fotos usam os anexos do item. */
+export interface Ficha<D extends object = Record<string, unknown>> {
+  /** Vazio ao criar. */
+  id: string;
+  tipo: EspecieFicha;
+  titulo: string;
+  notas: string;
+  estado: string;
+  dados: D;
+  paiId: string | null;
+  criadoEm: number;
+  alteradoEm: number;
+}
+
 /** Um interesse ou hiperfoco. Imagens e links usam os anexos do item. */
 export interface Hobby {
   id: string;
@@ -1000,6 +1017,10 @@ export interface Api {
   listarMetas(): Promise<Meta[]>;
   salvarMeta(meta: Meta): Promise<Meta>;
   excluirMeta(id: string): Promise<void>;
+  listarFichas<D extends object>(tipo: EspecieFicha): Promise<Ficha<D>[]>;
+  salvarFicha<D extends object>(ficha: Ficha<D>): Promise<Ficha<D>>;
+  /** Exclui a ficha e as que são dela. */
+  excluirFicha(id: string): Promise<void>;
   listarHobbies(): Promise<Hobby[]>;
   salvarHobby(hobby: Hobby): Promise<Hobby>;
   excluirHobby(id: string): Promise<void>;
@@ -1315,6 +1336,9 @@ export function criarApiDeComandos(chamar: Chamar): Api {
   listarMetas: () => chamar("listar_metas"),
   salvarMeta: (meta) => chamar("salvar_meta", { meta }),
   excluirMeta: (id) => chamar("excluir_meta", { id }),
+  listarFichas: (tipo) => chamar("listar_fichas", { tipo }),
+  salvarFicha: (ficha) => chamar("salvar_ficha", { ficha }),
+  excluirFicha: (id) => chamar("excluir_ficha", { id }),
   listarHobbies: () => chamar("listar_hobbies"),
   salvarHobby: (hobby) => chamar("salvar_hobby", { hobby }),
   excluirHobby: (id) => chamar("excluir_hobby", { id }),
@@ -2328,6 +2352,34 @@ function simularDinheiro() {
   };
 }
 
+function simularFichas(): Pick<Api, "listarFichas" | "salvarFicha" | "excluirFicha"> {
+  const fichas: Ficha[] = guardarLista("fichas", []);
+  const copia = (f: Ficha) => structuredClone(f);
+  return {
+    listarFichas: async <D extends object>(tipo: EspecieFicha) => fichas.filter((f) => f.tipo === tipo).map(copia) as unknown as Ficha<D>[],
+    salvarFicha: async <D extends object>(ficha: Ficha<D>) => {
+      const f = copia(ficha as unknown as Ficha);
+      f.titulo = f.titulo.trim();
+      f.notas = f.notas.trim();
+      if (!f.titulo) throw new ErroOrbita("interno", "Falta o nome.");
+      f.alteradoEm = Date.now();
+      if (f.id) {
+        const i = fichas.findIndex((x) => x.id === f.id && x.tipo === f.tipo);
+        if (i < 0) throw new ErroOrbita("nao_encontrado", "Não encontrei esse item.");
+        fichas[i] = f;
+      } else {
+        f.id = crypto.randomUUID();
+        f.criadoEm = f.alteradoEm;
+        fichas.push(f);
+      }
+      return copia(f) as unknown as Ficha<D>;
+    },
+    excluirFicha: async (id) => {
+      for (let i = fichas.length; i--;) if (fichas[i].id === id || fichas[i].paiId === id) fichas.splice(i, 1);
+    },
+  };
+}
+
 function simularHobbies() {
   const hobbies: Hobby[] = [];
   const cartoes: CartaoQuadro[] = [];
@@ -2776,6 +2828,7 @@ function criarSimulacao(): Api {
     ...simularCuidado(),
     ...simularAcademico(),
     ...simularDinheiro(),
+    ...simularFichas(),
     ...simularHobbies(),
     ...simularOrganizacao(),
     ...simularCaderno(),

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { filtrar } from "./Paleta";
+import { filtrar } from "./coisas";
 
 describe("buscar ou fazer algo", () => {
   const itens = [{ nome: "Saúde" }, { nome: "Psicologia da Saúde" }, { nome: "Caderno" }, { nome: "Estágio específico" }];

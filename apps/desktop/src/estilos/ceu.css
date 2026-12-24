@@ -92,10 +92,21 @@ h3 { font-size: 1.15rem; font-weight: 700; }
 .alto-seta { margin-left: -0.6rem; }
 .alto-fim { margin-left: auto; display: flex; align-items: center; gap: var(--espaco-1); }
 /* Um campo só: linha embaixo, sem caixa. */
-.anotar { flex: 1; min-width: 0; max-width: 34rem; display: flex; align-items: center; gap: 0.1rem; border-bottom: 1.5px solid var(--cor-borda); }
+.anotar { position: relative; flex: 1; min-width: 0; max-width: 34rem; display: flex; align-items: center; gap: 0.1rem; border-bottom: 1.5px solid var(--cor-borda); }
 .anotar:focus-within { border-color: var(--cor-texto); }
 .anotar-campo { flex: 1; width: 100%; min-width: 0; min-height: 2.6rem; padding: 0; border: none; background: none; color: var(--cor-texto); font: inherit; letter-spacing: inherit; }
 .anotar-campo:focus { outline: none; }
+.destinos { position: absolute; z-index: 40; top: calc(100% + 0.45rem); left: -1rem; right: -1rem; display: grid; gap: 0.35rem; padding: 0.7rem 1rem 0.8rem; border: 1.5px solid var(--cor-borda); border-radius: var(--canto-grande); background: var(--cor-superficie); }
+.destinos-achados { margin: 0; padding: 0; list-style: none; display: grid; }
+.destino-achado { display: flex; align-items: center; gap: 0.8rem; width: 100%; min-height: 2.75rem; padding: 0.2rem 0.4rem; border: none; border-radius: var(--canto-botao); background: none; color: var(--cor-texto); font: inherit; text-align: left; cursor: pointer; }
+.destino-achado .quebra { flex: 1; min-width: 0; display: -webkit-box; -webkit-line-clamp: 1; line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+.destino-achado small { color: var(--cor-texto-suave); }
+.destino-achado:hover { text-decoration: underline; text-underline-offset: 0.3em; }
+.destino-achado.sug { background: var(--cor-superficie-alternativa); }
+.destinos-guardar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem; }
+.destinos-guardar .escolha { min-height: 2.5rem; padding-inline: 0.8rem; }
+.escolha.sug { background: var(--cor-destaque); border-color: var(--cor-destaque); color: var(--cor-texto-sobre-destaque); }
+@media (max-width: 600px) { .destinos { position: fixed; top: 3.6rem; left: 0.6rem; right: 0.6rem; } }
 .anotar-campo::placeholder { color: var(--cor-texto-suave); opacity: 1; }
 .foco-mini { flex: none; background: none; border-color: var(--cor-borda); color: var(--cor-texto); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .conteudo { flex: 1; min-height: 0; display: flex; flex-direction: column; background: none; }
@@ -268,6 +279,17 @@ button.linha { cursor: pointer; }
 .riscando .linha-nome::after { animation-delay: 0.12s; }
 @keyframes riscar { from { clip-path: inset(0 100% 0 0); } }
 @media (prefers-reduced-motion: reduce) { .riscando .linha-nome::after, .riscando .marca-visto { animation: none; } }
+
+.linha.compra { padding: 0; gap: 0.3rem; }
+.bloco.folgado { gap: 0.8rem; }
+.bloco-topo .texto-botao { min-height: 2.2rem; margin-block: -0.3rem; }
+@media (max-width: 860px) { .recado-area { left: 1rem; right: 1rem; bottom: calc(4.9rem + env(safe-area-inset-bottom, 0px)); transform: none; width: auto; max-width: none; } .recado { margin-inline: auto; } }
+.bloco-topo { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+/* A lista não muda de largura quando aparece ou some a segunda coluna. */
+@media (min-width: 900px) { .pagina-compras .dois { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.compras-novo { align-self: stretch; display: flex; gap: 0.6rem; max-width: 34rem; }
+.compras-novo .entrada-texto { flex: 1; min-width: 0; }
+.compras-novo .botao { flex: none; }
 
 /* ---------- Foco: o anel que esvazia ---------- */
 .foco-anel-base { fill: none; stroke: var(--cor-borda); stroke-width: 1.4; }

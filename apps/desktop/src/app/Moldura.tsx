@@ -1,15 +1,14 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Button } from "react-aria-components";
-import { api } from "../api";
-import { avisarMudanca } from "../dados";
 import { usePreferencias } from "../estado";
 import { formatarRestante, useFoco } from "../foco/Foco";
-import { ArrowLeft, ArrowRight, List, Mic, Search, Timer } from "../icones";
+import { ArrowLeft, ArrowRight, List, Timer } from "../icones";
 import { SECOES_JUNTAS } from "../preferencias";
 import { AvisoSincronia } from "../sincronia/AvisoSincronia";
 import { textos } from "../textos/pt-BR";
+import { CampoUnico } from "./CampoUnico";
+import type { Coisa } from "./coisas";
 import { useImersivo } from "./Imersivo";
-import { useRecado } from "./Recado";
 import { Astro, ICONES, Nanquim, type Secao } from "./secoes";
 import { Serra } from "./Serra";
 
@@ -29,8 +28,8 @@ interface Props {
   aoEscolherSecao: (secao: Secao) => void;
   aoMais: () => void;
   aoCapturar: () => void;
-  /** Abre "Buscar ou fazer algo" (Ctrl + K). */
-  aoBuscar: () => void;
+  /** Vai até algo achado pelo campo do alto. */
+  aoAbrir: (coisa: Coisa) => void;
   navegacao: { podeVoltar: boolean; podeAvancar: boolean; voltar: () => void; avancar: () => void };
   children: ReactNode;
 }
@@ -40,13 +39,11 @@ interface Props {
  * anotar, e a tela, com a serra no pé. "Hoje" vem sempre primeiro e "Tudo" por último; no meio
  * ficam os espaços que a pessoa pôs na barra.
  */
-export function Moldura({ secao, tela, aoEscolherSecao, aoMais, aoCapturar, aoBuscar, navegacao, children }: Props) {
+export function Moldura({ secao, tela, aoEscolherSecao, aoMais, aoCapturar, aoAbrir, navegacao, children }: Props) {
   const { prefs, mudar } = usePreferencias();
   const foco = useFoco();
-  const recado = useRecado();
   const { imersivo } = useImersivo();
   const [menuAberto, setMenuAberto] = useState(false);
-  const [texto, setTexto] = useState("");
 
   const naBarra: Secao[] = ["inicio", ...prefs.barra.filter((s) => !prefs.menu.ocultos.includes(s) && !SECOES_JUNTAS[s])];
   // Onde a pessoa está, para marcar na barra: um lugar dela ou, fora dela, "Tudo".
@@ -65,15 +62,6 @@ export function Moldura({ secao, tela, aoEscolherSecao, aoMais, aoCapturar, aoBu
   // Tela nova começa do alto (sem isto, ela abria rolada até onde a anterior estava).
   const conteudo = useRef<HTMLElement>(null);
   useEffect(() => { conteudo.current?.scrollTo(0, 0); }, [secao, tela]);
-
-  // Anotar sem sair de onde está: o texto vira uma ideia. O microfone abre a captura completa (voz e IA).
-  const anotar = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const v = texto.trim();
-    if (!v) return;
-    try { await api.criarIdeia(v); setTexto(""); avisarMudanca(); recado(tm.guardado); }
-    catch (x) { recado(x instanceof Error ? x.message : String(x)); }
-  };
 
   const baixo = (
     <Button className="botao-icone" aria-pressed={prefs.baixoEstimulo} aria-label={tm.baixoEstimulo}
@@ -112,12 +100,7 @@ export function Moldura({ secao, tela, aoEscolherSecao, aoMais, aoCapturar, aoBu
                 <ArrowRight aria-hidden="true" size="1.25em" strokeWidth={1.75} />
               </Button>
             )}
-            <form className="anotar" onSubmit={(e) => void anotar(e)}>
-              <input className="anotar-campo" value={texto} onChange={(e) => setTexto(e.target.value)} placeholder={tm.anotar} aria-label={tm.anotarRotulo} autoComplete="off" />
-              {texto.trim()
-                ? <Button className="botao-icone" type="submit" aria-label={tm.guardar}><span className="astro" aria-hidden="true"><Nanquim desenho="seta" /></span></Button>
-                : <Button className="botao-icone" onPress={aoCapturar} aria-label={tm.capturaCompleta}><Mic aria-hidden="true" size="1.2em" strokeWidth={1.75} /></Button>}
-            </form>
+            <CampoUnico aoAbrir={aoAbrir} aoCapturar={aoCapturar} />
             <div className="alto-fim">
             {foco.restante != null && (
               <Button className="botao foco-mini" onPress={() => escolher("foco")}>
@@ -125,7 +108,6 @@ export function Moldura({ secao, tela, aoEscolherSecao, aoMais, aoCapturar, aoBu
                 <span>{(foco.estado.modo === "foco" ? textos.foco.naBarra : textos.foco.naBarraPausa)(formatarRestante(foco.restante))}</span>
               </Button>
             )}
-            <Button className="botao-icone" onPress={aoBuscar} aria-label={`${textos.paleta.titulo} (${textos.paleta.atalho})`}><Search aria-hidden="true" size="1.2em" /></Button>
             <AvisoSincronia />
             {baixo}
             </div>

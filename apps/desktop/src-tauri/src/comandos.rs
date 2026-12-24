@@ -10,7 +10,7 @@ use serde_json::{json, Value};
 use tauri::{State, WebviewWindow};
 
 use crate::backup;
-use crate::banco::{self, academico, anexos, anotacoes, caderno, cuidado, dinheiro, energia, etiquetas, eventos, hobbies, itens, leitura, organizacao, pastas_projeto, quadro, rotinas, saude, sincronia};
+use crate::banco::{self, academico, anexos, anotacoes, caderno, cuidado, dinheiro, energia, etiquetas, eventos, fichas, hobbies, itens, leitura, organizacao, pastas_projeto, quadro, rotinas, saude, sincronia};
 use crate::cofre::cripto::Chave;
 use crate::cofre::{palavras, Cofre, ModoAbrir, Situacao};
 use crate::erro::Erro;
@@ -1586,6 +1586,23 @@ pub async fn salvar_meta(estado: State<'_, Estado>, meta: dinheiro::Meta) -> Res
 #[tauri::command]
 pub async fn excluir_meta(estado: State<'_, Estado>, id: String) -> Result<(), Erro> {
     estado.com_sessao(|s| dinheiro::excluir_meta(&s.conn, &id))
+}
+
+// ---------- Fichas: compras, exames, vacinas, ciclo, pets e lazer ----------
+
+#[tauri::command]
+pub async fn listar_fichas(estado: State<'_, Estado>, tipo: String) -> Result<Vec<fichas::Ficha>, Erro> {
+    estado.com_sessao(|s| fichas::listar(&s.conn, &tipo))
+}
+
+#[tauri::command]
+pub async fn salvar_ficha(estado: State<'_, Estado>, ficha: fichas::Ficha) -> Result<fichas::Ficha, Erro> {
+    estado.com_sessao(|s| fichas::salvar(&s.conn, ficha))
+}
+
+#[tauri::command]
+pub async fn excluir_ficha(estado: State<'_, Estado>, id: String) -> Result<(), Erro> {
+    estado.com_sessao(|s| fichas::excluir(&s.conn, &id))
 }
 
 // ---------- Hobbies e interesses ----------

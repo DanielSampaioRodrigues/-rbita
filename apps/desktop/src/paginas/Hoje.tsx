@@ -53,6 +53,7 @@ export function Hoje({ aoAbrirProjeto, aoIr, aoLigarBaixa }: Props) {
   const [cadernos, setCadernos] = useState<Caderno[]>([]);
   const [livros, setLivros] = useState<Livro[]>([]);
   const [aVencer, setAVencer] = useState<ContaAVencer[]>([]);
+  const [paraPegar, setParaPegar] = useState(0);
   const [energia, setEnergia] = useState<RegistroEnergia[]>([]);
   const [viva, setViva] = useState<string | null>(null);
   const chaveDoDia = inicioDoDia(agora).getTime();
@@ -64,6 +65,7 @@ export function Hoje({ aoAbrirProjeto, aoIr, aoLigarBaixa }: Props) {
     api.listarEnergia(somarDias(de, -DIAS_DE_COSTUME).getTime(), ate.getTime()).then(setEnergia, () => {});
     api.listarProjetos().then((ps) => setProjetos(ps.filter((p) => p.estado === "ativo")), () => {});
     api.listarCadernos().then(setCadernos, () => {});
+    api.listarFichas("compra").then((cs) => setParaPegar(cs.filter((c) => c.estado === "pegar").length), () => {});
     api.listarLivros().then((ls) => setLivros(ls.filter((l) => l.status === "lendo")), () => {});
     // Contas fixas no prazo do aviso (só se o Dinheiro não estiver escondido).
     if (prefs.menu.ocultos.includes("dinheiro")) setAVencer([]);
@@ -87,11 +89,12 @@ export function Hoje({ aoAbrirProjeto, aoIr, aoLigarBaixa }: Props) {
   const dataPorExtenso = fmtDia.format(agora);
   const titulo = dataPorExtenso.charAt(0).toUpperCase() + dataPorExtenso.slice(1).replace("-feira", "");
 
-  // Continuar: o caderno da primeira aba, os projetos ativos e os livros em leitura. No máximo quatro.
+  // Continuar: o caderno da primeira aba, a lista de compras, os projetos ativos e os livros em leitura. No máximo quatro.
   const cadernoAberto = useMemo(() => { const abas = abasGuardadas(); return cadernos.find((c) => c.id === abas[0]); }, [cadernos]);
   const continuar = [
     ...(cadernoAberto && !esconde("caderno") ? [{ id: `c-${cadernoAberto.id}`, secao: "caderno" as Secao, nome: cadernoAberto.nome, det: t.tipos.caderno, abrir: () => { pedirAbrir("caderno", cadernoAberto.id); aoIr("caderno"); } }] : []),
-    ...(esconde("projetos") ? [] : projetos.slice(0, 3).map((p) => ({ id: `p-${p.id}`, secao: "projetos" as Secao, nome: p.titulo, det: p.ondeParei?.texto ? t.ondeParei(p.ondeParei.texto) : t.tipos.projeto, abrir: () => aoAbrirProjeto(p.id) }))),
+    ...(paraPegar && !esconde("compras") ? [{ id: "compras", secao: "compras" as Secao, nome: textos.compras.noHoje, det: textos.compras.quantas(paraPegar), abrir: () => aoIr("compras") }] : []),
+    ...(esconde("projetos") ? [] : projetos.slice(0, 2).map((p) => ({ id: `p-${p.id}`, secao: "projetos" as Secao, nome: p.titulo, det: p.ondeParei?.texto ? t.ondeParei(p.ondeParei.texto) : t.tipos.projeto, abrir: () => aoAbrirProjeto(p.id) }))),
     ...(esconde("leitura") ? [] : livros.slice(0, 2).map((l) => ({ id: `l-${l.id}`, secao: "leitura" as Secao, nome: l.titulo, det: l.ondeParei ? t.ondeParei(l.ondeParei) : l.autor || t.tipos.livro, abrir: () => { pedirAbrir("livro", l.id); aoIr("leitura"); } }))),
   ].slice(0, 4);
 

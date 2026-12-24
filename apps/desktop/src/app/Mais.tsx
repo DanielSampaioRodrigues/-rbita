@@ -33,6 +33,7 @@ function useDetalhes(): Partial<Record<Secao, string>> {
       por("agenda", vem && t.detalhes.agenda(vem.evento.titulo, horaTexto(horaDecimal(vem.inicio))));
     }, () => {});
     api.listarProjetos().then((ps) => { const n = ps.filter((p) => p.estado === "ativo").length; por("projetos", n ? t.detalhes.projetos(n) : undefined); }, () => {});
+    api.listarFichas("compra").then((cs) => { const n = cs.filter((c) => c.estado === "pegar").length; por("compras", n ? textos.compras.quantas(n) : undefined); }, () => {});
     return () => { vivo = false; };
   }, [mudancas]);
   return det;

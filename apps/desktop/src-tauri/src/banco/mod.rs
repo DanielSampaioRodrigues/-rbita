@@ -11,6 +11,7 @@ pub mod caderno;
 pub mod cuidado;
 pub mod dinheiro;
 pub mod energia;
+pub mod fichas;
 pub mod hobbies;
 pub mod leitura;
 pub mod organizacao;

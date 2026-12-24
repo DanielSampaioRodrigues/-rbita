@@ -38,7 +38,9 @@ import { Projetos } from "../paginas/Projetos";
 import { TAMANHOS } from "../preferencias";
 import { ProvedorLimite } from "../projetos/Limite";
 import { textos } from "../textos/pt-BR";
+import { PaginaCompras } from "../compras/Compras";
 import { Captura } from "./Captura";
+import type { Coisa } from "./coisas";
 import { JanelaAtalhos } from "./JanelaAtalhos";
 import { InstalarCartao } from "./InstalarCartao";
 import { Mais } from "./Mais";
@@ -98,7 +100,9 @@ export function App() {
   }, []);
   const irPara = useCallback((s: Secao) => navegar({ secao: s, projeto: null }), [navegar]);
   const abrirProjeto = useCallback((id: string) => navegar({ secao: "projetos", projeto: id }), [navegar]);
-  // "Mais" (todos os espaços) é uma tela à parte, fora da lista de espaços.
+  /** Vai até algo achado pelo nome (um espaço, um projeto, um caderno...). */
+  const abrirCoisa = useCallback((c: Coisa) => { c.antes?.(); if (c.projeto) abrirProjeto(c.projeto); else irPara(c.secao); }, [abrirProjeto, irPara]);
+  // "Tudo" (todos os espaços) é uma tela à parte, fora da lista de espaços.
   const irParaMais = useCallback(() => navegar({ secao: "inicio", projeto: null, tela: "mais" }), [navegar]);
   const voltar = useCallback(() => setHistorico((h) => ({ ...h, posicao: Math.max(0, h.posicao - 1) })), []);
   const avancar = useCallback(() => setHistorico((h) => ({ ...h, posicao: Math.min(h.lugares.length - 1, h.posicao + 1) })), []);
@@ -216,6 +220,7 @@ export function App() {
         energia={<PaginaEnergia aoLigarBaixa={() => mudar({ baixaEnergia: true })} aoAbrirProjeto={abrirProjeto} />} profissionais={<PaginaCuidado />} />;
     else if (secao === "estudos") pagina = <PaginaEstudos aoIr={irPara} aoAbrirProjeto={abrirProjeto} />;
     else if (secao === "dinheiro") pagina = <PaginaDinheiro />;
+    else if (secao === "compras") pagina = <PaginaCompras />;
     else if (secao === "hobbies") pagina = <PaginaHobbies />;
     else if (secao === "leitura") pagina = <PaginaLeitura />;
     else if (secao === "caderno") pagina = <PaginaCaderno />;
@@ -245,7 +250,7 @@ export function App() {
                 aoEscolherSecao={irPara}
                 aoMais={irParaMais}
                 aoCapturar={pedirCaptura}
-                aoBuscar={() => setPaleta(true)}
+                aoAbrir={abrirCoisa}
                 navegacao={{ podeVoltar: historico.posicao > 0, podeAvancar: historico.posicao < historico.lugares.length - 1, voltar, avancar }}>
                 <AvisosDeTransicao config={prefs.avisos} aberto={aberto} />
                 <AvisoAtualizacao />
@@ -253,7 +258,7 @@ export function App() {
                 {pagina}
               </Moldura>
             )}
-            <Paleta aberta={paleta} aoFechar={() => setPaleta(false)} aoIr={irPara} aoAbrirProjeto={abrirProjeto} />
+            <Paleta aberta={paleta} aoFechar={() => setPaleta(false)} aoAbrir={abrirCoisa} />
             <Captura aberta={capturando} aoFechar={() => setCapturando(false)} />
            </ProvedorImersivo>
           </ProvedorFoco>
