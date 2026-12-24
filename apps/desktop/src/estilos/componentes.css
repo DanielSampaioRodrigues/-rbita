@@ -1825,6 +1825,8 @@ input[type="date"].entrada-texto, input[type="time"].entrada-texto { color-schem
 .doc-conteudo blockquote p:last-child { margin-bottom: 0; }
 .doc-conteudo hr { border: none; border-top: 1px solid #c9ccd4; margin: 1em 0; }
 .doc-conteudo table { border-collapse: collapse; width: 100%; margin: 0 0 0.8em; table-layout: fixed; }
+/* A legenda em cima não encosta na tabela. */
+.doc-conteudo p[data-estilo="legenda"] + :is(table, .tableWrapper) { margin-top: 0.4em; }
 .doc-conteudo td, .doc-conteudo th { border: 1px solid #b8bcc6; padding: 0.3em 0.5em; vertical-align: top; position: relative; }
 .doc-conteudo th { background: #f3f4f6; font-weight: 700; text-align: left; }
 .doc-conteudo .selectedCell::after { content: ""; position: absolute; inset: 0; background: rgb(59 130 246 / 0.15); pointer-events: none; }

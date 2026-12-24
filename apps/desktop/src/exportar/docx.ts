@@ -45,6 +45,9 @@ export async function gerarDocx(json: JSONContent, config: ConfigDocumento, esti
   const corDoc = regras ? "000000" : "1F2937";
   const linhas = (n: number) => Math.round(240 * n);
 
+  /** O cabeçalho da tabela sai em negrito, como na tela. */
+  const emNegrito = (nos: JSONContent[] | undefined): JSONContent[] => (nos ?? []).map((n) => (n.type === "text"
+    ? { ...n, marks: [...(n.marks ?? []).filter((m) => m.type !== "bold"), { type: "bold" }] } : { ...n, content: n.content && emNegrito(n.content) }));
   const runs = async (nos: JSONContent[] | undefined, base: Record<string, unknown> = {}): Promise<Filho[]> => {
     const saida: Filho[] = [];
     for (const n of nos ?? []) {
@@ -164,7 +167,7 @@ export async function gerarDocx(json: JSONContent, config: ConfigDocumento, esti
         const linhas = await Promise.all((n.content ?? []).map(async (tr) => new TableRow({
           children: await Promise.all((tr.content ?? []).map(async (td) => new TableCell({
             // Na tabela, sem recuo da primeira linha e alinhado à esquerda.
-            children: (await blocos(td.content, 0, undefined, { indent: { firstLine: 0 }, alignment: AlignmentType.LEFT })).filter((b): b is InstanceType<typeof Paragraph> => b instanceof Paragraph),
+            children: (await blocos(td.type === "tableHeader" ? emNegrito(td.content) : td.content, 0, undefined, { indent: { firstLine: 0 }, alignment: AlignmentType.LEFT })).filter((b): b is InstanceType<typeof Paragraph> => b instanceof Paragraph),
             columnSpan: Number(td.attrs?.colspan) || 1, rowSpan: Number(td.attrs?.rowspan) || 1,
             shading: td.type === "tableHeader" ? { type: ShadingType.CLEAR, color: "auto", fill: "F3F4F6" } : undefined,
           }))),
