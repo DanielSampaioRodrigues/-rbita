@@ -4563,6 +4563,13 @@ export const textos = {
     procurarAoAbrir: "Procurar sozinho ao abrir",
     procurarAoAbrirAjuda:
       "O Órbita só consulta se há versão nova e mostra um aviso. Nada é baixado sem você mandar, e nenhum dado seu é enviado.",
+    loja: {
+      quemAtualiza: "Este Órbita veio da loja da Microsoft, e é ela quem atualiza. Quando a versão muda, o Órbita avisa na primeira vez que você abrir e mostra o que mudou.",
+      atualizou: (v: string) => `A loja da Microsoft atualizou o Órbita para a versão ${v}.`,
+      veio: "Os dados do Órbita que você já usava neste computador vieram junto. De agora em diante, use só este: o que você fizer aqui não aparece no outro. O antigo já pode ser desinstalado.",
+      falhou: "Achei os dados do outro Órbita deste computador, mas não consegui trazer. Eles continuam lá, inteiros. Faça um backup no outro e restaure aqui, em Ajustes, Backup e nuvem.",
+      entendi: "Entendi",
+    },
   },
   relacoes: {
     titulo: "Etiquetas, ligações e anexos",

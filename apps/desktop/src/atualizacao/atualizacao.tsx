@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useState, type React
 import { MODO_WEB, noApp } from "../api";
 import { textos } from "../textos/pt-BR";
 import { guardarPendencias } from "../pendencias";
+import { instalacao } from "./instalacao";
 
 // Atualização dentro do app (princípio 1: nada muda sem aviso).
 // O Órbita só consulta se há versão nova; baixar e instalar é sempre a pessoa que manda.
@@ -45,6 +46,8 @@ async function trocarParaUltimaVersao(): Promise<void> {
 }
 
 async function consultar(): Promise<Atualizacao | null> {
+  // No Órbita da loja da Microsoft, quem atualiza é a loja.
+  if ((await instalacao()).loja) return null;
   if (MODO_WEB) {
     // A versão publicada no site; a que está aberta só muda se a pessoa instalar.
     const r = await fetch("./versao.json", { cache: "no-store" });

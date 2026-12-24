@@ -56,7 +56,7 @@ import { Ajuda } from "../ajuda/Ajuda";
 import { Moldura, type Lugar, type Secao } from "./Moldura";
 import { ProvedorRecado } from "./Recado";
 import { ProvedorAtualizacao } from "../atualizacao/atualizacao";
-import { AvisoAtualizacao } from "../atualizacao/TelasAtualizacao";
+import { AvisoAtualizacao, AvisoDaLoja } from "../atualizacao/TelasAtualizacao";
 import { ProvedorSincronia } from "../sincronia/ProvedorSincronia";
 import { guardarPendencias } from "../pendencias";
 
@@ -118,6 +118,7 @@ export function App() {
   // "Tudo" (todos os espaços) é uma tela à parte, fora da lista de espaços.
   const irParaMais = useCallback(() => navegar({ secao: "inicio", projeto: null, tela: "mais" }), [navegar]);
   const irParaAjuda = useCallback(() => navegar({ secao: "inicio", projeto: null, tela: "ajuda" }), [navegar]);
+  const verNovidades = useCallback(() => { mudar({ baixaEnergia: false }); pedirAbrir("abaAjuda", "novidades"); irParaAjuda(); }, [mudar, irParaAjuda]);
   const contarProblema = useCallback(() => { mudar({ baixaEnergia: false }); pedirAbrir("abaAjuda", "problema"); irParaAjuda(); }, [mudar, irParaAjuda]);
   const voltar = useCallback(() => setHistorico((h) => ({ ...h, posicao: Math.max(0, h.posicao - 1) })), []);
   const avancar = useCallback(() => setHistorico((h) => ({ ...h, posicao: Math.min(h.lugares.length - 1, h.posicao + 1) })), []);
@@ -281,7 +282,7 @@ export function App() {
                 aoAbrir={abrirCoisa}
                 navegacao={{ podeVoltar: historico.posicao > 0, podeAvancar: historico.posicao < historico.lugares.length - 1, voltar, avancar }}>
                 <Rede tipo="parte" onde={tp.avisos}><AvisosDeTransicao config={prefs.avisos} aberto={aberto} /></Rede>
-                <Rede tipo="parte" onde={tp.atualizacao}><AvisoAtualizacao /></Rede>
+                <Rede tipo="parte" onde={tp.atualizacao}><AvisoAtualizacao /><AvisoDaLoja aoVerMudancas={verNovidades} /></Rede>
                 <Rede tipo="parte" onde={tp.instalar}><InstalarCartao aqui={secao === "inicio" && !telaExtra && !primeiroDia(prefs)} /></Rede>
                 {/* Trocar de lugar começa a tela de novo: uma que parou não prende a pessoa. */}
                 <Rede key={`${secao}|${projetoAberto ?? ""}|${telaExtra ?? ""}|${vezAberta}`} tipo="tela" onde={telaExtra ? textos.rede.telas[telaExtra] : textos.secoes[secao]}

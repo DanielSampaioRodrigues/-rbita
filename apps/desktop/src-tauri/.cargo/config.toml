@@ -1,0 +1,6 @@
+# O ditado (whisper.cpp) é escrito em C++ e, sem isto, o Órbita dependeria do
+# MSVCP140.dll, que não vem com o Windows: num computador novo ele nem abriria.
+# Aqui a biblioteca do C++ vai dentro do próprio programa.
+# Quem confere, a cada instalador: scripts/conferir-exe.mjs.
+[target.x86_64-pc-windows-msvc]
+rustflags = ["-C", "target-feature=+crt-static"]

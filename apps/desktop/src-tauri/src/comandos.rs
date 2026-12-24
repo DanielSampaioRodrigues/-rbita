@@ -933,7 +933,7 @@ pub async fn imagem_anexo(estado: State<'_, Estado>, id: String) -> Result<Strin
 
 /// Pasta das cópias temporárias para abrir anexos com outro programa.
 pub fn pasta_temporaria_anexos() -> PathBuf {
-    std::env::temp_dir().join("orbita-anexos")
+    crate::pacote::pasta_temporaria().join("orbita-anexos")
 }
 
 /// Abre um link no navegador, ou o arquivo no programa padrão do computador.

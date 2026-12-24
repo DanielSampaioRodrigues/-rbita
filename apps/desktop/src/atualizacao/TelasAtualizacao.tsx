@@ -1,5 +1,5 @@
 import { Download, RefreshCw } from "../icones";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Button } from "react-aria-components";
 import { Aviso } from "../componentes/Campo";
 import { Interruptor } from "../componentes/Interruptor";
@@ -9,6 +9,7 @@ import { usePreferencias } from "../estado";
 import { textos } from "../textos/pt-BR";
 import { MODO_WEB } from "../api";
 import { useAtualizacao, type Atualizacao } from "./atualizacao";
+import { lido, recadoDaLoja, useInstalacao, type RecadoDaLoja } from "./instalacao";
 
 const t = textos.atualizacao;
 
@@ -29,6 +30,23 @@ export function AvisoAtualizacao() {
       )}
       <JanelaAtualizacao atualizacao={vendo ? estado.atualizacao : null} aoFechar={() => setVendo(false)} aoAdiar={() => (adiar(), setVendo(false))} />
     </>
+  );
+}
+
+/** A loja troca a versão sem perguntar; aqui o Órbita conta (princípio 1). Também conta quando
+ *  os dados do Órbita do instalador vieram junto. Fica até a pessoa responder. */
+export function AvisoDaLoja({ aoVerMudancas }: { aoVerMudancas: () => void }) {
+  const i = useInstalacao();
+  const [recado, setRecado] = useState<RecadoDaLoja | null>(null);
+  useEffect(() => setRecado(recadoDaLoja(i, __VERSAO__, localStorage)), [i]);
+  if (!recado) return null;
+  const fechar = () => (lido(recado, __VERSAO__, localStorage), setRecado(null));
+  return (
+    <div className="aviso-transicao aviso-atualizacao" role="status">
+      <p>{recado === "atualizou" ? t.loja.atualizou(__VERSAO__) : t.loja[recado]}</p>
+      {recado === "atualizou" && <Button className="botao" onPress={() => (fechar(), aoVerMudancas())}>{t.verMudancas}</Button>}
+      <Button className="botao" onPress={fechar}>{t.loja.entendi}</Button>
+    </div>
   );
 }
 
@@ -83,6 +101,16 @@ export function AjustesAtualizacao() {
   const { prefs, mudar } = usePreferencias();
   const { estado, procurar, adiar } = useAtualizacao();
   const [vendo, setVendo] = useState(false);
+  const { loja } = useInstalacao();
+  if (loja)
+    return (
+      <section className="cartao">
+        <h2>{t.titulo}</h2>
+        <p className="campo-ajuda">{t.versaoAtual(__VERSAO__)}</p>
+        <p className="campo-ajuda">{t.autoria} {t.licenca}</p>
+        <p>{t.loja.quemAtualiza}</p>
+      </section>
+    );
   return (
     <section className="cartao">
       <h2>{t.titulo}</h2>

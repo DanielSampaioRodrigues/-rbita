@@ -10,6 +10,7 @@ mod fontes;
 mod hello;
 mod ia;
 mod nuvem;
+mod pacote;
 
 use std::sync::Arc;
 
@@ -21,24 +22,48 @@ use comandos::Estado;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    tauri::Builder::default()
+    if !pacote::conferir_webview() {
+        return;
+    }
+    let construtor = tauri::Builder::default();
+    // Um Órbita por vez, e antes de tudo: duas janelas do mesmo cofre gravariam uma
+    // por cima da outra. Quem abre de novo recebe a janela que já estava aberta
+    // (mesmo escondida perto do relógio).
+    #[cfg(desktop)]
+    let construtor = construtor.plugin(tauri_plugin_single_instance::init(|app, _argumentos, _pasta| {
+        bandeja::mostrar_janela(app);
+    }));
+    construtor
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_notification::init())
         .plugin(tauri_plugin_opener::init())
         .setup(|app| {
             // Atualização dentro do app: só procura e instala quando a pessoa manda.
+            // No Órbita da loja, quem atualiza é a loja.
             #[cfg(desktop)]
-            {
+            if !pacote::da_loja() {
                 app.handle().plugin(tauri_plugin_updater::Builder::new().build())?;
                 app.handle().plugin(tauri_plugin_process::init())?;
             }
-            let pasta = app.path().app_data_dir()?;
+            let de_sempre = app.path().app_data_dir()?;
+            let pasta = pacote::pasta_dos_dados(de_sempre.clone(), app.path().home_dir().ok());
+            let dados = if pasta == de_sempre { pacote::Vinda::Nada } else { pacote::trazer_dados(&de_sempre, &pasta) };
+            pacote::preparar_pasta(&pasta);
+            app.manage(pacote::Instalacao { loja: pacote::da_loja(), dados });
             // Cópias temporárias de anexos abertos da última vez: apagadas.
             let _ = std::fs::remove_dir_all(comandos::pasta_temporaria_anexos());
             let guarda = Arc::new(GuardaDoSistema { servico: app.config().identifier.clone() });
             app.manage(ditado::Ditado::new(pasta.join("modelos-de-voz")));
             app.manage(bandeja::Bandeja::new(&pasta));
             app.manage(Estado::new(Cofre::new(pasta, guarda)));
+            // A janela nasce aqui (e não sozinha, pelo tauri.conf.json) para a pasta dela
+            // poder ser outra no Órbita da loja.
+            let config = app.config().app.windows.first().expect("falta a janela no tauri.conf.json").clone();
+            let mut janela = tauri::WebviewWindowBuilder::from_config(app.handle(), &config)?;
+            if let Some(p) = pacote::pasta_da_janela() {
+                janela = janela.data_directory(p);
+            }
+            janela.build()?;
             #[cfg(desktop)]
             {
                 registrar_captura_global(app);
@@ -55,13 +80,11 @@ pub fn run() {
                     api.prevent_close();
                     let _ = janela.hide();
                     if app.state::<bandeja::Bandeja>().primeiro_aviso() {
-                        use tauri_plugin_notification::NotificationExt;
-                        let _ = app
-                            .notification()
-                            .builder()
-                            .title("O Órbita continua aberto")
-                            .body("Ele fica no ícone perto do relógio. Para sair de vez, clique no ícone com o botão direito e escolha Sair.")
-                            .show();
+                        pacote::mostrar_aviso(
+                            app,
+                            "O Órbita continua aberto",
+                            "Ele fica no ícone perto do relógio. Para sair de vez, clique no ícone com o botão direito e escolha Sair.",
+                        );
                     }
                 } else {
                     janela.state::<Estado>().backup_automatico_se_preciso(false);
@@ -69,6 +92,8 @@ pub fn run() {
             }
         })
         .invoke_handler(tauri::generate_handler![
+            pacote::instalacao,
+            pacote::avisar,
             comandos::situacao,
             comandos::criar_cofre,
             comandos::abrir_com_senha,

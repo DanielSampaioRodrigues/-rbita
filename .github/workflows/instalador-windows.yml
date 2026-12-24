@@ -17,19 +17,25 @@ on:
       alvo:
         description: "O que montar e publicar"
         type: choice
-        options: [windows, navegador, ambos]
+        # loja: monta tudo e testa num Windows de verdade, sem publicar nada.
+        # teste: só o teste, com o que outra execução já montou (campo abaixo).
+        options: [windows, navegador, ambos, loja, teste]
         default: windows
+      rodada:
+        description: "Só para o teste: número da execução que já montou o instalador"
+        type: string
+        default: ""
 
 # Se chegar um envio novo, cancela o build antigo para poupar minutos.
 concurrency:
-  group: instalador-${{ github.ref }}
+  group: instalador-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   # Testes da parte nativa (cofre, criptografia, banco). Linux sai mais barato.
   testes-nativos:
     # Só a versão de navegador pedida à mão não precisa dos testes nativos.
-    if: github.event_name != 'workflow_dispatch' || inputs.alvo != 'navegador'
+    if: github.event_name != 'workflow_dispatch' || (inputs.alvo != 'navegador' && inputs.alvo != 'teste')
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -77,7 +83,7 @@ jobs:
   # quando a gente pede à mão (workflow_dispatch). Em todo push de trabalho,
   # roda só o teste leve do Rust no Linux (job acima), que é barato.
   windows:
-    if: github.ref == 'refs/heads/main' || (github.event_name == 'workflow_dispatch' && inputs.alvo != 'navegador')
+    if: (github.ref == 'refs/heads/main' && github.event_name == 'push') || (github.event_name == 'workflow_dispatch' && inputs.alvo != 'navegador' && inputs.alvo != 'teste')
     runs-on: windows-latest
     timeout-minutes: 45
     # Ditado: o whisper.cpp é compilado para processadores comuns (AVX2, de 2013
@@ -167,6 +173,15 @@ jobs:
           ORBITA_GOOGLE_CLIENT_SECRET: ${{ secrets.ORBITA_GOOGLE_CLIENT_SECRET }}
           ORBITA_MICROSOFT_CLIENT_ID: ${{ secrets.ORBITA_MICROSOFT_CLIENT_ID }}
 
+      # Uma peça que não vem com o Windows só faz falta no computador dos outros.
+      - name: Conferir de que o programa depende
+        run: node apps/desktop/scripts/conferir-exe.mjs apps/desktop/src-tauri/target/release/orbita.exe
+
+      # O pacote da loja leva o mesmo programa. Sai sem assinatura: quem assina é a loja.
+      - name: Montar o pacote da loja da Microsoft
+        shell: pwsh
+        run: apps/desktop/src-tauri/loja/montar.ps1 -Exe apps/desktop/src-tauri/target/release/orbita.exe -Saida pacote/Orbita-loja.msix
+
       - name: Guardar instalador
         uses: actions/upload-artifact@v4
         with:
@@ -175,11 +190,21 @@ jobs:
           retention-days: 30
           if-no-files-found: error
 
+      - name: Guardar o pacote da loja
+        uses: actions/upload-artifact@v4
+        with:
+          name: Orbita-loja
+          path: |
+            pacote/Orbita-loja.msix
+            apps/desktop/src-tauri/target/release/orbita.exe
+          retention-days: 30
+          if-no-files-found: error
+
       # Atualização dentro do app: quando a versão muda, publica no repositório
       # público orbita-versoes o instalador, a assinatura e o latest.json que o
       # Órbita consulta. Versão que já existe lá não é publicada de novo.
       - name: Publicar versão nova
-        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+        if: github.event_name == 'push' || inputs.alvo == 'windows' || inputs.alvo == 'ambos'
         shell: bash
         env:
           GH_TOKEN: ${{ secrets.TOKEN_VERSOES }}
@@ -199,6 +224,51 @@ jobs:
           # Cópia com nome fixo: é o link direto "Baixar para Windows" da página (releases/latest/download).
           cp "$EXE" publicar/Orbita-para-Windows.exe
           gh release create "$TAG" "publicar/$NOME" publicar/Orbita-para-Windows.exe publicar/latest.json -R "$REPO" --title "Órbita $VERSAO" --notes-file apps/desktop/notas-da-versao.md
+
+  # O Órbita usado de verdade num Windows: instala a versão publicada, cria dados,
+  # atualiza por cima, abre todas as telas e instala o pacote da loja ao lado.
+  # Só quando a gente pede ("loja" ou "teste"). As fotos ficam em Artifacts.
+  teste-windows:
+    needs: windows
+    if: ${{ !cancelled() && github.event_name == 'workflow_dispatch' && ((inputs.alvo == 'loja' && needs.windows.result == 'success') || inputs.alvo == 'teste') }}
+    runs-on: windows-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/download-artifact@v5
+        with:
+          pattern: Orbita-*
+          path: montado
+          run-id: ${{ inputs.rodada || github.run_id }}
+          github-token: ${{ github.token }}
+
+      - name: Montar o pacote da loja com assinatura de teste
+        shell: pwsh
+        run: |
+          $exe = (Get-ChildItem montado -Recurse -Filter orbita.exe | Select-Object -First 1).FullName
+          apps/desktop/src-tauri/loja/montar.ps1 -Exe $exe -Saida pacote/teste.msix -Assinar
+
+      - name: Usar o Órbita
+        shell: pwsh
+        run: |
+          Invoke-WebRequest https://github.com/DanielSampaioRodrigues/orbita-versoes/releases/latest/download/Orbita-para-Windows.exe -OutFile publicado.exe
+          $novo = (Get-ChildItem montado -Recurse -Filter *-setup.exe | Select-Object -First 1).FullName
+          npm install --no-save --no-package-lock --prefix "$env:RUNNER_TEMP/pw" playwright-core@1.63.0
+          $env:NODE_PATH = "$env:RUNNER_TEMP/pw/node_modules"
+          node apps/desktop/scripts/teste-windows.cjs --novo $novo --antes publicado.exe --pacote pacote/teste.msix --fotos fotos
+
+      - name: Guardar as fotos
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fotos-windows
+          path: fotos
+          retention-days: 14
+          if-no-files-found: ignore
 
   # Versão de navegador (iPad): publica os arquivos prontos do app no
   # repositório público orbita-versoes, na subpasta app/ da branch que o

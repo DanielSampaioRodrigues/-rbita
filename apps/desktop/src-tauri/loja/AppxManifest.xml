@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ficha do Órbita na loja da Microsoft. O que está entre chaves vem de identidade.json (montar.ps1). -->
+<Package
+  xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
+  xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+  xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
+  IgnorableNamespaces="uap rescap">
+  <Identity Name="{nome}" Publisher="{editora}" Version="{versao}" ProcessorArchitecture="x64" />
+  <Properties>
+    <DisplayName>{titulo}</DisplayName>
+    <PublisherDisplayName>{editoraVisivel}</PublisherDisplayName>
+    <Logo>imagens\StoreLogo.png</Logo>
+  </Properties>
+  <Dependencies>
+    <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.17763.0" MaxVersionTested="10.0.26100.0" />
+  </Dependencies>
+  <Resources>
+    <Resource Language="pt-BR" />
+  </Resources>
+  <Applications>
+    <Application Id="Orbita" Executable="orbita.exe" EntryPoint="Windows.FullTrustApplication">
+      <uap:VisualElements
+        DisplayName="Órbita"
+        Description="Organizador de vida para pessoas neurodivergentes"
+        BackgroundColor="#1c2948"
+        Square150x150Logo="imagens\Square150x150Logo.png"
+        Square44x44Logo="imagens\Square44x44Logo.png">
+        <uap:DefaultTile
+          Wide310x150Logo="imagens\Wide310x150Logo.png"
+          Square71x71Logo="imagens\Square71x71Logo.png"
+          Square310x310Logo="imagens\Square310x310Logo.png" />
+      </uap:VisualElements>
+    </Application>
+  </Applications>
+  <Capabilities>
+    <!-- internetClient: só para o que a pessoa ligar (IA, sincronização, conta, busca de livro).
+         runFullTrust: é um programa comum do Windows, e não um feito só para a loja.
+         microphone: gravar a aula e o ditado. -->
+    <Capability Name="internetClient" />
+    <rescap:Capability Name="runFullTrust" />
+    <DeviceCapability Name="microphone" />
+  </Capabilities>
+</Package>
