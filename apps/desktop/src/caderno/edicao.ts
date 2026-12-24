@@ -50,6 +50,22 @@ export function objetoNoPonto(els: Elemento[], x: number, y: number, tol: number
   return undefined;
 }
 
+/** Rodeando à mão, o que um toque já pega para mover: caixa de texto, forma e imagem. Um traço
+ *  não (começar em cima dele faz o laço, que é o jeito de escolher escrita), nem uma imagem
+ *  que cobre boa parte da folha (é fundo para escrever por cima), nem o miolo de uma forma que
+ *  tem coisas dentro (a pessoa quer rodear o que está dentro). `folha` é a área da página. */
+export function objetoParaPegar(els: Elemento[], x: number, y: number, tol: number, m: MedidaTexto, folha: number): Elemento | undefined {
+  const el = objetoNoPonto(els, x, y, tol, m);
+  if (!el || el.tipo === "traco") return undefined;
+  if (el.tipo === "imagem") return el.largura * el.altura > folha * 0.4 ? undefined : el;
+  if (el.tipo === "forma" && !elementoNoPonto(el, x, y, tol, m)) {
+    const c = limitesDoElemento(el, m);
+    const temDentro = els.some((o) => { if (o.id === el.id || (el.grupo && o.grupo === el.grupo)) return false; const l = limitesDoElemento(o, m); return !!l && dentroDaCaixa(c, l.x + l.largura / 2, l.y + l.altura / 2, 0); });
+    if (temDentro) return undefined;
+  }
+  return el;
+}
+
 /** Acrescenta aos ids todos os outros membros dos grupos tocados. */
 export function expandirGrupos(els: Elemento[], ids: string[]): string[] {
   const grupos = new Set(els.filter((e) => ids.includes(e.id) && e.grupo).map((e) => e.grupo));

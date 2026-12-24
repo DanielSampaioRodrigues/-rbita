@@ -169,3 +169,36 @@
 .formatar-regras dd { margin: 0; }
 .formatar-busca { display: flex; flex-wrap: wrap; align-items: center; gap: var(--espaco-3); margin: 0; }
 @media (max-width: 560px) { .formatar-regras > div { grid-template-columns: 1fr; gap: 0; } }
+
+/* A barrinha do que está selecionado: ações por extenso, numa linha, e "mais" com o resto. */
+.cad-sel { position: fixed; z-index: 30; display: flex; align-items: center; gap: 0.1rem; max-width: calc(100vw - 16px); padding: 0.25rem; border-radius: 12px; background: var(--cor-superficie); border: 1px solid var(--cor-borda); color: var(--cor-texto); font-size: 0.93rem; }
+.cad-sel-b { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 40px; padding: 0.2rem 0.6rem; border: 0; border-radius: 9px; background: transparent; color: inherit; font: inherit; white-space: nowrap; cursor: pointer; }
+.cad-sel-b .cad-ic { width: 20px; height: 20px; }
+.cad-sel-b.so-icone { padding: 0.2rem 0.5rem; }
+.cad-sel-b[aria-expanded="true"] { background: color-mix(in srgb, var(--cor-texto) 9%, transparent); }
+.cad-sel-b:disabled { opacity: 0.6; cursor: default; }
+.cad-sel button:focus-visible { outline: 2px solid var(--cor-foco, currentColor); outline-offset: 1px; }
+.cad-sel-balao { position: absolute; right: 0; top: calc(100% + 6px); width: min(384px, calc(100vw - 16px)); max-height: min(60vh, 460px); overflow: auto; padding: 0.7rem 0.8rem; border-radius: 12px; background: var(--cor-superficie); border: 1px solid var(--cor-borda); }
+.cad-sel.para-cima .cad-sel-balao { top: auto; bottom: calc(100% + 6px); }
+.cad-sel-pares { display: flex; flex-wrap: wrap; gap: 0 0.9rem; padding: 0.15rem 0; }
+.cad-sel-pares button { min-height: 40px; padding: 0.2rem 0.1rem; border: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; }
+.cad-sel-titulo { margin: 0.6rem 0 0; font-family: var(--fonte-titulo); font-weight: 700; }
+@media (hover: hover) { .cad-sel-b:hover:not(:disabled) { background: color-mix(in srgb, var(--cor-texto) 6%, transparent); } .cad-sel-pares button:hover { text-decoration: underline; text-underline-offset: 4px; } }
+@media (max-width: 640px) { .cad-sel-b { flex-direction: column; gap: 0.1rem; padding: 0.25rem 0.45rem; font-size: 0.8rem; } }
+
+/* O painel ao lado (páginas, IA, fontes, biblioteca), com as mesmas regras: abas em texto, pedidos em linhas. */
+@media (min-width: 721px) { .caderno-painel { width: 320px; } }
+.caderno-painel-aba.ativa::after { content: ""; position: absolute; inset: auto 0 4px; height: 5px; background: currentColor; clip-path: var(--pincel); }
+.caderno-painel-topo { padding: 4px 6px 0 14px; border-bottom: none; }
+.caderno-painel-abas { gap: 0 16px; }
+.caderno-painel-aba { flex: none; min-height: 44px; padding: 0; border-bottom: none; font-size: 0.97rem; font-weight: 400; position: relative; }
+.caderno-painel-aba.ativa { color: var(--cor-texto); font-weight: 700; }
+.ia-chat-saudacao { font-family: var(--fonte-titulo); font-size: 1.35rem; font-weight: 700; line-height: 1.15; }
+.ia-chat-sugestoes { display: grid; gap: 0; }
+.ia-chat-sugestao { min-height: 44px; padding: 8px 0; border: none; border-top: 1px solid var(--cor-borda); border-radius: 0; font-size: 1rem; }
+.ia-chat-sugestao:first-child { border-top: none; }
+.ia-chat-sugestao[data-hovered] { background: none; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.ia-chat-desfazer { border: none; background: color-mix(in srgb, var(--cor-texto) 5%, transparent); }
+.ia-chat-caixa { box-shadow: none; border-width: 1px; border-radius: 14px; }
+.ia-chat-chip { min-height: 36px; border-radius: 9px; font-size: 0.93rem; }
+.ia-chat-chip.redondo { width: 36px; }

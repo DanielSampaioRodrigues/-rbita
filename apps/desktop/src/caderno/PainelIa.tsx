@@ -34,7 +34,7 @@ export const htmlDaIa = (html: string) =>
     ALLOWED_ATTR: [],
   });
 
-export type Alcance = "pagina" | "caderno";
+export type Alcance = "pagina" | "caderno" | "selecao";
 export interface ContextoIa { texto: string; imagens: string[] }
 type Acao = keyof typeof t.acoes;
 
@@ -57,7 +57,7 @@ type Mensagem =
   | { id: number; papel: "ia"; tipo: "feito"; resposta: string; feitas: number }
   | { id: number; papel: "ia"; tipo: "erro"; texto: string };
 
-export function PainelIa({ cadernoId, obterContexto, temDesenho, aoPorNaPagina, aoPorEmPaginaNova, aoCriarImagem, aoMapaMental, aoConferirEscrita, marcasAtivas = 0, aoTirarMarcas, aoAgir, desfazer, aoDesfazer, temFontes = false, quadro = false }: {
+export function PainelIa({ cadernoId, obterContexto, temDesenho, aoPorNaPagina, aoPorEmPaginaNova, aoCriarImagem, aoMapaMental, aoConferirEscrita, marcasAtivas = 0, aoTirarMarcas, aoAgir, desfazer, aoDesfazer, temFontes = false, quadro = false, selecionados = 0, focoSelecao = 0 }: {
   /** Para ler e marcar as fontes do caderno (a escolha das fontes fica na conversa). */
   cadernoId: string;
   /** Junta o texto (e, se pedir, a imagem da página) do alcance escolhido. */
@@ -80,6 +80,10 @@ export function PainelIa({ cadernoId, obterContexto, temDesenho, aoPorNaPagina, 
   temFontes?: boolean;
   /** No quadro infinito: "Pôr no quadro" (no meio do que está à vista), sem página nova. */
   quadro?: boolean;
+  /** Quantas coisas estão selecionadas na folha (dá para pedir só sobre elas). */
+  selecionados?: number;
+  /** Muda quando a pessoa toca em "IA" na barrinha da seleção: o pedido passa a valer só para ela. */
+  focoSelecao?: number;
   /** A última mudança da IA que dá para desfazer. */
   desfazer?: { resumo: string; quando: number } | null;
   aoDesfazer?: () => void;
@@ -87,6 +91,10 @@ export function PainelIa({ cadernoId, obterContexto, temDesenho, aoPorNaPagina, 
   const recado = useRecado();
   const [estado, setEstado] = useState<EstadoIa | null>(null);
   const [alcance, setAlcance] = useState<Alcance>("pagina");
+  // Tocou em "IA" com algo selecionado: vale só para a seleção. Soltou a seleção: volta para a página.
+  useEffect(() => { if (focoSelecao > 0) { setAlcance("selecao"); campo.current?.focus(); } }, [focoSelecao]);
+  useEffect(() => { if (!selecionados) setAlcance((a) => (a === "selecao" ? "pagina" : a)); }, [selecionados]);
+  const nomeAlcance = alcance === "pagina" ? t.pagina : alcance === "selecao" ? t.selecao(selecionados) : t.caderno;
   const [lerEscrita, setLerEscrita] = useState(true);
   const [fotos, setFotos] = useState<{ nome: string; url: string }[]>([]);
   const [pedido, setPedido] = useState("");
@@ -196,7 +204,7 @@ export function PainelIa({ cadernoId, obterContexto, temDesenho, aoPorNaPagina, 
         )}
         {conversa.length === 0 && !ocupado && (
           <div className="ia-chat-vazio">
-            <p className="ia-chat-saudacao">{alcance === "pagina" ? t.saudacaoPagina : t.saudacaoCaderno}</p>
+            <p className="ia-chat-saudacao">{alcance === "pagina" ? t.saudacaoPagina : alcance === "selecao" ? t.saudacaoSelecao : t.saudacaoCaderno}</p>
             <div className="ia-chat-sugestoes" role="group" aria-label={t.acoesTitulo}>
               {sugestoes.map((a) => <Button key={a} className="ia-chat-sugestao" onPress={() => sugestao(a)}>{t.acoes[a]}</Button>)}
             </div>
@@ -283,10 +291,10 @@ export function PainelIa({ cadernoId, obterContexto, temDesenho, aoPorNaPagina, 
           <input ref={arquivo} type="file" accept="image/*" multiple hidden onChange={(e) => { void juntarFotos(e.target.files); e.target.value = ""; }} />
 
           <DialogTrigger>
-            <Button className="ia-chat-chip">{alcance === "pagina" ? t.pagina : t.caderno}<ChevronDown aria-hidden="true" size="0.85em" /></Button>
+            <Button className="ia-chat-chip">{nomeAlcance}<ChevronDown aria-hidden="true" size="0.85em" /></Button>
             <Popover className="menu-popover ia-chat-pop" placement="top start">
               <Dialog className="ia-chat-dialogo" aria-label={t.alcance}>
-                <Segmentado rotulo={t.alcance} valor={alcance} aoMudar={(v) => setAlcance(v as Alcance)} opcoes={[{ valor: "pagina", nome: t.pagina }, { valor: "caderno", nome: t.caderno }]} />
+                <Segmentado rotulo={t.alcance} valor={alcance} aoMudar={(v) => setAlcance(v as Alcance)} opcoes={[...(selecionados ? [{ valor: "selecao" as const, nome: t.selecao(selecionados) }] : []), { valor: "pagina" as const, nome: t.pagina }, { valor: "caderno" as const, nome: t.caderno }]} />
                 {temDesenho && alcance === "pagina" && <Interruptor rotulo={t.lerEscrita} ligado={lerEscrita} aoMudar={setLerEscrita} compacto />}
               </Dialog>
             </Popover>

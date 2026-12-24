@@ -8,14 +8,14 @@ import { CSS } from "@dnd-kit/utilities";
 import { Button, Form, Label, Menu, MenuItem, MenuTrigger, Popover, Radio, RadioGroup } from "react-aria-components";
 import { EditorContent, useEditor } from "@tiptap/react";
 import { apagarComRabisco, ehRabisco, caminhoDeForma, reconhecerForma, cenaVazia, desenhoDeTraco, MODELOS_PINCEL, novaSemente, elementoDentro, escalar, FERRAMENTAS, formaAtingida, fragmentosAoApagar, lerCena, limitesDe, MODELOS_PAPEL, papelDataUri, papelPadrao, rotacionar, serializarCena, TAMANHOS, TIPOS_FORMA, transladar, type AlinharTexto, type Cena, type CoresPapel, type Elemento, type Ferramenta, type Forma, type Imagem, type ModeloPapel, type ModeloPincel, type Papel, type Ponto, type Ponto2, type Texto, type TipoForma, type Traco } from "@orbita/caderno";
-import { agrupar, ajustarConectores, desagrupar, elementoNoPonto, expandirGrupos, idsNoRetangulo, imagemAtingida, limitesDoElemento, moverUmNivel, objetoNoPonto, ordenarTudo, soltarSetasMovidas, temGrupo, type MedidaTexto } from "./edicao";
+import { agrupar, ajustarConectores, desagrupar, elementoNoPonto, expandirGrupos, idsNoRetangulo, imagemAtingida, limitesDoElemento, moverUmNivel, objetoNoPonto, objetoParaPegar, ordenarTudo, soltarSetasMovidas, temGrupo, type MedidaTexto } from "./edicao";
 import { areaParaExportar, crescerAte, deslocamentoPara, ehInfinito, escalaDaImagem, medidaInfinito, tamanhoInfinito } from "./infinito";
 import { ensinarPalavra, lerMinhaLetra } from "./minhaLetra";
 import { comporSeparado, encaixar, lerAlfabeto, podeEscrever } from "./alfabeto";
 import { lerAssuntos, ligarAssunto } from "../academico/assuntos";
 import { EscolherMateria } from "../academico/EscolherMateria";
 import { pegarPedido } from "../app/abrirDepois";
-import { ICONES_FORMA, IconeAgrupar, IconeAlca, IconeLaser, IconeDesagrupar, IconeNivelFrente, IconeNivelTras, IconeSeta, IconeTudoFrente, IconeTudoTras } from "./iconesCaderno";
+import { ICONES_FORMA, IconeAlca, IconeLaser, IconeSeta } from "./iconesCaderno";
 import { api, CORES_ETIQUETA, type Capa, type Caderno, type EstadoIa, type PaginaCaderno, type PastaCaderno } from "../api";
 import { reduzirImagem } from "../fundo";
 import { useReescrever } from "../ia/Reescrever";
@@ -38,7 +38,9 @@ import { AbasCadernos } from "./AbasCadernos";
 import { abasValidas, abrirAba, fecharAba } from "./abas";
 import { useMeusEstilos } from "./editor/meusEstilos";
 import { PainelLateral, type AbaPainel } from "./PainelLateral";
-import { PainelIa, type Alcance, type ContextoIa } from "./PainelIa";
+import { BarraSelecao, type AcoesArea, type AncoraSelecao } from "./BarraSelecao";
+import { iaDoCaderno } from "./iaModelo";
+import { htmlDaIa, PainelIa, type Alcance, type ContextoIa } from "./PainelIa";
 import { elementosDoMapa, lerMapa } from "./mapaMental";
 import { aplicarNasCenas, arranjoDasPaginas, descreverCaderno, lerMudancas, lerReversoes, marcaDaCena, trocarIdsDaReversao, type Mudanca, type PaginaParaIa, type ReversaoIa } from "./agenteIa";
 import { PainelBiblioteca } from "./PainelBiblioteca";
@@ -824,6 +826,22 @@ function textoDaCena(c: Cena | undefined): string {
   const caixas = (c?.elementos ?? []).filter((e): e is Texto => e.tipo === "texto").sort((a, b) => a.y - b.y || a.x - b.x);
   for (const tx of caixas) { const v = textoDeHtml(tx.texto); if (v) partes.push(v); }
   return partes.filter(Boolean).join("\n\n");
+}
+/** Um recorte com fundo transparente, posto sobre a cor do papel (senão a IA vê letra preta em fundo preto). */
+async function sobrePapel(png: Blob, papel: string): Promise<string> {
+  const u = URL.createObjectURL(png);
+  try {
+    const img = await carregarImagem(u);
+    const c = document.createElement("canvas"), folga = 24;
+    c.width = img.naturalWidth + folga * 2; c.height = img.naturalHeight + folga * 2;
+    const g = c.getContext("2d")!;
+    g.fillStyle = "#ffffff"; g.fillRect(0, 0, c.width, c.height);
+    g.fillStyle = papel; g.fillRect(0, 0, c.width, c.height);
+    g.drawImage(img, folga, folga);
+    return c.toDataURL("image/png");
+  } finally {
+    URL.revokeObjectURL(u);
+  }
 }
 const blobParaDataUrl = (b: Blob) => new Promise<string>((ok, erro) => { const r = new FileReader(); r.onload = () => ok(String(r.result)); r.onerror = () => erro(r.error); r.readAsDataURL(b); });
 
@@ -2499,7 +2517,48 @@ function CadernoAberto({ caderno, abas, aoTrocar, aoFecharAba, aoFechar }: { cad
       setErro(mensagem(e));
     }
   };
+  // Virar texto: a IA lê a letra selecionada e a caixa digitada entra no lugar dela.
+  const [lendoLetra, setLendoLetra] = useState(false);
+  const letraSel = ehSelecao ? (cenas[selPid]?.elementos ?? []).filter((e): e is Traco => e.tipo === "traco" && e.ferramenta !== "marcatexto" && selIds.includes(e.id)) : [];
+  const virarTexto = async () => {
+    const pid = selPid, tracos = letraSel;
+    const lim = limitesDe(tracos, MEDIDA.altura, MEDIDA.largura);
+    if (!lim || lendoLetra) return;
+    if (!iaDoCaderno(await api.estadoIa().catch(() => null))) { recado(tm.selecao.semIa); return; }
+    setLendoLetra(true);
+    try {
+      const png = await pngDosElementos(tracos, imagemUrl);
+      const pg = paginas.find((p) => p.id === pid);
+      const imagem = png && await sobrePapel(png, pg ? resolverCorFolha(folhaDe(pg).corPapel, "#ffffff") : "#ffffff");
+      const html = imagem ? htmlDaIa((await api.iaCaderno(t.ia.pedidoLetra, "", [imagem], false)).html).trim() : "";
+      const liso = document.createElement("div"); liso.innerHTML = html;
+      if (!liso.textContent?.trim()) { recado(tm.selecao.naoLeu); return; }
+      const ids = new Set(tracos.map((e) => e.id));
+      const cores = new Map<string, number>();
+      for (const e of tracos) cores.set(e.cor, (cores.get(e.cor) ?? 0) + e.pontos.length);
+      const linhas = Math.max(1, liso.querySelectorAll("p, li, h1, h2, h3, br, tr").length);
+      const novo: Texto = {
+        tipo: "texto", id: crypto.randomUUID(), x: Math.round(lim.x), y: Math.round(lim.y), largura: Math.round(Math.max(lim.largura + 24, 160)), texto: html,
+        cor: [...cores].sort((a, b) => b[1] - a[1])[0][0], tamanho: Math.round(Math.min(28, Math.max(14, lim.altura / (linhas * 1.6)))),
+      };
+      const c = cenasRef.current[pid] ?? cenaVazia(); // a cena de agora: o que foi escrito enquanto a IA lia fica
+      mudarCena(pid, { elementos: ajustarConectores([...c.elementos.filter((e) => !ids.has(e.id)), novo], MEDIDA) });
+      setSelPid(pid); setSelIds([novo.id]);
+      recado(tm.selecao.virou);
+    } catch (e) {
+      recado(mensagem(e));
+    } finally {
+      setLendoLetra(false);
+    }
+  };
+  const corDaSelecao = ehSelecao ? (cenas[selPid]?.elementos ?? []).find((e) => selIds.includes(e.id) && e.tipo !== "imagem") as Traco | Forma | Texto | undefined : undefined;
+  const [iaNaSelecao, setIaNaSelecao] = useState(0);
   const areaTransf: AcoesArea = {
+    virarTexto: letraSel.length ? () => void virarTexto() : null,
+    lendo: lendoLetra,
+    ia: () => { setPainel("ia"); setIaNaSelecao((n) => n + 1); },
+    cor: corDaSelecao ? { atual: corDaSelecao.cor, guardadas: favoritos, mudar: recolorirSelecao } : null,
+    guardar: () => void guardarSelecaoNaBiblioteca().then(() => recado(tm.selecao.guardado), (e) => recado(mensagem(e))),
     imagem: imagemSel ? {
       recortar: () => setEditImg({ modo: "recortar", ...imagemSel }),
       fundo: () => setEditImg({ modo: "fundo", ...imagemSel }),
@@ -2562,6 +2621,12 @@ function CadernoAberto({ caderno, abas, aoTrocar, aoFecharAba, aoFechar }: { cad
     if (alcance === "caderno") {
       const texto = paginas.map((p, i) => { const v = textoDaCena(cenas[p.id]); return v ? `--- Página ${i + 1} ---\n${v}` : ""; }).filter(Boolean).join("\n\n");
       return { texto, imagens: [] };
+    }
+    if (alcance === "selecao" && selPid && selIds.length) {
+      const els = (cenas[selPid]?.elementos ?? []).filter((e) => selIds.includes(e.id));
+      const pg = paginas.find((p) => p.id === selPid);
+      const png = comImagem || els.some((e) => e.tipo !== "texto") ? await pngDosElementos(els, imagemUrl) : null;
+      return { texto: textoDosElementos(els), imagens: png ? [await sobrePapel(png, pg ? resolverCorFolha(folhaDe(pg).corPapel, "#ffffff") : "#ffffff")] : [] };
     }
     if (!sel) return { texto: "", imagens: [] };
     const texto = textoDaCena(cenas[sel.id]);
@@ -2825,13 +2890,16 @@ function CadernoAberto({ caderno, abas, aoTrocar, aoFecharAba, aoFechar }: { cad
     return montarTrechos(achados, lista.map((f) => f.nome), 40_000);
   };
   const agirComIa = async (pedido: string, alcance: Alcance, imagens: string[], sensivel: boolean, usarFontes = false) => {
-    const atual = sel ?? paginas[0];
+    const soSelecao = alcance === "selecao" && selPid && selIds.length ? new Set(selIds) : null;
+    const atual = (soSelecao && paginas.find((p) => p.id === selPid)) || sel || paginas[0];
     if (!atual) return { resposta: "", feitas: 0 };
     const todas = alcance === "caderno";
     for (const p of todas ? paginas : [atual]) await cenaCarregada(p.id);
     const lista: PaginaParaIa[] = paginas.map((p) => ({ id: p.id, titulo: p.titulo, texto: ehPaginaTexto(p), modelo: folhaDe(p).modelo, ...medidaDe(p.tamanho), marcada: p.marcado }));
-    const { descricao, mapa } = descreverCaderno(lista, cenasRef.current, atual.id, todas, meusEstilosAgora, caderno.nome);
-    const plano = await api.iaCadernoAgir(pedido, descricao, imagens, sensivel, usarFontes ? await trechosDasFontes(pedido) : "");
+    // Só a seleção: a IA nem fica sabendo do resto da página, então não tem como mexer nele.
+    const vistas = soSelecao ? { ...cenasRef.current, [atual.id]: { elementos: (cenasRef.current[atual.id]?.elementos ?? []).filter((e) => soSelecao.has(e.id)) } } : cenasRef.current;
+    const { descricao, mapa } = descreverCaderno(lista, vistas, atual.id, todas, meusEstilosAgora, caderno.nome);
+    const plano = await api.iaCadernoAgir(soSelecao ? `${pedido}\n\n${t.ia.soSelecao}` : pedido, descricao, imagens, sensivel, usarFontes ? await trechosDasFontes(pedido) : "");
     const mudancas = lerMudancas(plano.mudancas, paginas.length, mapa);
     if (!mudancas.length) return { resposta: plano.resposta, feitas: 0 };
     // Toda página que a IA vai mexer precisa estar carregada (senão a cópia sairia vazia).
@@ -3013,7 +3081,7 @@ function CadernoAberto({ caderno, abas, aoTrocar, aoFecharAba, aoFechar }: { cad
             aoIr={(id) => { setVisaoPaginas(false); requestAnimationFrame(() => irPara(id)); }}
             aoMoverPara={(id, i) => void moverPaginaPara(id, i)}
             aoAdicionar={() => setAdicionando(true)} aoVerGrade={() => setVisaoPaginas(true)}
-            ia={<PainelIa cadernoId={caderno.id} obterContexto={obterContextoIa} temDesenho={temDesenhoNaPagina} aoPorNaPagina={porNaPagina}
+            ia={<PainelIa cadernoId={caderno.id} selecionados={ehSelecao ? selIds.length : 0} focoSelecao={iaNaSelecao} obterContexto={obterContextoIa} temDesenho={temDesenhoNaPagina} aoPorNaPagina={porNaPagina}
               aoPorEmPaginaNova={(html) => void porEmPaginaNova(html)} aoCriarImagem={() => setIaAberta(true)} aoMapaMental={(html) => void desenharMapaMental(html)}
               aoConferirEscrita={conferirEscrita} marcasAtivas={marcasVivas.length} aoTirarMarcas={() => setCorrecao(null)}
               aoAgir={infinito ? undefined : agirComIa} quadro={infinito} temFontes={temFontes} desfazer={reversoes[0] ? { resumo: reversoes[0].resumo, quando: reversoes[0].quando } : null} aoDesfazer={pedirDesfazerIa} />}
@@ -3875,11 +3943,6 @@ function CaixaEditor({ tx, estilo, slot, negritoPadrao, aoTamPadrao, aoPatch, ao
  *  Com Shift (ou "acrescentar" ligado), cada toque soma ou tira da seleção.
  *  Selecionado: arrastar move, os cantos redimensionam, a alça de cima gira. */
 /** Copiar, recortar, colar e duplicar (barra da seleção e toque longo). */
-interface AcoesArea {
-  copiar: () => void; recortar: () => void; colar: () => void; duplicar: () => void; acrescentar: () => void;
-  /** Só quando uma imagem está selecionada (sozinha). */
-  imagem: null | { recortar: () => void; fundo: () => void; girar: () => void; espelhar: () => void; trocar: () => void };
-}
 
 function CamadaSelecao({ elementos, selecionados, modo, acrescentar, soCaneta, escala, largura, altura, aoSelecionar, aoMover, aoEscalar, aoRotacionar, aoOrdenar, aoNivel, aoAgrupar, aoDesagrupar, aoFim, aoApagar, aoEditarTexto, area }: {
   elementos: Elemento[]; selecionados: string[]; modo: "laco" | "selecao" | null; acrescentar: boolean; escala: number; largura: number; altura: number;
@@ -3986,9 +4049,20 @@ function CamadaSelecao({ elementos, selecionados, modo, acrescentar, soCaneta, e
       comecarSegurar(x, y);
       return;
     }
-    // Laço: dentro da seleção move; senão, começa um laço novo.
+    // Rodeando à mão: caixa, forma e imagem se pegam e já se movem no mesmo toque; dentro da
+    // seleção move; senão, começa um laço novo.
+    const pega = somar ? undefined : objetoParaPegar(elementos, x, y, tolToque, MEDIDA, largura * altura);
+    if (pega?.tipo === "texto") {
+      const agora = Date.now();
+      if (ultimoToque.current?.id === pega.id && agora - ultimoToque.current.t < 450) { ultimoToque.current = null; gesto.current = null; aoEditarTexto(pega.id); return; }
+      ultimoToque.current = { id: pega.id, t: agora };
+    }
     if (!somar && dentroDaSelecao(x, y)) novoGesto("mover", x, y);
-    else {
+    else if (pega) {
+      const ids = comGrupo([pega.id]);
+      aoSelecionar(ids);
+      novoGesto("mover", x, y, { ids });
+    } else {
       novoGesto("laco", x, y, { somar });
       setLaco([[x, y]]);
       comecarSegurar(x, y);
@@ -4080,16 +4154,15 @@ function CamadaSelecao({ elementos, selecionados, modo, acrescentar, soCaneta, e
     window.addEventListener("resize", f);
     return () => { window.removeEventListener("scroll", f, true); window.removeEventListener("resize", f); };
   }, [ativa, selecionados.length]);
-  let acoes: React.CSSProperties | null = null;
+  // Caixa de texto que acabou de entrar: só depois de desenhada dá para medir o tamanho de verdade.
+  useEffect(() => {
+    if (!ativa || !selecionados.length) return;
+    const q = requestAnimationFrame(() => rolou((n) => n + 1));
+    return () => cancelAnimationFrame(q);
+  }, [ativa, selecionados]);
+  let ancora: AncoraSelecao | null = null;
   const caixaTela = ref.current?.getBoundingClientRect();
-  if (ativa && lim && escala && caixaTela) {
-    const meia = Math.min(300, window.innerWidth / 2 - 8);
-    const meioX = Math.min(Math.max(caixaTela.left + (lim.x + lim.largura / 2) * escala, meia + 8), window.innerWidth - meia - 8);
-    const embaixo = caixaTela.top + (lim.y + lim.altura) * escala + 10;
-    const emCima = caixaTela.top + lim.y * escala - (selecionados.length && sel.some((e) => e.tipo === "imagem") ? 100 : 56);
-    const top = embaixo < window.innerHeight - 120 ? embaixo : Math.max(8, emCima);
-    acoes = { position: "fixed", left: meioX, top };
-  }
+  if (ativa && lim && escala && caixaTela) ancora = { meio: caixaTela.left + (lim.x + lim.largura / 2) * escala, cima: caixaTela.top + lim.y * escala, baixo: caixaTela.top + (lim.y + lim.altura) * escala };
   const podeAgrupar = selecionados.length > 1 && new Set(sel.map((e) => e.grupo ?? e.id)).size > 1;
   const podeDesagrupar = temGrupo(elementos, selecionados);
   return (
@@ -4113,33 +4186,9 @@ function CamadaSelecao({ elementos, selecionados, modo, acrescentar, soCaneta, e
           </>
         )}
       </svg>
-      {acoes && createPortal(
-        <div className={area.imagem ? "caderno-sel-acoes duas-linhas" : "caderno-sel-acoes"} style={acoes} role="toolbar" aria-label={t.selecao.acoes}>
-          <div className="caderno-sel-linha">
-            <button type="button" className="botao-texto-pequeno" onClick={area.copiar}>{t.selecao.copiar}</button>
-            <button type="button" className="botao-texto-pequeno" onClick={area.recortar}>{t.selecao.recortar}</button>
-            <button type="button" className="botao-texto-pequeno" onClick={area.colar}>{t.selecao.colar}</button>
-            <button type="button" className="botao-texto-pequeno" onClick={area.duplicar}>{t.selecao.duplicar}</button>
-            <button type="button" className={acrescentar ? "botao-texto-pequeno ativo" : "botao-texto-pequeno"} aria-pressed={acrescentar} title={t.selecao.acrescentarDica} onClick={area.acrescentar}>{t.selecao.acrescentar}</button>
-            <span className="caderno-sel-separador" aria-hidden="true" />
-            <button type="button" className="botao-icone pequeno" onClick={() => aoOrdenar(true)} aria-label={t.laco.paraFrente} title={t.laco.paraFrente}><IconeTudoFrente size="1em" aria-hidden="true" /></button>
-            <button type="button" className="botao-icone pequeno" onClick={() => aoNivel(true)} aria-label={t.selecao.umNivelFrente} title={t.selecao.umNivelFrente}><IconeNivelFrente size="1em" aria-hidden="true" /></button>
-            <button type="button" className="botao-icone pequeno" onClick={() => aoNivel(false)} aria-label={t.selecao.umNivelTras} title={t.selecao.umNivelTras}><IconeNivelTras size="1em" aria-hidden="true" /></button>
-            <button type="button" className="botao-icone pequeno" onClick={() => aoOrdenar(false)} aria-label={t.laco.paraTras} title={t.laco.paraTras}><IconeTudoTras size="1em" aria-hidden="true" /></button>
-            {podeAgrupar && <button type="button" className="botao-icone pequeno" onClick={aoAgrupar} aria-label={t.selecao.agrupar} title={t.selecao.agrupar}><IconeAgrupar size="1em" aria-hidden="true" /></button>}
-            {podeDesagrupar && <button type="button" className="botao-icone pequeno" onClick={aoDesagrupar} aria-label={t.selecao.desagrupar} title={t.selecao.desagrupar}><IconeDesagrupar size="1em" aria-hidden="true" /></button>}
-            <button type="button" className="botao-icone pequeno" onClick={aoApagar} aria-label={t.laco.apagar} title={t.laco.apagar}><Trash2 size="1em" aria-hidden="true" /></button>
-          </div>
-          {area.imagem && (
-            <div className="caderno-sel-linha" role="group" aria-label={t.imagem.barra}>
-              <button type="button" className="botao-texto-pequeno" onClick={area.imagem.recortar}>{t.imagem.recortar}</button>
-              <button type="button" className="botao-texto-pequeno" onClick={area.imagem.fundo}>{t.imagem.tirarFundo}</button>
-              <button type="button" className="botao-texto-pequeno" title={t.imagem.girarDica} onClick={area.imagem.girar}>{t.imagem.girar}</button>
-              <button type="button" className="botao-texto-pequeno" title={t.imagem.espelharDica} onClick={area.imagem.espelhar}>{t.imagem.espelhar}</button>
-              <button type="button" className="botao-texto-pequeno" title={t.imagem.trocarDica} onClick={area.imagem.trocar}>{t.imagem.trocar}</button>
-            </div>
-          )}
-        </div>, document.body)}
+      {ancora && createPortal(
+        <BarraSelecao ancora={ancora} area={area} somando={acrescentar} aoApagar={aoApagar}
+          ordem={{ tudo: aoOrdenar, nivel: aoNivel, agrupar: podeAgrupar ? aoAgrupar : null, desagrupar: podeDesagrupar ? aoDesagrupar : null }} />, document.body)}
       {menuColar && ativa && escala > 0 && (
         <div className="caderno-sel-acoes" role="toolbar" aria-label={t.selecao.acoes}
           style={{ left: Math.min(Math.max(menuColar[0] * escala, 60), largura * escala - 60), top: Math.max(4, menuColar[1] * escala - 52) }}>

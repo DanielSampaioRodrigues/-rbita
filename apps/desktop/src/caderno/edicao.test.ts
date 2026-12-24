@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Elemento, Forma } from "@orbita/caderno";
-import { agrupar, ajustarConectores, desagrupar, expandirGrupos, idsNoRetangulo, imagemAtingida, moverUmNivel, objetoNoPonto, soltarSetasMovidas, type MedidaTexto } from "./edicao";
+import { agrupar, ajustarConectores, desagrupar, expandirGrupos, idsNoRetangulo, imagemAtingida, moverUmNivel, objetoNoPonto, objetoParaPegar, soltarSetasMovidas, type MedidaTexto } from "./edicao";
 
 const m: MedidaTexto = { altura: (t) => t.tamanho * 1.4, largura: (t) => t.largura };
 const ret = (id: string, x: number, y: number, l = 20): Forma => ({ tipo: "forma", id, forma: "retangulo", x1: x, y1: y, x2: x + l, y2: y + l, cor: "#000", espessura: 2 });
@@ -49,6 +49,19 @@ describe("caderno: edição de objetos", () => {
     const solta = soltarSetasMovidas(els, ["s"])[2] as Forma;
     expect(solta.ligaInicio).toBeUndefined();
     expect(solta.ligaFim).toBeUndefined();
+  });
+
+  it("rodeando à mão, um toque pega caixa, forma e imagem, mas não escrita, fundo nem forma com coisas dentro", () => {
+    const folha = 800 * 1100;
+    const foto = (id: string, largura: number, altura: number) => ({ tipo: "imagem", id, anexoId: id, x: 0, y: 0, largura, altura }) as Elemento;
+    expect(objetoParaPegar([foto("p", 100, 80)], 50, 40, 6, m, folha)?.id).toBe("p");
+    expect(objetoParaPegar([foto("g", 780, 1000)], 50, 40, 6, m, folha)).toBeUndefined();
+    const caixa = { ...ret("a", 0, 0), x2: 200, y2: 200 } as Elemento;
+    expect(objetoParaPegar([caixa], 100, 100, 6, m, folha)?.id).toBe("a"); // miolo de forma vazia
+    expect(objetoParaPegar([caixa, ret("b", 60, 60)], 150, 150, 6, m, folha)).toBeUndefined(); // tem coisa dentro: rodeia
+    expect(objetoParaPegar([caixa, ret("b", 60, 60)], 200, 150, 6, m, folha)?.id).toBe("a"); // pela borda, pega
+    const traco = { tipo: "traco", id: "t", ferramenta: "caneta", cor: "#000", espessura: 2, pontos: [{ x: 0, y: 0, p: 1 }, { x: 90, y: 0, p: 1 }] } as Elemento;
+    expect(objetoParaPegar([traco], 40, 0, 6, m, folha)).toBeUndefined();
   });
 
   it("retângulo de seleção pega só o que está inteiro dentro", () => {
