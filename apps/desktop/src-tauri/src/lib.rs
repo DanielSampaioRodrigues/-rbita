@@ -172,6 +172,7 @@ pub fn run() {
             comandos::ditado_comecar,
             comandos::ditado_parar,
             comandos::ditado_descartar,
+            comandos::transcrever_som,
             comandos::bandeja_ligada,
             comandos::salvar_nota_ideia,
             comandos::definir_cor_ideia,

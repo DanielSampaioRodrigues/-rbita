@@ -723,6 +723,7 @@ export function modoWeb(criarBase: (chamar: Chamar) => Api, { ErroOrbita: E, com
     ditadoRemover: async () => ({ instalado: null, baixando: false, gravando: false }),
     ditadoParar: ditadoIndisponivel,
     ditadoDescartar: async () => undefined,
+    transcreverSom: ditadoIndisponivel,
     // A memória serve para recomendar o modelo do Ollama no computador; o navegador não sabe dizer.
     memoriaDoComputador: async () => null,
     // Bandeja do Windows: não existe no navegador.

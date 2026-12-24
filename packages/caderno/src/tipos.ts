@@ -162,7 +162,8 @@ export interface Imagem {
   grupo?: string;
 }
 
-export type Elemento = Traco | Texto | Forma | Imagem;
+/** `em`: a hora (ms) em que nasceu durante uma aula gravada. Ausente = fora de gravação. */
+export type Elemento = (Traco | Texto | Forma | Imagem) & { em?: number };
 
 /** A cena desenhável de uma página (ou do quadro infinito). */
 export interface Cena {

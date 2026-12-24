@@ -76,6 +76,10 @@ import { avisarMudanca, useMudancas } from "../dados";
 import { corContraste, CORES_PASTA, NOMES_COR_PASTA } from "../componentes/coresPasta";
 import { ABRIR_MENU, useEntrarImersivo } from "../app/Imersivo";
 import { useRecado } from "../app/Recado";
+import { useAula } from "./aula/Aula";
+import { carimbar } from "./aula/aulas";
+import { apagarAulasDo, horaDaAula } from "./aula/gravador";
+import { corteAgora, depoisDoCorte, ligarToque, ouvirEscrita, useDoTocador } from "./aula/tocador";
 import { Nanquim } from "../app/secoes";
 import { Balao, BotaoCad, EscolhasBalao, Gota, Grossuras, LADOS_MARGEM, LinhaBalao, nomeDaCor, Tintas, useBalao, useLadoMargem, type LadoMargem } from "./Margem";
 import { DESENHO_ESCRITA, MargemCaderno, type QualBalao } from "./MargemCaderno";
@@ -124,6 +128,7 @@ export function PaginaCaderno() {
   const excluir = async () => {
     if (!excluindo) return;
     await api.excluirCaderno(excluindo.id);
+    await apagarAulasDo(excluindo.id).catch(() => {});
     setExcluindo(null);
     avisarMudanca();
   };
@@ -985,6 +990,7 @@ function CadernoAberto({ caderno, abas, aoTrocar, aoFecharAba, aoFechar }: { cad
     if (f === "laco" || f === "selecao") { setUltimaSelecao(f); gravarPref("caderno-selecionar", f); }
     if (ehEscrita(f) && f !== ultimaEscrita) { setUltimaEscrita(f); gravarPref("caderno-escrita", f); }
     setFerramenta(f);
+    ligarToque(false); // voltou a escrever: a folha recebe o toque de novo
   };
   const [ajustando, setAjustando] = useState<FerramentaUI | null>(null);
   // As ferramentas ficam na margem da folha. A pessoa escolhe o lado; no celular, sempre no pé.
@@ -1122,7 +1128,8 @@ function CadernoAberto({ caderno, abas, aoTrocar, aoFecharAba, aoFechar }: { cad
     return doc === undefined ? { elementos: nova.elementos } : { elementos: nova.elementos, documento: doc };
   };
   const mudarCena = (id: string, novaSo: Cena) => {
-    const nova = comDocumento(id, novaSo);
+    // Durante uma aula gravada, o que nasce guarda a hora.
+    const nova = comDocumento(id, { ...novaSo, elementos: carimbar(novaSo.elementos, cenasRef.current[id]?.elementos, horaDaAula()) });
     setCenas((m) => ({ ...m, [id]: nova }));
     setHistoria((h) => ({ ...h, [id]: comPasso(h[id], nova, ++passoSeq.current) }));
     agendarSalvarCena(id, nova);
@@ -3064,6 +3071,9 @@ function CadernoAberto({ caderno, abas, aoTrocar, aoFecharAba, aoFechar }: { cad
   const envio = useEnviar(infinito
     ? { opcoes: [{ id: "paginaPdf", nome: te.quadroPdf }, { id: "paginaPng", nome: te.quadroPng }], aoEscolher: exportarCaderno, google: { pdf: "paginaPdf" } }
     : { opcoes: [{ id: "cadernoPdf", nome: te.cadernoPdf }, { id: "paginaPdf", nome: te.paginaPdf }, { id: "paginaPng", nome: te.paginaPng }], aoEscolher: exportarCaderno, google: { pdf: "cadernoPdf" } });
+  // Gravar a aula, ligada ao que se escreve.
+  const aula = useAula(caderno, { quadro: infinito, porHtml: (html) => void porEmPaginaNova(html) });
+  const ouvirNaFolha = useDoTocador((e) => e?.cadernoId === caderno.id && e.toque);
   // A tela inteira é da cor do papel deste caderno, quando a letra do app continua fácil de ler sobre ela.
   const telaRef = useRef<HTMLDivElement>(null);
   const folhaBase = modeloDeFolha(paginas[0], paginas);
@@ -3100,6 +3110,7 @@ function CadernoAberto({ caderno, abas, aoTrocar, aoFecharAba, aoFechar }: { cad
         </div>
       )}
 
+      {aula.faixa}
       {erro && <div className="leitor-aviso"><Aviso>{erro}</Aviso></div>}
       {importando && <div className="leitor-aviso" role="status"><Aviso tipo="info">{importando}</Aviso></div>}
       {menuToque && (
@@ -3119,6 +3130,7 @@ function CadernoAberto({ caderno, abas, aoTrocar, aoFecharAba, aoFechar }: { cad
         aoCancelar={() => setConfirmarDesfazer(false)} aoConfirmar={() => { setConfirmarDesfazer(false); void desfazerIa(); }} />
 
       <div className={`caderno-miolo pos-${lado}`}>
+      {aula.telas}
       <div className={painel ? `caderno-area com-painel painel-${ladoPainel}` : "caderno-area"}>
         {painel && (
           <PainelLateral aba={painel} aoAba={setPainel} aoFechar={() => setPainel(null)} paginas={paginas} atualId={selId}
@@ -3158,7 +3170,7 @@ function CadernoAberto({ caderno, abas, aoTrocar, aoFecharAba, aoFechar }: { cad
                         setCorrecao((c) => (c ? { ...c, marcas: c.marcas.filter((x) => x.n !== m.n && x.lido.toLocaleLowerCase("pt-BR") !== m.lido.toLocaleLowerCase("pt-BR")) } : c));
                         void ensinarPalavra(m.lido).then(() => recado(t.correcao.lembrada(m.lido)), (e) => setErro(mensagem(e)));
                       }} />
-                  ) : undefined}
+                  ) : ouvirNaFolha ? (esc) => <CamadaOuvir elementos={cenas[p.id]?.elementos ?? []} escala={esc} aoNada={recado} /> : undefined}
                   cena={cenas[p.id] ?? CENA_VAZIA} ferramenta={ferramenta} cor={cor} ajuste={ajustes[fTraco]} modeloPincel={modeloPincel}
                   forma={ajusteForma} editandoTexto={editandoTexto} selecionados={p.id === selPid ? selIds : vazio} imagemUrl={imagemUrl}
                   soCaneta={soCanetaEfetivo} multiToque={multiToque} aoCaneta={marcarCaneta} opcoes={opcoes}
@@ -3289,6 +3301,7 @@ function CadernoAberto({ caderno, abas, aoTrocar, aoFecharAba, aoFechar }: { cad
         <Balao aberto={balao} lado={lado} rotulo={infinito ? tm.porQuadro : tm.por} aoFechar={fecharBalao}>
           <div className="cad-lista">
             {infinito && <LinhaBalao desenho="quadro" nome={tm.caixa} ajuda={tm.caixaAjuda} aoTocar={() => { fecharBalao(); caixaNoMeio(); }} />}
+            {aula.linhaGravar(fecharBalao)}
             <LinhaBalao desenho="foto" nome={t.foto.menu} ajuda={t.foto.menuAjuda} aoTocar={() => { fecharBalao(); foto.escolher(); }} />
             <LinhaBalao desenho="imagem" nome={tm.imagem} aoTocar={() => { fecharBalao(); fileRef.current?.click(); }} />
             {!infinito && <LinhaBalao desenho="papel" nome={tm.pdf} aoTocar={() => { fecharBalao(); importarRef.current?.click(); }} />}
@@ -3362,6 +3375,7 @@ function CadernoAberto({ caderno, abas, aoTrocar, aoFecharAba, aoFechar }: { cad
           <div className="cad-lista">
             <LinhaBalao desenho="papel" nome={tm.papel} aoTocar={() => { fecharBalao(); setEditor(true); }} />
             {fotosDe(sel?.papel).length > 0 && <LinhaBalao desenho="foto" nome={t.foto.deOnde} ajuda={t.foto.deOndeAjuda} aoTocar={() => { fecharBalao(); marcarLida(sel!.id); refazerFoto(); }} />}
+            {aula.linhaLista(fecharBalao)}
             {!infinito && <LinhaBalao desenho="apresentar" nome={tm.apresentar} aoTocar={() => { fecharBalao(); apresentar(); }} />}
             {estreita && <LinhaBalao desenho="cheia" nome={tm.cheia} aoTocar={() => { fecharBalao(); setTelaLimpa(true); }} />}
             <LinhaBalao desenho="ajustes" nome={tm.configuracoes} aoTocar={() => { fecharBalao(); setConfigAberta(true); }} />
@@ -3482,10 +3496,12 @@ function CadernoAberto({ caderno, abas, aoTrocar, aoFecharAba, aoFechar }: { cad
 }
 
 /** Os elementos desenhados de uma cena (traços, formas e imagens), em SVG. */
-const DesenhoEstatico = memo(function DesenhoEstatico({ elementos, imagemUrl }: { elementos: Elemento[]; imagemUrl: (id: string) => string | undefined }) {
+const DesenhoEstatico = memo(function DesenhoEstatico({ elementos, imagemUrl, corte = 0 }: { elementos: Elemento[]; imagemUrl: (id: string) => string | undefined; corte?: number }) {
   return (
     <>
       {elementos.map((el) => {
+        // Ouvindo a aula: o que só foi escrito mais adiante aparece mais claro.
+        if (corte && el.tipo !== "texto" && depoisDoCorte(el.em, corte)) return <g key={el.id} className="aula-depois"><DesenhoEstatico elementos={[{ ...el, em: undefined }]} imagemUrl={imagemUrl} /></g>;
         if (el.tipo === "traco") return <TracoSvg key={el.id} traco={el} />;
         if (el.tipo === "forma") return <path key={el.id} d={caminhoDeForma(el)} fill="none" stroke={el.cor} strokeWidth={el.espessura} strokeLinecap="round" strokeLinejoin="round" />;
         if (el.tipo === "imagem") {
@@ -3499,6 +3515,28 @@ const DesenhoEstatico = memo(function DesenhoEstatico({ elementos, imagemUrl }: 
     </>
   );
 });
+
+/** O desenho da folha aberta: acompanha a aula que está tocando, se houver. */
+const DesenhoComAula = memo(function DesenhoComAula({ elementos, imagemUrl }: { elementos: Elemento[]; imagemUrl: (id: string) => string | undefined }) {
+  const horas = useMemo(() => elementos.flatMap((e) => (e.em ? [e.em] : [])), [elementos]);
+  const corte = useDoTocador((e) => (horas.length ? corteAgora(e, horas) : 0));
+  return <DesenhoEstatico elementos={elementos} imagemUrl={imagemUrl} corte={corte} />;
+});
+
+/** Ouvindo a aula com "Tocar na escrita": um toque no que foi escrito leva ao som daquele momento. */
+function CamadaOuvir({ elementos, escala, aoNada }: { elementos: Elemento[]; escala: number; aoNada: (recado: string) => void }) {
+  const tocar = (e: React.MouseEvent<HTMLDivElement>) => {
+    const r = e.currentTarget.getBoundingClientRect(), x = (e.clientX - r.left) / escala, y = (e.clientY - r.top) / escala;
+    // O mais de cima primeiro, com folga crescente: a ponta do dedo não acerta um traço fino.
+    let achou: Elemento | undefined;
+    for (const folga of [6, 16, 30]) { achou = [...elementos].reverse().find((el) => el.em && elementoNoPonto(el, x, y, folga / escala, MEDIDA)); if (achou) break; }
+    const noTexto = achou ? null : document.elementsFromPoint(e.clientX, e.clientY).map((n) => n.closest<HTMLElement>("[data-em]")).find((n) => n && e.currentTarget.parentElement?.contains(n));
+    const em = achou?.em ?? Number(noTexto?.dataset.em);
+    if (!em) aoNada(t.aula.nadaAqui);
+    else if (!ouvirEscrita(em)) aoNada(t.aula.foraDaAula);
+  };
+  return <div className="aula-camada" onClick={tocar} />;
+}
 
 /** Miniatura da página com o que está nela (folha, desenho e textos), para a
  *  visão de páginas. Desenha no tamanho real e reduz (fica fiel ao original). */
@@ -3870,6 +3908,8 @@ function CaixaTexto({ caixa: tx, escala, editando, ativa, negritoPadrao, slot, a
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const emEdicao = editando && ativa;
+  const { em } = tx as { em?: number };
+  const depois = useDoTocador((e) => !!em && depoisDoCorte(em, corteAgora(e, [em])));
   // Mede o tamanho real (para a seleção abraçar o texto).
   useLayoutEffect(() => {
     const el = ref.current;
@@ -3893,7 +3933,7 @@ function CaixaTexto({ caixa: tx, escala, editando, ativa, negritoPadrao, slot, a
     ...(ehNota ? { background: tx.fundo, padding: `${7 * escala}px ${9 * escala}px`, borderRadius: `${5 * escala}px`, boxShadow: "0 2px 8px rgba(0, 0, 0, 0.18)" } : {}),
   };
   const estiloTexto: React.CSSProperties = { color: tx.cor, fontSize: `${tx.tamanho * escala}px`, fontFamily: fonteCss(tx.fonte), textAlign: ALINHAR_CSS[tx.alinhamento ?? "esquerda"] };
-  const classeCaixa = ehNota ? "caderno-caixa nota" : "caderno-caixa";
+  const classeCaixa = `caderno-caixa${ehNota ? " nota" : ""}${depois ? " aula-depois" : ""}`;
 
   // Alças da caixa em edição: a da direita muda a largura; a do canto move a caixa.
   const arrastar = (tipo: "largura" | "mover") => (e: React.PointerEvent<HTMLSpanElement>) => {
@@ -4677,7 +4717,7 @@ function SuperficieDesenho({ cena, ferramenta, cor, ajuste, modeloPincel, forma,
   // Os traços já gravados só são recalculados quando a cena muda. Antes, trocar
   // a cor refazia o contorno de todos os traços de todas as páginas — no iPad
   // isso travava a tela e a cor escolhida demorava a aparecer marcada.
-  const gravados = <DesenhoEstatico elementos={cena.elementos} imagemUrl={imagemUrl} />;
+  const gravados = <DesenhoComAula elementos={cena.elementos} imagemUrl={imagemUrl} />;
   return (
     <svg ref={ref} className={classe} viewBox={`0 0 ${largura} ${altura}`} preserveAspectRatio="none"
       onPointerDown={inicio} onPointerMove={mover} onPointerUp={fim} onPointerCancel={fim}>

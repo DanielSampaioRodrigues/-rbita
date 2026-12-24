@@ -64,7 +64,8 @@ export function listaEmTexto(compras: Compra[]): string {
 export async function porNaLista(texto: string): Promise<{ postos: string[]; jaEstavam: string[] }> {
   const compras = await api.listarFichas<DadosCompra>("compra");
   const postos: string[] = [], jaEstavam: string[] = [];
-  let entrou = Date.now();
+  // Sempre depois do último que entrou, mesmo se for no mesmo instante.
+  let entrou = Math.max(Date.now(), ...compras.map((c) => c.dados.entrou + 1));
   for (const nome of separar(texto)) {
     const antes = compras.find((c) => semAcento(c.titulo) === semAcento(nome));
     if (antes?.estado === "pegar") { jaEstavam.push(antes.titulo); continue; }

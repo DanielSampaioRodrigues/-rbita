@@ -1,3 +1,4 @@
+import { gravadorAgora } from "../caderno/aula/gravador";
 import { useEffect, useRef } from "react";
 import { useFoco } from "../foco/Foco";
 
@@ -42,7 +43,8 @@ export function BloqueioAutomatico({ minutos, aoBloquear }: { minutos: number; a
     /** Confere o tempo; com foco correndo, conta como uso. Devolve true se bloqueou. */
     const conferir = () => {
       const agora = Date.now();
-      if (focoCorrendo) {
+      // Gravando uma aula, a pessoa está ouvindo: trancar agora cortaria a gravação.
+      if (focoCorrendo || gravadorAgora()) {
         ultimoUso.current = agora;
         return false;
       }

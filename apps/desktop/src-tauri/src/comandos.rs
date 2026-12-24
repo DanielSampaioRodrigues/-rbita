@@ -761,6 +761,20 @@ pub async fn ditado_parar(app: tauri::AppHandle) -> Result<String, Erro> {
     .map_err(|e| Erro::Interno(e.to_string()))?
 }
 
+/// Passa um pedaço da aula gravada para texto, no computador: som mono de 16 kHz e 16 bits, em base64.
+#[tauri::command]
+pub async fn transcrever_som(app: tauri::AppHandle, som: String) -> Result<Vec<ditado::Frase>, Erro> {
+    use base64::Engine;
+    use tauri::Manager;
+    let bytes = base64::engine::general_purpose::STANDARD.decode(som.as_bytes()).map_err(|e| Erro::Arquivo(e.to_string()))?;
+    tauri::async_runtime::spawn_blocking(move || {
+        let ctx = app.state::<Ditado>().contexto()?;
+        ditado::transcrever_frases(&ctx, &ditado::amostras_de_16_bits(&bytes))
+    })
+    .await
+    .map_err(|e| Erro::Interno(e.to_string()))?
+}
+
 #[tauri::command]
 pub async fn ditado_descartar(ditado: State<'_, Ditado>) -> Result<(), Erro> {
     ditado.descartar();

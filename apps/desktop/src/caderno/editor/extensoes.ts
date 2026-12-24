@@ -13,6 +13,7 @@ import { TextStyleKit } from "@tiptap/extension-text-style";
 import { CharacterCount } from "@tiptap/extensions";
 import { StarterKit } from "@tiptap/starter-kit";
 import { Duvida } from "./duvida";
+import { HoraDaEscrita } from "./hora";
 import { AtalhoCaixa, Versalete } from "./maiusculas";
 import { AtalhosWord } from "./atalhosWord";
 import { Citacao, Digitar, ListaMarcadores, ListaNumerada, Tipografia } from "./digitar";
@@ -92,6 +93,7 @@ export const extensoesBase = () => [
   DetailsContent,
   CharacterCount,
   AtributosParagrafo,
+  HoraDaEscrita,
   AtributosPagina,
   FolhaInteira,
   Versalete,

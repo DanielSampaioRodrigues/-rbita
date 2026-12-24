@@ -1,3 +1,7 @@
+import { AulaFora } from "../caderno/aula/AulaFora";
+import { pararAula } from "../caderno/aula/gravador";
+import { pedirAbrir } from "./abrirDepois";
+import { avisarMudanca } from "../dados";
 import { listen } from "@tauri-apps/api/event";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Paleta } from "./Paleta";
@@ -145,6 +149,8 @@ export function App() {
 
   const bloquear = useCallback(async () => {
     setCapturando(false);
+    // Gravando uma aula: guarda antes de trancar (trancado, o som não teria onde entrar).
+    await pararAula().catch(() => null);
     await api.bloquear();
     atualizar();
   }, [atualizar]);
@@ -262,6 +268,7 @@ export function App() {
             )}
             <Paleta aberta={paleta} aoFechar={() => setPaleta(false)} aoAbrir={abrirCoisa} />
             <Captura aberta={capturando} aoFechar={() => setCapturando(false)} />
+            <AulaFora aoIrAoCaderno={(id) => { if (prefs.baixaEnergia) mudar({ baixaEnergia: false }); pedirAbrir("caderno", id); irPara("caderno"); avisarMudanca(); }} />
            </ProvedorImersivo>
           </ProvedorFoco>
         </ProvedorLimite>

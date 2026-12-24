@@ -289,6 +289,46 @@ pub fn transcrever(ctx: &WhisperContext, audio: &[f32]) -> Result<String, Erro> 
     Ok(texto)
 }
 
+/// Uma frase de um som longo (a aula gravada), com o momento em que foi dita (ms).
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct Frase {
+    pub de: i64,
+    pub ate: i64,
+    pub texto: String,
+}
+
+/// Transcreve um pedaço de aula (mono, 16 kHz), com os tempos. Trecho sem fala volta
+/// vazio, sem erro. Usa metade do processador: a pessoa continua usando o computador.
+pub fn transcrever_frases(ctx: &WhisperContext, audio: &[f32]) -> Result<Vec<Frase>, Erro> {
+    if (audio.len() as u32) < TAXA_WHISPER / 2 || volume(audio) < VOLUME_MINIMO {
+        return Ok(vec![]);
+    }
+    let mut estado = ctx.create_state().map_err(|_| erro("Não consegui preparar a transcrição."))?;
+    let mut p = FullParams::new(SamplingStrategy::Greedy { best_of: 1 });
+    p.set_language(Some("pt"));
+    let fios = std::thread::available_parallelism().map(|n| n.get() / 2).unwrap_or(2).clamp(1, 6);
+    p.set_n_threads(fios as i32);
+    p.set_print_special(false);
+    p.set_print_progress(false);
+    p.set_print_realtime(false);
+    p.set_print_timestamps(false);
+    p.set_no_context(true);
+    estado.full(p, audio).map_err(|_| erro("A transcrição falhou. Tente de novo."))?;
+    Ok(estado
+        .as_iter()
+        .filter_map(|s| {
+            let texto = limpar_transcricao(&s.to_string());
+            // O whisper conta em centésimos de segundo.
+            (!texto.is_empty()).then(|| Frase { de: s.start_timestamp() * 10, ate: s.end_timestamp() * 10, texto })
+        })
+        .collect())
+}
+
+/// Bytes do som (16 bits, little-endian) → amostras de -1 a 1.
+pub fn amostras_de_16_bits(bytes: &[u8]) -> Vec<f32> {
+    bytes.chunks_exact(2).map(|b| i16::from_le_bytes([b[0], b[1]]) as f32 / 32768.0).collect()
+}
+
 /// Junta espaços e tira marcas que o whisper põe em trechos sem fala.
 pub fn limpar_transcricao(texto: &str) -> String {
     let sem_marcas: String = texto
@@ -321,6 +361,12 @@ pub fn reamostrar(audio: &[f32], de: u32, para: u32) -> Vec<f32> {
 #[cfg(test)]
 mod testes {
     use super::*;
+
+    #[test]
+    fn le_o_som_de_16_bits() {
+        assert_eq!(amostras_de_16_bits(&[0, 0, 0, 64, 0, 192, 7]), vec![0.0, 0.5, -0.5]);
+        assert!(amostras_de_16_bits(&[]).is_empty());
+    }
 
     #[test]
     fn reamostra_para_16_khz() {

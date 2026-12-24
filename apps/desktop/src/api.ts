@@ -1145,6 +1145,8 @@ export interface Api {
   /** Para de gravar e devolve o texto transcrito no computador. */
   ditadoParar(): Promise<string>;
   ditadoDescartar(): Promise<void>;
+  /** Passa um pedaço de som (mono, 16 kHz, 16 bits, em base64) para frases, no computador. Tempos em ms. */
+  transcreverSom(som: string): Promise<{ de: number; ate: number; texto: string }[]>;
   /** Andamento do download do modelo de voz. Devolve a função para parar de ouvir. */
   ouvirProgressoDitado(aoMudar: (baixado: number, total: number) => void): Promise<() => void>;
   /** A IA escreve um tema (texto com JSON). `anterior`: tema atual, para ajustar. */
@@ -1448,6 +1450,7 @@ export function criarApiDeComandos(chamar: Chamar): Api {
   ditadoComecar: () => chamar("ditado_comecar"),
   ditadoParar: () => chamar("ditado_parar"),
   ditadoDescartar: () => chamar("ditado_descartar"),
+  transcreverSom: (som) => chamar("transcrever_som", { som }),
   gerarTemaIa: (provedorId, pedido, anterior, comDesenho) => chamar("gerar_tema_ia", { provedorId, pedido, anterior, comDesenho }),
   modelosImagemIa: (provedorId) => chamar("modelos_imagem_ia", { provedorId }),
   desenharIconesIa: (provedorId, estilo, icones, referencia) => chamar("desenhar_icones_ia", { provedorId, estilo, icones, referencia }),
@@ -1911,6 +1914,7 @@ function simularAnexos(): Pick<Api, "listarAnexos" | "anexarArquivo" | "anexarLi
         const mime = /\.png$/i.test(nome) ? "image/png" : /\.gif$/i.test(nome) ? "image/gif" : /\.webp$/i.test(nome) ? "image/webp" : /\.svg$/i.test(nome) ? "image/svg+xml" : "image/jpeg";
         imagens.set(a.id, `data:${mime};base64,${base64}`);
       }
+      if (/\.(webm|m4a|ogg|mp3|wav|aac)$/i.test(nome)) ((globalThis as { __sons?: Map<string, string> }).__sons ??= new Map()).set(a.id, base64);
       anexos.push(a);
       return a;
     },
@@ -2685,7 +2689,7 @@ function simularLeitura() {
       if (i >= 0) livros.splice(i, 1);
     },
     // No navegador não há arquivo guardado; o leitor mostra um aviso.
-    bytesAnexo: async () => "",
+    bytesAnexo: async (id: string) => (globalThis as { __sons?: Map<string, string> }).__sons?.get(id) ?? "",
     bytesArquivo: async () => "",
     listarGruposLivro: async () => gruposLivro.map((g) => ({ ...g })).sort((a, b) => a.nome.localeCompare(b.nome)),
     salvarGrupoLivro: async (grupo: GrupoLivro) => {
@@ -2955,7 +2959,7 @@ function simularNuvem(
 }
 
 /** Ditado de mentira. `?ditado=1` já vem instalado; `?ditado=silencio` não ouve nada. */
-function simularDitado(modo: string | null): Pick<Api, "ditadoEstado" | "ditadoBaixar" | "ditadoCancelarDownload" | "ditadoRemover" | "ditadoComecar" | "ditadoParar" | "ditadoDescartar" | "ouvirProgressoDitado"> {
+function simularDitado(modo: string | null): Pick<Api, "ditadoEstado" | "ditadoBaixar" | "ditadoCancelarDownload" | "ditadoRemover" | "ditadoComecar" | "ditadoParar" | "ditadoDescartar" | "transcreverSom" | "ouvirProgressoDitado"> {
   const estado: EstadoDitado = { instalado: modo ? "small" : null, baixando: false, gravando: false };
   const ouvintes = new Set<(b: number, t: number) => void>();
   let cancelar = false;
@@ -2986,6 +2990,13 @@ function simularDitado(modo: string | null): Pick<Api, "ditadoEstado" | "ditadoB
       return "lembrar de levar o laudo na consulta de quinta e comprar pão";
     },
     ditadoDescartar: async () => void (estado.gravando = false),
+    transcreverSom: async () => {
+      await new Promise((ok) => setTimeout(ok, 500));
+      return [
+        { de: 0, ate: 1200, texto: "Então, gente, hoje a gente vai falar do hipocampo." },
+        { de: 1300, ate: 2400, texto: "Ele guarda as memórias novas enquanto a gente dorme." },
+      ];
+    },
     ouvirProgressoDitado: async (f) => (ouvintes.add(f), () => void ouvintes.delete(f)),
   };
 }

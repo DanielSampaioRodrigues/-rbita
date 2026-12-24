@@ -12,6 +12,10 @@ import { ABRIR_MENU, useEntrarImersivo } from "../app/Imersivo";
 import { avisarMudanca } from "../dados";
 import { reduzirImagem } from "../fundo";
 import { AbasCadernos } from "./AbasCadernos";
+import { useAula } from "./aula/Aula";
+import { ouvirEscrita, useDoTocador } from "./aula/tocador";
+import { useTextoComAula } from "./editor/hora";
+import { useRecado } from "../app/Recado";
 import { criarDaFoto, ehRecente, fotosDe, guardarFotos, marcarLida } from "./criarDaFoto";
 import { textoDaFoto } from "./foto";
 import { ConferirFoto, useFoto } from "./FotoLida";
@@ -287,6 +291,22 @@ export function DocumentoAberto({ caderno, abas, aoTrocar, aoFecharAba, aoFechar
     },
   });
   const ia = useIaNoTexto({ editor, aoFoto: foto.escolher, aoReferencia: () => abrirParte.current?.("referencia"), irAte: (pos) => { mexeu.current = true; if (editor && rolagem.current) rolarAte(editor, rolagem.current, pos); } });
+  // Gravar a aula, ligada ao que se escreve. Ouvindo com "Tocar no texto", o texto só recebe o toque
+  // (no iPad, o teclado não sobe); desligando, volta a escrever.
+  const recado = useRecado();
+  const aula = useAula(caderno, { documento: true, porHtml: (html) => { if (editor && !editor.isDestroyed) { editor.chain().insertContentAt(editor.state.doc.content.size, html).run(); recado(te.postoNoFim); } } });
+  const ouvirNoTexto = useDoTocador((e) => e?.cadernoId === caderno.id && e.toque);
+  useTextoComAula(editor);
+  useEffect(() => {
+    if (!editor || editor.isDestroyed || !ouvirNoTexto) return;
+    editor.setEditable(false, false);
+    return () => { if (!editor.isDestroyed) editor.setEditable(true, false); };
+  }, [editor, ouvirNoTexto]);
+  const tocarNoTexto = (e: React.MouseEvent) => {
+    if (!ouvirNoTexto) return;
+    const em = Number((e.target as HTMLElement).closest<HTMLElement>("[data-em]")?.dataset.em);
+    if (!em || !ouvirEscrita(em)) recado(em ? t.aula.foraDaAula : t.aula.nadaAqui);
+  };
   const verPartes = () => {
     if (!editor || editor.isDestroyed) return null;
     const partes = partesDoTexto(editor), aqui = parteEm(partes, onde.pos + 1);
@@ -337,6 +357,7 @@ export function DocumentoAberto({ caderno, abas, aoTrocar, aoFecharAba, aoFechar
           <div className="cad-lista">
             {!estreita && <LinhaBalao desenho="duas" nome={te.pagina.inteiras} ajuda={te.baloes.inteirasAjuda} ligado={inteiras} aoTocar={() => verInteiras(!inteiras)} />}
             <LinhaBalao desenho="lupa" nome={te.baloes.procurar} aoTocar={() => { fechar(); abrirParte.current?.("procurar"); }} />
+            {aula.linhaLista(fechar)}
             {fotosDe(pagina?.papel).length > 0 && <LinhaBalao desenho="foto" nome={t.foto.deOnde} ajuda={t.foto.deOndeAjuda} aoTocar={() => { fechar(); marcarLida(pagina!.id); refazerFoto(); }} />}
             <LinhaBalao desenho="inteira" nome={te.baloes.folha} ajuda={te.baloes.folhaAjuda} aoTocar={() => { fechar(); abrirParte.current?.("folha"); }} />
             {estreita && <LinhaBalao desenho="cheia" nome={te.soTexto} aoTocar={() => { fechar(); setSoFolha(true); }} />}
@@ -357,10 +378,12 @@ export function DocumentoAberto({ caderno, abas, aoTrocar, aoFecharAba, aoFechar
       {ia.tela(lado)}
       {pagina && <ConferirFoto raiz={tela} pagina={pagina.id} fotos={fotosDe(pagina.papel)} aberto={ehRecente(pagina.id)} aoFechar={refazerFoto} />}
       {editor && <JanelaFormatar editor={editor} aberta={formatando} aoFechar={() => setFormatando(false)} config={vista} aoConfig={mudarConfig} />}
+      {aula.faixa}
       {erro && <div className="leitor-aviso"><Aviso>{erro}</Aviso></div>}
       <div className={`caderno-miolo pos-${lado}`}>
+        {aula.telas}
         <div className="documento-area">
-          <div ref={rolagem} className="documento-rolagem">
+          <div ref={rolagem} className={ouvirNoTexto ? "documento-rolagem ouvindo" : "documento-rolagem"} onClick={tocarNoTexto}>
             <div className={estreita ? "documento-folhas corridas" : "documento-folhas"} style={{ ...vars, zoom }}>
               {cena && pagina && <EditorPaginado key={pagina.id} html={htmlRef.current} config={vista} inteiras={inteiras} corrida={estreita} aoMudar={guardarTexto} aoEditor={setEditor} />}
             </div>
@@ -368,7 +391,7 @@ export function DocumentoAberto({ caderno, abas, aoTrocar, aoFecharAba, aoFechar
         </div>
         {editor && (
           <MargemTexto editor={editor} lado={lado} estreita={estreita} oculta={soFolha} abrirDeFora={abrirParte} ia={ia.margem}
-            doc={{ config: vista, aoConfig: mudarConfig, inteiras, aoInteiras: estreita ? undefined : verInteiras, aoFormatar: () => setFormatando(true), aoFoto: foto.escolher }} />
+            doc={{ config: vista, aoConfig: mudarConfig, inteiras, aoInteiras: estreita ? undefined : verInteiras, aoFormatar: () => setFormatando(true), aoFoto: foto.escolher, linhaGravar: aula.linhaGravar }} />
         )}
       </div>
       {soFolha && <BotaoCad desenho="estilo" nome={tm.sairCheia} className="cad-volta" aoTocar={() => setSoFolha(false)} />}

@@ -440,3 +440,85 @@ button.estante-capa { cursor: pointer; }
 /* A miniatura mostra o texto da caixa com os mesmos espaços da folha. */
 .caderno-mini-texto :is(p, ul, ol, li) { margin: 0; }
 .caderno-mini-texto :is(ul, ol) { padding-left: 1.4em; }
+
+/* ---------- Gravar a aula ---------- */
+/* A faixa fica logo abaixo do alto, no papel da folha: gravar nunca acontece sem estar à vista. */
+.aula-faixa { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 14px; min-height: 52px; padding: 2px 14px 4px 20px; border-top: 1px solid var(--cad-fio); border-bottom: 1px solid var(--cad-fio); background: var(--cad-papel); color: var(--cor-texto); }
+.aula-estado { display: inline-flex; align-items: center; gap: 9px; white-space: nowrap; }
+.aula-estado i { width: 11px; height: 11px; border-radius: 50%; border: 2px solid var(--cor-texto-suave); }
+/* A cor de sol marca "agora", como na roda do dia. */
+.aula-estado.agora i { border-color: transparent; background: var(--cor-sol); }
+.aula-tempo { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.aula-tempo.fim { color: var(--cor-texto-suave); }
+.aula-aviso { flex: 1 1 12rem; min-width: 0; color: var(--cor-texto-suave); line-height: 1.35; }
+.aula-aviso:empty { flex-basis: 0; }
+.aula-botoes { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 4px; margin-left: auto; }
+.aula-b { flex: none; min-height: 44px; display: inline-flex; align-items: center; gap: 7px; padding: 0 10px; border: none; border-radius: 10px; background: none; color: var(--cor-texto); font: inherit; cursor: pointer; touch-action: manipulation; }
+.aula-b .cad-ic { width: 23px; height: 23px; }
+.aula-b:hover:not(:disabled) { background: color-mix(in srgb, var(--cor-texto) 6%, transparent); }
+.aula-b:disabled { opacity: 0.4; cursor: default; }
+.aula-b.forte { font-weight: 700; }
+.aula-b[aria-pressed="true"] { background: color-mix(in srgb, var(--cor-texto) 9%, var(--cad-papel)); }
+.aula-b[aria-pressed="true"] .mancha { opacity: 1; }
+.aula-veloz { min-width: 2.6em; text-align: center; font-variant-numeric: tabular-nums; }
+:is(.aula-b, .aula-fala, .aula-ouvir, .aula-fora button):focus-visible { outline: 2px solid var(--cor-foco); outline-offset: 1px; border-radius: 8px; }
+/* Ouvindo: a linha do tempo é um risco de tinta, com os momentos marcados em cima. */
+.aula-faixa.ouvindo { padding-left: 10px; }
+.aula-faixa.ouvindo > .aula-tempo { margin: 0 2px; }
+.aula-faixa.ouvindo > .aula-aviso { order: 9; flex: 1 0 100%; padding: 0 10px 6px; }
+.aula-faixa.ouvindo > .aula-aviso:empty { display: none; }
+.aula-linha { position: relative; flex: 1 1 12rem; min-width: 8rem; height: 44px; display: flex; align-items: center; }
+.aula-linha::before { content: ""; position: absolute; inset: calc(50% - 1.5px) 0 auto; height: 3px; border-radius: 2px; background: linear-gradient(to right, var(--cor-texto) var(--aula-ja, 0%), color-mix(in srgb, var(--cor-texto) 22%, var(--cad-papel)) var(--aula-ja, 0%)); }
+.aula-linha input { position: relative; width: 100%; height: 44px; margin: 0; appearance: none; -webkit-appearance: none; background: none; cursor: pointer; }
+.aula-linha input::-webkit-slider-runnable-track { height: 44px; background: none; }
+.aula-linha input::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; margin-top: 13px; border: none; border-radius: 50%; background: var(--cor-texto); }
+.aula-linha input:focus-visible { outline: 2px solid var(--cor-foco); outline-offset: -6px; border-radius: 10px; }
+.aula-marcas { position: absolute; inset: 0 9px; }
+.aula-marcas i { position: absolute; top: 8px; width: 2px; height: 10px; margin-left: -1px; border-radius: 1px; background: var(--cor-texto); }
+.aula-marcas i.duvida { background: var(--p-barro, #a5563c); }
+/* O que foi escrito mais adiante na aula, enquanto ela toca. Parada, tudo volta ao normal. */
+.aula-depois { opacity: 0.3; transition: opacity 0.5s; }
+.aula-camada { position: absolute; inset: 0; z-index: 6; cursor: pointer; }
+.documento-rolagem.ouvindo [data-em] { cursor: pointer; }
+/* Momentos e texto. */
+.aula-painel { position: absolute; z-index: 8; top: 0; right: 0; bottom: 0; width: min(360px, 100%); box-sizing: border-box; overflow-y: auto; overscroll-behavior: contain; padding: 6px 18px 28px; border-left: 1px solid var(--cad-fio); background: var(--cor-superficie); color: var(--cor-texto); }
+.pos-direita .aula-painel { right: 70px; }
+.aula-painel header { display: flex; align-items: center; justify-content: space-between; }
+.aula-painel h2 { margin: 18px 0 4px; font-size: 1.15rem; }
+.aula-painel header h2 { margin: 0; }
+.aula-painel ul, .aula-lista { list-style: none; margin: 0; padding: 0; }
+.aula-fala { width: 100%; min-height: 46px; display: flex; align-items: center; gap: 10px; padding: 8px 6px; border: none; border-bottom: 1px solid var(--cad-fio); background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.aula-fala .cad-ic { width: 22px; height: 22px; flex: none; }
+.aula-fala small { flex: none; color: var(--cor-texto-suave); font-variant-numeric: tabular-nums; }
+.aula-fala:not(.dita) small { margin-left: auto; }
+.aula-fala.dita { align-items: baseline; line-height: 1.5; }
+.aula-fala.dita small { min-width: 2.9em; }
+.aula-fala[aria-current="true"] { background: color-mix(in srgb, var(--cor-texto) 7%, transparent); border-radius: 6px; }
+.aula-levar { margin-top: 14px; }
+/* A lista das gravações. */
+.aula-lista > li { border-bottom: 1px solid var(--cor-borda); }
+.aula-item { display: flex; align-items: center; }
+.aula-ouvir { flex: 1; min-width: 0; min-height: 62px; display: flex; align-items: center; gap: 14px; padding: 8px 4px; border: none; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.aula-ouvir b { display: block; }
+.aula-ouvir small { color: var(--cor-texto-suave); }
+.aula-ouvir .cad-ic { flex: none; width: 25px; height: 25px; }
+.aula-mais { padding: 2px 4px 14px; }
+.aula-mais form { display: flex; align-items: flex-end; gap: 10px; margin-bottom: 6px; }
+.aula-mais form .campo { flex: 1; min-width: 0; }
+/* Fora do caderno, a gravação continua à vista. */
+.aula-fora { position: fixed; z-index: 40; left: 12px; right: 12px; bottom: max(16px, env(safe-area-inset-bottom)); width: fit-content; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; gap: 0 18px; padding: 4px 18px; border: 1px solid var(--cor-borda); border-radius: 14px; background: var(--cor-superficie); color: var(--cor-texto); }
+.aula-fora button { min-height: 44px; padding: 0 2px; border: none; background: none; color: inherit; font: inherit; font-weight: 700; cursor: pointer; }
+@media (max-width: 760px) {
+  .aula-faixa { padding-left: 14px; }
+  .aula-faixa:not(.ouvindo) .aula-b:not(.forte) span:not(.aula-veloz), .aula-faixa.ouvindo .aula-b span:not(.aula-veloz) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .aula-faixa:not(.ouvindo) .aula-b:not(.forte):not(:has(.cad-ic)) span { position: static; width: auto; height: auto; clip-path: none; }
+  /* Ouvindo no celular: botões em cima, linha do tempo embaixo. */
+  .aula-faixa.ouvindo { padding: 2px 8px 0; gap: 0 4px; }
+  .aula-faixa.ouvindo .aula-b { padding: 0 9px; }
+  .aula-faixa.ouvindo .aula-linha { order: 7; flex: 1 1 60%; height: 40px; margin-left: 8px; }
+  .aula-faixa.ouvindo .aula-tempo.fim { order: 8; margin: 0 8px; }
+  .aula-painel { top: auto; left: 0; right: 0; width: auto; height: 56%; border-left: none; border-top: 1px solid var(--cad-fio); }
+}
+/* Acima da barra de baixo, como os recados. */
+@media (max-width: 860px) { .aula-fora { bottom: calc(4.9rem + env(safe-area-inset-bottom, 0px)); } }
+@media print { .aula-depois { opacity: 1; } }

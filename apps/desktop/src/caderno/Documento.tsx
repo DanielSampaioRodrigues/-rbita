@@ -10,6 +10,7 @@ import { createPortal } from "react-dom";
 import { textos } from "../textos/pt-BR";
 import { TiraTexto } from "./editor/MargemTexto";
 import { extensoesBase } from "./editor/extensoes";
+import { useTextoComAula } from "./editor/hora";
 
 const t = textos.caderno.documento;
 
@@ -102,6 +103,7 @@ export function CamadaDocumento({ html, editavel, escala, largura, altura, slot,
   // `false`: trocar de ferramenta não é mudança no texto. Sem isso, a página que ainda não carregou
   // gravava "vazio" por cima do que estava escrito.
   useEffect(() => { editor?.setEditable(editavel, false); }, [editor, editavel]);
+  useTextoComAula(editor);
   // Mudou de fora (desfazer do caderno, sincronização): atualiza sem perder o cursor à toa.
   useEffect(() => {
     if (!editor || editor.isFocused) return;
