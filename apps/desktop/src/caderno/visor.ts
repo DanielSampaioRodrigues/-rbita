@@ -1,26 +1,23 @@
 // Contas do visor do caderno (puras, testáveis): o tamanho da página na tela e
 // para qual página ir quando a pessoa solta a rolagem.
 
-/** "pagina": a página inteira cabe na tela (padrão; nada da próxima aparece).
- *  "largura": a página ocupa a largura toda (letra maior; rola dentro dela). */
+/** "pagina": a página inteira cabe na tela (nada da próxima aparece).
+ *  "largura": a folha vai de ponta a ponta da tela (padrão; rola dentro dela). */
 export type Encaixe = "pagina" | "largura";
 
 /** Folga em volta da página, em px de tela. */
 export const FOLGA_PAGINA = 8;
 
-/**
- * O encaixe de quem ainda não escolheu. No tablet, no celular e em tela em pé, a folha
- * ocupa a largura toda (com "página inteira" ali sobra muita tela vazia dos lados).
- * No computador com a tela deitada, a página inteira continua sendo o começo.
- */
-export function encaixePadrao(toque: boolean, largura: number, altura: number): Encaixe {
-  return toque || altura > largura ? "largura" : "pagina";
-}
+/** Quem ainda não escolheu começa com a folha na largura toda: a tela inteira é o papel. */
+export const ENCAIXE_PADRAO: Encaixe = "largura";
+
+/** Em tela muito larga, a folha para aqui (mais que isso, a letra fica enorme). */
+export const LARGURA_MAXIMA = 1280;
 
 /**
  * Largura da página na tela, em px, no zoom 1.
  * - rolagem vertical + "pagina": o menor entre caber na largura e caber na altura;
- * - rolagem vertical + "largura": a largura da área (até 1500 px);
+ * - rolagem vertical + "largura": a largura da área, de ponta a ponta (até LARGURA_MAXIMA);
  * - rolagem lateral: sempre cabe na altura (o "largura" não faz sentido de lado).
  */
 export function larguraDaPagina(
@@ -34,7 +31,7 @@ export function larguraDaPagina(
   const proporcao = pagina.largura / pagina.altura;
   const pelaAltura = A * proporcao;
   if (lateral) return Math.floor(pelaAltura);
-  if (encaixe === "largura") return Math.floor(Math.min(L, 1500));
+  if (encaixe === "largura") return Math.floor(Math.max(120, Math.min(area.largura, LARGURA_MAXIMA)));
   return Math.floor(Math.min(L, pelaAltura));
 }
 

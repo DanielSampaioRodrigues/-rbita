@@ -5,6 +5,9 @@ interface ContextoImersivo {
   setImersivo: (v: boolean) => void;
 }
 
+/** O caderno aberto pede o menu do app por aqui (a tela dele não tem o botão do menu à vista). */
+export const ABRIR_MENU = "orbita:abrir-menu";
+
 const Contexto = createContext<ContextoImersivo | null>(null);
 
 /** Lê o estado imersivo (a lateral encolhida). Fora do provedor, assume que não. */

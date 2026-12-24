@@ -315,21 +315,3 @@ button.linha { cursor: pointer; }
 .dinheiro-anel-saiu { fill: none; stroke: var(--c-dinheiro); stroke-width: 4; stroke-linecap: round; }
 .dinheiro-numero-valor { font-family: var(--fonte-titulo); }
 
-/* ---------- Caderno aberto: a mesa acompanha o céu (clara de dia, escura de noite) ----------
-   Quem escolheu uma "cor da barra" própria (classe com-cor) fica com a cor escolhida. */
-.caderno-tela:not(.com-cor), .documento-tela { --t-fundo: var(--cor-fundo); --t-texto: var(--cor-texto); --cad-mesa: var(--cor-superficie-alternativa); }
-.caderno-tela:not(.com-cor) :is(.caderno-topo, .caderno-flutuante), .documento-tela .caderno-topo { --cad-faixa: var(--t-fundo); --cad-fg: var(--t-texto); --cad-destaque: var(--t-texto); }
-.caderno-tela:not(.com-cor) :is(.caderno-barra, .caderno-apresentar-barra) { --cad-faixa: var(--t-texto); --cad-fg: var(--t-fundo); --cad-destaque: var(--t-fundo); }
-.caderno-topo { border-bottom: 1px solid var(--cor-borda); }
-.caderno-tela:not(.com-cor) .caderno-aba.atual, .documento-tela .caderno-aba.atual { background: var(--cor-texto); color: var(--cor-superficie); border-radius: 999px; }
-.caderno-tela:not(.com-cor) .caderno-aba-nome, .documento-tela .caderno-aba-nome { border-radius: 999px; }
-.caderno-tela:not(.com-cor) .caderno-barra .caderno-ferramenta.ativa { background: var(--t-fundo); color: var(--t-texto); border-color: transparent; }
-.caderno-tela:not(.com-cor) .caderno-flutuante { border: 1.5px solid var(--t-texto); box-shadow: 0 6px 20px rgb(19 26 51 / 0.14); }
-.caderno-tela:not(.com-cor) .caderno-contexto .caderno-cor { border-color: color-mix(in srgb, var(--cad-fg) 35%, transparent); }
-.caderno-tela .caderno-folha-area { box-shadow: 0 1px 2px rgb(19 26 51 / 0.16), 0 12px 30px rgb(19 26 51 / 0.14); }
-.caderno-tela .caderno-puxar, .caderno-tela .caderno-puxar-vazia { color: var(--cor-texto-suave); }
-.caderno-tela .caderno-fantasma, .caderno-tela .caderno-fantasma[data-pronto="1"] { border-color: var(--cor-borda-controle); background: none; color: var(--cor-texto-suave); }
-.caderno-tela .caderno-fantasma[data-pronto="1"] { border-color: var(--cor-texto); color: var(--cor-texto); }
-.moldura.imersivo:has(.caderno-topo) .imersivo-menu { color: var(--cad-menu-fg, var(--cor-texto)); }
-.moldura.imersivo:has(.caderno-topo) .imersivo-menu[data-hovered] { background: var(--cor-superficie-alternativa); }
-

@@ -6,12 +6,11 @@
 import { lerCena, serializarCena, type Cena } from "@orbita/caderno";
 import { EditorContent, useEditor, type Editor } from "@tiptap/react";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Button } from "react-aria-components";
 import { api, type Caderno, type PaginaCaderno } from "../api";
 import { Aviso } from "../componentes/Campo";
-import { useEntrarImersivo } from "../app/Imersivo";
-import { ChevronLeft, Minus, Plus } from "../icones";
+import { ABRIR_MENU, useEntrarImersivo } from "../app/Imersivo";
 import { AbasCadernos } from "./AbasCadernos";
+import { Balao, BotaoCad, LinhaBalao, useBalao } from "./Margem";
 import { textos } from "../textos/pt-BR";
 import { FitaTexto } from "./editor/Fita";
 import { manterSumario } from "./editor/sumario";
@@ -21,12 +20,13 @@ import { estadoDasPaginas, numerosDasPaginas, Paginas } from "./editor/paginas";
 import { extensoesBase } from "./editor/extensoes";
 import { useTemaCaderno } from "./temaCaderno";
 import { markdown, medirDocumento, textoSimples } from "../exportar/documento";
-import { MenuEnviar, type ArquivoPronto } from "../exportar/MenuEnviar";
+import { useEnviar, type ArquivoPronto } from "../exportar/MenuEnviar";
 import { useMeusEstilos } from "./editor/meusEstilos";
 import { nomeDeArquivo } from "../exportar/entregar";
 
 const t = textos.caderno;
 const te = t.editor;
+const tm = t.margem;
 const mensagem = (e: unknown) => (e instanceof Error ? e.message : String(e));
 
 /** As medidas da página, em variáveis CSS. `inteiras`: cada folha com as margens de
@@ -216,20 +216,35 @@ export function DocumentoAberto({ caderno, abas, aoTrocar, aoFecharAba, aoFechar
       aviso: r.aproximadas.length ? te2.aproximadas(r.aproximadas.join(", ")) : undefined,
     };
   };
+  const envio = useEnviar({ opcoes: [{ id: "pdf", nome: te2.pdf }, { id: "word", nome: te2.word }, { id: "txt", nome: te2.txt }, { id: "md", nome: te2.md }], aoEscolher: exportar, google: { pdf: "pdf", word: "word" } });
+  const { aberto: balao, abrir, fechar } = useBalao<"menu">();
   const vars = varsDoDocumento(vista) as React.CSSProperties;
 
   return (
     <div className="documento-tela" style={temaCaderno.estilo}>
-      <div className="caderno-topo">
-        <Button className="botao-icone" onPress={aoFechar} aria-label={t.voltarEstante}><ChevronLeft aria-hidden="true" size="1.2em" /></Button>
+      <div className="cad-alto">
+        <BotaoCad desenho="voltar" nome={t.voltarEstante} className="cad-voltar" aoTocar={aoFechar} />
         <AbasCadernos abas={abas} atual={caderno} aoTrocar={aoTrocar} aoFecharAba={aoFecharAba} />
-        <MenuEnviar opcoes={[{ id: "pdf", nome: te2.pdf }, { id: "word", nome: te2.word }, { id: "txt", nome: te2.txt }, { id: "md", nome: te2.md }]} aoEscolher={exportar} google={{ pdf: "pdf", word: "word" }} />
-        <span className="caderno-topo-acoes">
-          <Button className="botao-icone" onPress={() => mudarZoom(zoom - 0.1)} aria-label={te.zoomMenos} isDisabled={zoom <= 0.5}><Minus aria-hidden="true" size="1.1em" /></Button>
-          <Button className="botao pequeno caderno-zoom" onPress={() => mudarZoom(1)} aria-label={t.zoom.voltar(Math.round(zoom * 100))}>{Math.round(zoom * 100)}%</Button>
-          <Button className="botao-icone" onPress={() => mudarZoom(zoom + 0.1)} aria-label={te.zoomMais} isDisabled={zoom >= 2}><Plus aria-hidden="true" size="1.1em" /></Button>
-        </span>
+        {zoom !== 1 && <button type="button" className="cad-onde" onClick={() => mudarZoom(1)} aria-label={t.zoom.voltar(Math.round(zoom * 100))}>{tm.zoom(Math.round(zoom * 100))}</button>}
+        <BotaoCad desenho="pontos" nome={tm.menu} balao aberto={balao?.qual === "menu"} aoTocar={(e) => abrir("menu", e)} />
       </div>
+      {balao && (
+        <Balao aberto={balao} lado="cima" rotulo={tm.menu} aoFechar={fechar}>
+          <h2>{tm.tamanhoNaTela}</h2>
+          <div className="cad-zoom">
+            <BotaoCad desenho="menos" nome={te.zoomMenos} desligado={zoom <= 0.5} aoTocar={() => mudarZoom(zoom - 0.1)} />
+            <button type="button" onClick={() => mudarZoom(1)} aria-label={t.zoom.voltar(Math.round(zoom * 100))}>{Math.round(zoom * 100)}%</button>
+            <BotaoCad desenho="mais" nome={te.zoomMais} desligado={zoom >= 2} aoTocar={() => mudarZoom(zoom + 0.1)} />
+          </div>
+          <div className="cad-lista">
+            <LinhaBalao desenho="inteira" nome={te.pagina.inteiras} ligado={inteiras} aoTocar={() => verInteiras(!inteiras)} />
+            <LinhaBalao desenho="tudo" nome={tm.menuApp} aoTocar={() => { fechar(); window.dispatchEvent(new Event(ABRIR_MENU)); }} />
+          </div>
+          <h2>{tm.enviar}</h2>
+          <div className="cad-lista">{envio.itens.map((o) => <LinhaBalao key={o.id} desenho="enviar" nome={o.nome} desligado={envio.ocupado || !editor} aoTocar={() => { fechar(); envio.escolher(o.id); }} />)}</div>
+        </Balao>
+      )}
+      {envio.janelas}
       {editor && <div className="documento-fita"><FitaTexto editor={editor} config={vista} aoConfig={mudarConfig} inteiras={inteiras} aoInteiras={verInteiras} aoFormatar={() => setFormatando(true)} /></div>}
       {editor && <JanelaFormatar editor={editor} aberta={formatando} aoFechar={() => setFormatando(false)} config={vista} aoConfig={mudarConfig} />}
       {erro && <div className="leitor-aviso"><Aviso>{erro}</Aviso></div>}

@@ -31,6 +31,60 @@ const D = {
   microfone: ["M24 7C28 7 30 10 30 14V22C30 26 28 29 24 29S18 26 18 22V14C18 10 20 7 24 7", "M12 22C12 30 17 35 24 35S36 30 36 22", "M24 35V41", "M18 41H30"],
   caixa: ["M8 8H40V40H8Z"],
 };
+// As ferramentas do caderno. Usam menos pontos por traço, porque aparecem menores.
+const F = {
+  voltar: ["M39 24H10", "M21 12 9 24 21 36"],
+  caneta: ["M9 39 13 28 33 8 40 15 20 35Z", "M13 28 20 35", "M28 13 35 20"],
+  lapis: ["M8 40 12 27 31 7 41 17 21 36Z", "M12 27 21 36", "M17 31 36 12", "M9 36 12 39"],
+  pincel: ["M23 24 37 7 42 11 29 29Z", "M23 24 29 29C28 38 19 42 7 40 14 36 11 31 15 26 18 23 21 23 23 24"],
+  borracha: ["M7 30 24 12 40 26 28 39H16Z", "M16 21 32 35"],
+  selecionar: ["M31 27C38 25 42 21 42 16 42 10 33 7 23 7S6 11 6 18 12 28 19 28", "M22 18 42 33 32 35 28 44Z"],
+  texto: ["M10 15V9H38V15", "M24 9V39", "M18 39H30"],
+  mais: ["M24 9V39", "M9 24H39"],
+  menos: ["M10 24H38"],
+  desfazer: ["M10 19H29C36 19 40 24 40 29S36 39 29 39H18", "M19 9 9 19 19 29"],
+  refazer: ["M38 19H19C12 19 8 24 8 29S12 39 19 39H30", "M29 9 39 19 29 29"],
+  estojo: ["M7 18H41V36Q41 39 38 39H10Q7 39 7 36Z", "M7 26H41", "M14 18V9H19V18", "M26 18 28 8 33 9 31 18"],
+  pontos: [bola(9, 24, 2.2), bola(24, 24, 2.2), bola(39, 24, 2.2)],
+  cheia: ["M8 17V8H17", "M31 8H40V17", "M40 31V40H31", "M17 40H8V31"],
+  fechar: ["M10 10 38 38", "M38 10 10 38"],
+  formas: [bola(16, 31, 9), "M29 7 41 26H18Z"],
+  regua: ["M6 31 31 6 42 17 17 42Z", "M14 24 18 28", "M20 18 26 24", "M26 12 30 16"],
+  laser: ["M8 40 23 25", bola(28, 20, 5), "M28 6V10", "M42 20H38", "M38 10 35 13"],
+  mao: ["M15 27V14Q15 11 17.5 11T20 14V24", "M20 22V9Q20 7 22.5 7T25 9V23", "M25 22V11Q25 9 27.5 9T30 11V24", "M30 23V15Q30 13 32.5 13T35 15V29C35 37 30 41 25 41S16 38 13 33L9 26Q9 22 12 23L15 27"],
+  trava: ["M11 21H37V40H11Z", "M16 21V15C16 5 32 5 32 15V21"],
+  conversa: ["M8 9H40V32H24L15 40V32H8Z", "M16 17H32", "M16 24H27"],
+  enviar: ["M24 30V7", "M15 16 24 7 33 16", "M9 25V40H39V25"],
+  papel: ["M11 7H30L38 15V41H11Z", "M30 7V15H38", "M17 23H31", "M17 31H31"],
+  apresentar: ["M7 10H41V32H7Z", "M24 32V41", "M16 41H32"],
+  marcador: ["M14 7H34V41L24 32 14 41Z"],
+  lixeira: ["M9 13H39", "M14 13 16 41H32L34 13", "M19 13V8H29V13"],
+  livros: ["M9 9H16V40H9Z", "M19.5 13H26V40H19.5Z", "M31 13 37 11 43 38 37 40Z"],
+  imagem: ["M7 10H41V38H7Z", "M7 32 18 21 28 31 34 25 41 32", bola(31, 17, 2.5)],
+  adesivo: ["M24 8A16 16 0 1 0 40 24", "M24 8 40 24", "M24 8C22 18 30 26 40 24"],
+  foto: ["M6 15H15L18 9H30L33 15H42V39H6Z", bola(24, 26, 7.5)],
+  tabela: ["M7 11H41V37H7Z", "M7 20H41", "M20 11V37"],
+  listas: ["M19 12H41", "M19 24H41", "M19 36H41", bola(9, 12, 2.2), bola(9, 24, 2.2), bola(9, 36, 2.2)],
+  negrito: ["M14 8V40", "M14 8H25C35 8 35 23 25 23H14", "M14 23H27C38 23 38 40 27 40H14"],
+  italico: ["M20 8H35", "M13 40H28", "M28 8 20 40"],
+  sublinhado: ["M14 7V23C14 36 34 36 34 23V7", "M11 42H37"],
+  estilo: ["M5 39 17 9 29 39", "M9.5 29H24.5", "M43 24V39", bola(37, 31.5, 6)],
+  marcatexto: ["M15 28 32 8 41 16 24 36Z", "M15 28 11 36 24 36", "M7 43H41"],
+  quadro: ["M6 8H21V19H6Z", "M27 29H42V40H27Z", "M13 19V35H27"],
+  duplicar: ["M8 8H31V31H8Z", "M17 36V40H40V17H36"],
+  lupa: [bola(21, 21, 12.5), "M30 30 41 41"],
+  nota: ["M8 8H40V29L29 40H8Z", "M40 29H29V40"],
+  citar: ["M20 13C11 16 9 23 10 33H20V22H13", "M39 13C30 16 28 23 29 33H39V22H32"],
+  recolher: ["M10 17 24 31 38 17"],
+  arrumar: ["M7 9H20V20H7Z", "M28 9H41V20H28Z", "M7 28H20V39H7Z", "M28 33H41"],
+  largura: ["M6 9H42V40", "M6 9V40", "M13 19H35", "M13 28H35"],
+  inteira: ["M14 7H34V41H14Z", "M19 16H29", "M19 23H29"],
+  duas: ["M5 11H24V38H5Z", "M24 11H43V38H24Z"],
+  paginas: ["M7 8H20V26H7Z", "M28 8H41V26H28Z", "M7 34H20", "M28 34H41"],
+  olho: ["M5 24C13 10 35 10 43 24 35 38 13 38 5 24", bola(24, 24, 5.5)],
+  dedo: ["M19 27V11Q19 8 22 8T25 11V25", "M25 25V21Q25 19 27.5 19T30 21V26", "M30 26V23Q30 21 32.5 21T35 23V30C35 37 31 41 26 41 20 41 17 38 14 33L11 28Q11 24 14 25L19 30"],
+};
+for (const [nome, d] of Object.entries(F)) D[nome] = d;
 // A mancha de cor cobre só as partes fechadas do desenho. Estas têm um contorno próprio.
 const MANCHAS = {
   saude: "M24 40C9 30 6 21 9 15 12 9 20 9 24 17 28 9 36 9 39 15 42 21 39 30 24 40Z",
@@ -41,7 +95,8 @@ const MANCHAS = {
   aparencia: "M24 8A16 16 0 0 1 24 40Z",
   inicio: "M9 28Q15 21 20 26 25 31 30 25 34 21 39 25A16 16 0 0 1 9 28Z",
 };
-const SEM_MANCHA = ["seta", "lua", "microfone", "caixa"];
+Object.assign(MANCHAS, { texto: bola(24, 24, 16), pincel: "M23 24 29 29C28 38 19 42 7 40 14 36 11 31 15 26 18 23 21 23 23 24Z" });
+const SEM_MANCHA = ["seta", "lua", "microfone", "caixa", "voltar", "mais", "menos", "desfazer", "refazer", "pontos", "cheia", "fechar", "listas", "negrito", "italico", "sublinhado", "recolher", "largura", "lixeira", "citar", "marcador", "paginas"];
 // O visto (marcar compra, remédio) e o risco são desenhados à parte, mais grossos.
 const GROSSOS = { visto: ["M11 25 20 33 38 9"] };
 
@@ -49,15 +104,15 @@ const GROSSOS = { visto: ["M11 25 20 33 38 9"] };
   const b = await chromium.launch();
   const p = await b.newPage();
   await p.setContent('<svg><path id="r"/></svg>');
-  const tracos = await p.evaluate(([D, GROSSOS]) => {
+  const tracos = await p.evaluate(([D, GROSSOS, miudos]) => {
     const R = document.querySelector("#r");
     let s = 7;
     const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647 - 0.5);
     const n2 = (v) => { const t = (Math.round(v * 100) / 100).toString(); return t.replace(/^(-?)0\./, "$1."); };
     const junta = (a, b) => n2(a) + (n2(b).startsWith("-") ? "" : " ") + n2(b);
-    const traco = (d, w) => {
+    const traco = (d, w, passo = 1.5) => {
       R.setAttribute("d", d);
-      const L = R.getTotalLength(), n = Math.max(8, Math.round(L / 1.5)), a = rnd() * 6, c = rnd() * 6;
+      const L = R.getTotalLength(), n = Math.max(8, Math.round(L / passo)), a = rnd() * 6, c = rnd() * 6;
       const pt = [], la = [];
       for (let i = 0; i <= n; i++) {
         const t = i / n, q = R.getPointAtLength(t * L);
@@ -81,10 +136,10 @@ const GROSSOS = { visto: ["M11 25 20 33 38 9"] };
       return o + "z";
     };
     const saida = {};
-    for (const [nome, ds] of Object.entries(D)) { s = nome.length * 97 + nome.charCodeAt(0) * 31 + 7; saida[nome] = ds.map((d) => traco(d, 2.5)).join(""); }
+    for (const [nome, ds] of Object.entries(D)) { s = nome.length * 97 + nome.charCodeAt(0) * 31 + 7; saida[nome] = ds.map((d) => traco(d, 2.5, miudos.includes(nome) ? 2.4 : 1.5)).join(""); }
     for (const [nome, ds] of Object.entries(GROSSOS)) { s = 5; saida[nome] = ds.map((d) => traco(d, 4.6)).join(""); }
     return saida;
-  }, [D, GROSSOS]);
+  }, [D, GROSSOS, Object.keys(F)]);
   await b.close();
   const linhas = Object.entries(tracos).map(([nome, t]) => {
     const mancha = SEM_MANCHA.includes(nome) || GROSSOS[nome] ? "" : (MANCHAS[nome] ?? D[nome].filter((d) => /Z$|a[\d.]+ [\d.]+ 0 1 0/.test(d)).join(""));

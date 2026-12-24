@@ -1,7 +1,7 @@
-// Botão "Enviar" (documento e caderno): escolhe o formato, prepara o arquivo e entrega
+// "Salvar ou enviar" (documento e caderno): os formatos, o preparo do arquivo e a entrega
 // pelo jeito do aparelho (Compartilhar no iPad, "Salvar como" no computador).
 import { useState } from "react";
-import { Button, Header, Menu, MenuItem, MenuSection, MenuTrigger, Popover } from "react-aria-components";
+import { Button } from "react-aria-components";
 import { conectar, contaConectada, conectoresDisponiveis } from "../conectores/google";
 import { salvarNoDrive } from "../conectores/drive";
 import { JanelaClassroom } from "../conectores/JanelaClassroom";
@@ -9,7 +9,6 @@ import { api } from "../api";
 import { ExternalLink } from "../icones";
 import { useRecado } from "../app/Recado";
 import { Janela } from "../componentes/Janela";
-import { Share } from "../icones";
 import { textos } from "../textos/pt-BR";
 import { compartilhar, entregarArquivo, PrecisaDeToque } from "./entregar";
 
@@ -24,7 +23,7 @@ export interface ArquivoPronto {
   aviso?: string;
 }
 
-export function MenuEnviar({ opcoes, aoEscolher, google }: {
+export function useEnviar({ opcoes, aoEscolher, google }: {
   opcoes: { id: string; nome: string }[];
   aoEscolher: (id: string) => Promise<ArquivoPronto | null>;
   /** Opções da conta Google: qual formato vai para o Drive e o Classroom (PDF) e qual vira Google Docs (Word). */
@@ -77,28 +76,15 @@ export function MenuEnviar({ opcoes, aoEscolher, google }: {
       setOcupado(false);
     }
   };
-  return (
+  /** O que dá para fazer, na ordem de mostrar. O grupo "google" só aparece onde a conta pode ser ligada. */
+  const itens: { id: string; nome: string; google?: boolean }[] = [
+    ...opcoes,
+    ...(google && conectoresDisponiveis()
+      ? [{ id: "g:drive", nome: tg.drive, google: true }, ...(google.word ? [{ id: "g:docs", nome: tg.docs, google: true }] : []), { id: "g:classroom", nome: tg.classroom, google: true }]
+      : []),
+  ];
+  const janelas = (
     <>
-      <MenuTrigger>
-        <Button className="botao pequeno com-icone" aria-label={t.titulo} isDisabled={ocupado}>
-          <Share aria-hidden="true" size="1.05em" /> {t.botao}
-        </Button>
-        <Popover className="menu-popover" placement="bottom end">
-          <Menu className="menu-lista" aria-label={t.titulo} onAction={(k) => void escolher(String(k))}>
-            <MenuSection className="menu-secao" aria-label={t.titulo}>
-              {opcoes.map((o) => <MenuItem key={o.id} id={o.id} className="menu-item">{o.nome}</MenuItem>)}
-            </MenuSection>
-            {google && conectoresDisponiveis() && (
-              <MenuSection className="menu-secao" aria-label={tg.grupo}>
-                <Header className="menu-cabecalho">{tg.grupo}</Header>
-                <MenuItem id="g:drive" className="menu-item">{tg.drive}</MenuItem>
-                {google.word && <MenuItem id="g:docs" className="menu-item">{tg.docs}</MenuItem>}
-                <MenuItem id="g:classroom" className="menu-item">{tg.classroom}</MenuItem>
-              </MenuSection>
-            )}
-          </Menu>
-        </Popover>
-      </MenuTrigger>
       <Janela titulo={tg.salvoTitulo} aberta={!!noDrive} aoFechar={() => setNoDrive(null)} pequena>
         <p>{noDrive ? tg.salvoTexto(noDrive.nome) : ""}</p>
         <div className="janela-acoes">
@@ -134,4 +120,5 @@ export function MenuEnviar({ opcoes, aoEscolher, google }: {
       </Janela>
     </>
   );
+  return { itens, escolher: (id: string) => void escolher(id), ocupado, janelas };
 }

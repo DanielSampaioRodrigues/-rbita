@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { encaixePadrao, FOLGA_PAGINA, larguraDaPagina, paginaAoSoltar, paginaNaPosicao } from "./visor";
+import { FOLGA_PAGINA, larguraDaPagina, LARGURA_MAXIMA, paginaAoSoltar, paginaNaPosicao } from "./visor";
 
 const FOLGA = FOLGA_PAGINA * 2;
 
@@ -13,15 +13,9 @@ describe("visor do caderno", () => {
     // Deitado (1180 × 700): cabe pela altura.
     const deitado = larguraDaPagina({ largura: 1180, altura: 700 }, A4, "pagina", false);
     expect(deitado * (A4.altura / A4.largura)).toBeLessThanOrEqual(700 - FOLGA);
-    // "largura" usa a largura inteira.
-    expect(larguraDaPagina({ largura: 820, altura: 1000 }, A4, "largura", false)).toBe(820 - FOLGA);
-  });
-
-  it("quem ainda não escolheu: toque e tela em pé começam na largura toda; computador deitado, na página inteira", () => {
-    expect(encaixePadrao(true, 834, 1194)).toBe("largura");
-    expect(encaixePadrao(true, 1194, 834)).toBe("largura");
-    expect(encaixePadrao(false, 900, 1400)).toBe("largura");
-    expect(encaixePadrao(false, 1366, 768)).toBe("pagina");
+    // "largura" vai de ponta a ponta, e em tela muito larga para no limite.
+    expect(larguraDaPagina({ largura: 820, altura: 1000 }, A4, "largura", false)).toBe(820);
+    expect(larguraDaPagina({ largura: 2400, altura: 1300 }, A4, "largura", false)).toBe(LARGURA_MAXIMA);
   });
 
   it("rolagem lateral sempre cabe na altura", () => {

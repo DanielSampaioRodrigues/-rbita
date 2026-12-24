@@ -1,4 +1,154 @@
-/* Caderno, quadro infinito e documento no desenho leve. */
+/* Caderno, quadro infinito e documento no desenho leve: a tela inteira é o papel, e as
+   ferramentas ficam na margem, como as anotações de quem estuda.
+   --cad-papel é a cor da folha (o caderno acerta em Caderno.tsx quando a letra do app continua
+   fácil de ler sobre ela); sem isso, é o fundo do app. */
+
+/* ---------- A tela: alto, margem e folha ---------- */
+.caderno-tela, .documento-tela { --cad-papel: var(--cor-fundo); --cad-fio: color-mix(in srgb, var(--cor-texto) 15%, var(--cad-papel)); position: relative; display: flex; flex-direction: column; height: 100%; background: var(--cad-papel); }
+.moldura.imersivo:has(.caderno-tela, .documento-tela) .imersivo-menu { display: none; }
+.cad-alto { flex: none; display: flex; align-items: center; gap: 6px; height: 54px; padding-right: 12px; background: var(--cad-papel); }
+.cad-voltar { margin: 0 13px; }
+.cad-ic { width: 27px; height: 27px; display: block; overflow: visible; }
+.cad-b { flex: none; width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border: none; border-radius: 10px; background: none; color: var(--cor-texto); cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.cad-b:hover:not(:disabled):not(.ativo) { background: color-mix(in srgb, var(--cor-texto) 6%, transparent); }
+.cad-b:disabled { opacity: 0.32; cursor: default; }
+.cad-b[aria-expanded="true"] { background: color-mix(in srgb, var(--cor-texto) 9%, transparent); }
+:is(.cad-b, .cad-tinta, .cad-linha, .cad-onde, .cad-volta, .cad-dica-ok, .cad-balao button, .caderno-aba button):focus-visible { outline: 2px solid var(--cor-foco); outline-offset: 1px; border-radius: 8px; }
+.cad-onde { flex: none; min-height: 44px; padding: 0 10px; border: none; background: none; color: var(--cor-texto-suave); font: inherit; white-space: nowrap; cursor: pointer; font-variant-numeric: tabular-nums; }
+.cad-onde b { color: var(--cor-texto); }
+.cad-onde:hover { color: var(--cor-texto); }
+.cad-onde .marca { display: inline-block; width: 20px; height: 20px; margin-right: 4px; vertical-align: -4px; color: var(--cor-texto); }
+
+/* Os cadernos abertos: texto, com o risco de tinta embaixo do atual. */
+.caderno-abas { flex: 1 1 0; min-width: 0; display: flex; align-items: center; gap: 24px; padding: 0 12px; overflow-x: auto; scrollbar-width: none; }
+.caderno-abas::-webkit-scrollbar { display: none; }
+.caderno-aba { flex: 0 0 auto; display: inline-flex; align-items: center; color: var(--cor-texto-suave); }
+.caderno-aba-nome { position: relative; min-height: 46px; padding: 0; border: none; background: none; color: inherit; font: inherit; font-size: 1.06rem; cursor: pointer; }
+.caderno-aba-texto { display: block; max-width: min(17rem, 44vw); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.caderno-aba:not(.atual) .caderno-aba-nome:hover { color: var(--cor-texto); }
+.caderno-aba.atual .caderno-aba-nome { color: var(--cor-texto); font-weight: 700; cursor: default; }
+.caderno-aba.atual .caderno-aba-nome::after { content: ""; position: absolute; inset: auto 0 3px; height: 5px; background: currentColor; clip-path: var(--pincel); }
+.caderno-aba-fechar { flex: none; width: 34px; height: 44px; display: grid; place-items: center; margin-left: 4px; padding: 0; border: none; background: none; color: var(--cor-texto-suave); cursor: pointer; }
+.caderno-aba-fechar .cad-ic { width: 16px; height: 16px; }
+.caderno-aba-fechar:hover { color: var(--cor-texto); }
+
+/* A margem, com o fio vermelho que separa as ferramentas da folha. */
+.caderno-miolo { position: relative; flex: 1; display: flex; min-height: 0; min-width: 0; }
+.caderno-miolo.pos-esquerda { flex-direction: row-reverse; }
+.caderno-miolo.pos-direita { flex-direction: row; }
+.caderno-miolo.pos-baixo { flex-direction: column; }
+.caderno-miolo.pos-cima { flex-direction: column-reverse; }
+.caderno-miolo > :is(.caderno-area, .documento-area) { flex: 1; min-height: 0; min-width: 0; }
+.cad-margem { flex: none; display: flex; align-items: center; gap: 2px; background: var(--cad-papel); overflow: auto; scrollbar-width: none; --cad-vermelho: color-mix(in srgb, var(--p-barro, #a5563c) 42%, var(--cad-papel)); }
+.cad-margem::-webkit-scrollbar { display: none; }
+.cad-margem:is(.esquerda, .direita) { flex-direction: column; width: 70px; padding: 8px 0 max(10px, env(safe-area-inset-bottom)); }
+.cad-margem.esquerda { border-right: 1.5px solid var(--cad-vermelho); }
+.cad-margem.direita { border-left: 1.5px solid var(--cad-vermelho); }
+.cad-margem:is(.baixo, .cima) { min-height: 58px; padding: 0 max(8px, env(safe-area-inset-left)); }
+.cad-margem.baixo { border-top: 1.5px solid var(--cad-vermelho); padding-bottom: env(safe-area-inset-bottom); }
+.cad-margem.cima { border-bottom: 1.5px solid var(--cad-vermelho); }
+.cad-folga { flex: 0 1 20px; }
+.cad-folga.fim { flex: 1 1 8px; }
+/* A ferramenta em uso: uma mancha de tinta atrás do traço. */
+.cad-margem .cad-b.ativo { background: color-mix(in srgb, var(--cor-texto) 9%, var(--cad-papel)); border-radius: 47% 53% 44% 56% / 55% 46% 54% 45%; }
+.cad-margem .cad-b.ativo .mancha, .cad-linha.ligada .mancha, .cad-escolhas [aria-checked="true"] .mancha { opacity: 1; }
+.cad-tinta { flex: none; width: 44px; height: 42px; display: grid; place-items: center; padding: 0; border: none; background: none; cursor: pointer; touch-action: manipulation; }
+.cad-tinta svg { width: 25px; height: 25px; overflow: visible; }
+.cad-tinta path { stroke: color-mix(in srgb, var(--cor-texto) 28%, transparent); stroke-width: 1.2; }
+.cad-tinta[aria-pressed="true"] svg { width: 34px; height: 34px; }
+.cad-tinta[aria-pressed="true"] path { stroke: var(--cor-texto); stroke-width: 1.6; }
+
+/* Só a folha: um botão no canto traz as ferramentas de volta. */
+.cad-volta { position: absolute; top: max(8px, env(safe-area-inset-top)); left: 8px; z-index: 8; width: 48px; height: 48px; border-radius: 50%; background: var(--cad-papel); border: 1px solid var(--cad-fio); }
+.lado-direita .cad-volta { left: auto; right: 8px; }
+.cad-dica { position: absolute; z-index: 7; left: 84px; bottom: 18px; display: flex; align-items: center; gap: 16px; max-width: min(28rem, calc(100% - 100px)); padding: 12px 16px; border: 1px solid var(--cad-fio); border-radius: 14px; background: var(--cor-superficie); color: var(--cor-texto); }
+.lado-direita .cad-dica { left: auto; right: 84px; }
+:is(.lado-baixo, .lado-cima) .cad-dica { left: 14px; bottom: 74px; max-width: calc(100% - 28px); }
+.lado-cima .cad-dica { bottom: 18px; }
+.cad-dica p { margin: 0; line-height: 1.4; }
+.cad-dica-ok { flex: none; min-height: 44px; padding: 0 4px; border: none; background: none; color: var(--cor-texto); font: inherit; font-weight: 700; cursor: pointer; }
+
+/* ---------- A folha ---------- */
+.caderno-palco { position: relative; flex: 1; min-width: 0; min-height: 0; display: flex; }
+.caderno-palco[hidden] { display: none; }
+.caderno-tela .caderno-rolagem { background: var(--cad-papel); padding: 0; gap: 1px; scrollbar-width: thin; scrollbar-color: var(--cad-fio) transparent; }
+.caderno-tela .caderno-folha-area { border: none; border-radius: 0; box-shadow: 0 1px 0 var(--cad-fio); }
+.caderno-tela .caderno-rolagem.solta .caderno-folha-area { box-shadow: 0 0 0 1px var(--cad-fio); }
+.caderno-tela .caderno-puxar-vazia { color: var(--cor-texto-suave); }
+.caderno-tela .caderno-fantasma { border: none; border-top: 1px solid var(--cad-fio); border-radius: 0; background: none; color: var(--cor-texto-suave); }
+.caderno-tela .caderno-fantasma[data-pronto="1"] { color: var(--cor-texto); }
+
+/* ---------- O balão: um por vez, ao lado do que foi tocado ---------- */
+.cad-balao { position: absolute; z-index: 9; box-sizing: border-box; min-width: 16rem; max-width: min(23rem, calc(100% - 16px)); max-height: calc(100% - 16px); overflow-y: auto; overscroll-behavior: contain; padding: 16px; border: 1px solid var(--cor-borda); border-radius: 14px; background: var(--cor-superficie); color: var(--cor-texto); }
+.cad-balao h2 { margin: 16px 0 8px; font-family: var(--fonte-titulo); font-size: 1.18rem; line-height: 1.1; }
+.cad-balao > h2:first-child { margin-top: 0; }
+.cad-ajuda { margin: 10px 0 0; color: var(--cor-texto-suave); font-size: 0.94rem; }
+.cad-lista { display: grid; }
+.cad-lista:not(:first-child):not(h2 + *) { margin-top: 12px; border-top: 1px solid var(--cor-borda); }
+.cad-linha { width: 100%; min-height: 47px; display: flex; align-items: center; gap: 14px; padding: 5px 0; border: none; border-top: 1px solid var(--cor-borda); background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; touch-action: manipulation; }
+.cad-lista > .cad-linha:first-child { border-top: none; }
+.cad-linha .cad-ic { flex: none; width: 24px; height: 24px; }
+.cad-linha > span:not(.cad-linha-sim) { flex: 1; min-width: 0; }
+.cad-linha small { display: block; color: var(--cor-texto-suave); font-size: 0.88rem; line-height: 1.25; }
+.cad-linha:disabled { opacity: 0.4; cursor: default; }
+.cad-linha:hover:not(:disabled) > span:first-of-type { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.cad-linha:hover small { text-decoration: none; }
+.cad-linha.ligada { font-weight: 700; }
+.cad-linha.ligada small { font-weight: 400; }
+.cad-linha-sim { flex: none; color: var(--cor-texto-suave); font-size: 0.88rem; font-weight: 400; }
+.cad-escolhas { display: grid; grid-template-columns: repeat(auto-fit, minmax(76px, 1fr)); gap: 4px; }
+.cad-escolhas button { display: grid; justify-items: center; align-content: center; gap: 4px; min-height: 70px; padding: 8px 5px; border: none; border-radius: 10px; background: none; color: var(--cor-texto-suave); font: inherit; font-size: 0.92rem; line-height: 1.2; text-align: center; cursor: pointer; }
+.cad-escolhas button:hover { color: var(--cor-texto); }
+.cad-escolhas [aria-checked="true"], .cad-formas [aria-checked="true"], .cad-grossuras [aria-checked="true"] { background: var(--cor-superficie-alternativa); color: var(--cor-texto); font-weight: 700; }
+.cad-escolhas .cad-ic { width: 32px; height: 32px; }
+/* A amostra fica sobre papel branco: é como a tinta sai na folha, com qualquer tema. */
+.cad-amostra { width: 68px; height: 30px; padding: 2px; border-radius: 6px; background: #fff; overflow: hidden; }
+.cad-grossuras, .cad-formas { display: flex; flex-wrap: wrap; gap: 4px; }
+:is(.cad-grossuras, .cad-formas) button { width: 62px; height: 44px; display: grid; place-items: center; padding: 0; border: none; border-radius: 10px; background: none; color: var(--cor-texto); cursor: pointer; }
+.cad-formas button { width: 44px; color: var(--cor-texto-suave); }
+.cad-grossuras svg { width: 46px; height: 20px; overflow: visible; }
+.cad-tintas { display: flex; flex-wrap: wrap; margin-inline: -8px; }
+.cad-outra-cor { border-top: none; min-height: 44px; }
+.cad-outra-cor input { flex: none; width: 34px; height: 34px; padding: 0; border: 1px solid var(--cor-borda-controle); border-radius: 8px; background: none; cursor: pointer; }
+.cad-balao .caderno-pinceis { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 8px; }
+.cad-zoom { display: flex; align-items: center; gap: 6px; }
+.cad-zoom > button:not(.cad-b) { min-width: 4.2rem; min-height: 44px; border: none; background: none; color: inherit; font: inherit; font-variant-numeric: tabular-nums; cursor: pointer; }
+.cad-minis { display: grid; grid-template-columns: repeat(3, 92px); gap: 12px; margin-bottom: 4px; }
+.cad-minis button { display: grid; gap: 4px; padding: 0; border: none; background: none; color: var(--cor-texto-suave); font: inherit; font-size: 0.88rem; text-align: center; cursor: pointer; }
+.cad-minis button > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cad-minis .caderno-mini { max-height: 132px; overflow: hidden; border-radius: 3px; box-shadow: 0 0 0 1px var(--cor-borda); }
+.cad-minis [aria-current] { color: var(--cor-texto); font-weight: 700; }
+.cad-minis [aria-current] .caderno-mini { box-shadow: 0 0 0 2px var(--cor-texto); }
+
+/* ---------- A formatação do texto: fixa no alto da página de texto, solta perto da caixa ---------- */
+.cad-tira { position: absolute; z-index: 5; }
+.cad-tira:not(.fixa, .solta) { display: none; }
+.cad-tira.fixa { position: absolute; inset: 0 0 auto; padding: 4px 12px; border-bottom: 1px solid var(--cad-fio); background: var(--cad-papel); }
+.cad-tira.solta { max-width: calc(100% - 12px); padding: 4px 8px; border: 1px solid var(--cor-borda); border-radius: 14px; background: var(--cor-superficie); }
+.cad-tira:has(.cad-tira-slot:empty) { display: none; }
+
+/* ---------- Apresentar: só a página; os controles ficam apagados até a pessoa chegar perto ---------- */
+.caderno-tela.apresentando .caderno-rolagem { background: #000; }
+.caderno-apresentar-barra { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); z-index: 6; display: inline-flex; align-items: center; gap: 4px; padding: 4px 8px; border-radius: 999px; background: rgb(18 21 28 / 0.86); color: #f3f4f6; opacity: 0.35; transition: opacity 0.2s; }
+.caderno-apresentar-barra:hover, .caderno-apresentar-barra:focus-within { opacity: 1; }
+@media (hover: none) { .caderno-apresentar-barra { opacity: 0.8; } }
+.caderno-apresentar-barra .botao-icone { width: 44px; height: 44px; border-radius: 50%; border-color: transparent; background: none; color: #f3f4f6; }
+.caderno-apresentar-barra .botao-icone.ativo { background: rgb(255 255 255 / 0.22); }
+.caderno-apresentar-barra .botao-icone[data-disabled] { opacity: 0.35; }
+.caderno-apresentar-barra .botao { background: none; color: #f3f4f6; border-color: rgb(255 255 255 / 0.4); }
+.caderno-apresentar-num { padding: 0 0.3rem; font-size: 0.9rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+@media (max-width: 640px) {
+  .cad-alto { height: 52px; padding-right: 6px; gap: 0; }
+  .cad-voltar { margin: 0 2px 0 4px; }
+  .so-largo { display: none; }
+  .caderno-abas { gap: 18px; padding: 0 6px; }
+  .cad-margem { justify-content: space-between; gap: 0; padding-inline: max(4px, env(safe-area-inset-left)); }
+  .cad-margem :is(.cad-b, .cad-tinta) { flex: 1 1 0; min-width: 0; max-width: 48px; }
+  .cad-margem .cad-folga { display: none; }
+  .cad-dica { flex-wrap: wrap; gap: 4px 16px; }
+}
+
 
 /* ---------- Formatar em ABNT ou APA ---------- */
 .formatar { gap: var(--espaco-4); }

@@ -8,7 +8,7 @@ import { AvisoSincronia } from "../sincronia/AvisoSincronia";
 import { textos } from "../textos/pt-BR";
 import { CampoUnico } from "./CampoUnico";
 import type { Coisa } from "./coisas";
-import { useImersivo } from "./Imersivo";
+import { ABRIR_MENU, useImersivo } from "./Imersivo";
 import { Astro, ICONES, Nanquim, type Secao } from "./secoes";
 import { Serra } from "./Serra";
 
@@ -51,7 +51,12 @@ export function Moldura({ secao, tela, aoEscolherSecao, aoMais, aoCapturar, aoAb
   const atual: Secao | "mais" = tela ? "mais" : naBarra.includes(alvo) ? alvo : "mais";
 
   // No caderno aberto a trilha some (a folha precisa do espaço) e volta por um botão, por cima.
-  useEffect(() => { if (!imersivo) setMenuAberto(false); }, [imersivo]);
+  useEffect(() => {
+    if (!imersivo) { setMenuAberto(false); return; }
+    const abrir = () => setMenuAberto(true);
+    window.addEventListener(ABRIR_MENU, abrir);
+    return () => window.removeEventListener(ABRIR_MENU, abrir);
+  }, [imersivo]);
   useEffect(() => {
     if (!menuAberto) return;
     const aoTeclar = (e: KeyboardEvent) => e.key === "Escape" && setMenuAberto(false);

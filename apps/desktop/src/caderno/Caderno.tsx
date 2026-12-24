@@ -5,7 +5,7 @@ import { createRoot } from "react-dom/client";
 import { closestCenter, DndContext, KeyboardSensor, PointerSensor, TouchSensor, useSensor, useSensors, type DragEndEvent } from "@dnd-kit/core";
 import { rectSortingStrategy, SortableContext, sortableKeyboardCoordinates, useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { Button, Dialog, DialogTrigger, Form, Label, Menu, MenuItem, MenuTrigger, Popover, Radio, RadioGroup } from "react-aria-components";
+import { Button, Form, Label, Menu, MenuItem, MenuTrigger, Popover, Radio, RadioGroup } from "react-aria-components";
 import { EditorContent, useEditor } from "@tiptap/react";
 import { apagarComRabisco, ehRabisco, caminhoDeForma, reconhecerForma, cenaVazia, desenhoDeTraco, MODELOS_PINCEL, novaSemente, elementoDentro, escalar, FERRAMENTAS, formaAtingida, fragmentosAoApagar, lerCena, limitesDe, MODELOS_PAPEL, papelDataUri, papelPadrao, rotacionar, serializarCena, TAMANHOS, TIPOS_FORMA, transladar, type AlinharTexto, type Cena, type CoresPapel, type Elemento, type Ferramenta, type Forma, type Imagem, type ModeloPapel, type ModeloPincel, type Papel, type Ponto, type Ponto2, type Texto, type TipoForma, type Traco } from "@orbita/caderno";
 import { agrupar, ajustarConectores, desagrupar, elementoNoPonto, expandirGrupos, idsNoRetangulo, imagemAtingida, limitesDoElemento, moverUmNivel, objetoNoPonto, ordenarTudo, soltarSetasMovidas, temGrupo, type MedidaTexto } from "./edicao";
@@ -15,7 +15,7 @@ import { comporSeparado, encaixar, lerAlfabeto, podeEscrever } from "./alfabeto"
 import { lerAssuntos, ligarAssunto } from "../academico/assuntos";
 import { EscolherMateria } from "../academico/EscolherMateria";
 import { pegarPedido } from "../app/abrirDepois";
-import { ICONES_FORMA, IconeAgrupar, IconeAlca, IconeLaser, IconeCadeado, IconeCadeadoAberto, IconeCursor, IconeDesagrupar, IconeNivelFrente, IconeNivelTras, IconeSeta, IconeTudoFrente, IconeTudoTras } from "./iconesCaderno";
+import { ICONES_FORMA, IconeAgrupar, IconeAlca, IconeLaser, IconeDesagrupar, IconeNivelFrente, IconeNivelTras, IconeSeta, IconeTudoFrente, IconeTudoTras } from "./iconesCaderno";
 import { api, CORES_ETIQUETA, type Capa, type Caderno, type EstadoIa, type PaginaCaderno, type PastaCaderno } from "../api";
 import { reduzirImagem } from "../fundo";
 import { useReescrever } from "../ia/Reescrever";
@@ -25,7 +25,7 @@ import { Aviso, Campo } from "../componentes/Campo";
 import { Interruptor } from "../componentes/Interruptor";
 import { Confirmar, Janela } from "../componentes/Janela";
 import { Segmentado } from "../componentes/Segmentado";
-import { Bold, Bookmark, Check, ChevronDown, Eye, FilePlus, FileText, FileUp, GripVertical, MoreHorizontal, ChevronLeft, ChevronRight, Eraser, FolderPlus, Highlighter, ImagePlus, Lasso, LayoutGrid, Pencil, PenLine, Plus, Redo2, Ruler, Shapes, SlidersHorizontal, PainelLateral as IconePainel, Sparkles, Trash2, Type, Undo2, Wand2, X } from "../icones";
+import { Bold, Bookmark, FileText, FileUp, GripVertical, MoreHorizontal, ChevronLeft, ChevronRight, FolderPlus, ImagePlus, LayoutGrid, Pencil, PenLine, Plus, Ruler, Sparkles, Trash2 } from "../icones";
 import { ADESIVOS, CAPAS_ARTE, urlAdesivo, urlCapaArte } from "./galeria";
 import { RenderCapaCena } from "./CapaEditor";
 import { CORES_LINHA, CORES_PAPEL, SeletorCor } from "./SeletorCor";
@@ -49,23 +49,31 @@ import { ehImagem, ehPdf, MAXIMO_PAGINAS, nomeSemExtensao, ordensEntre, tamanhoI
 import { CamadaCorrecao, type MarcaEscrita } from "./CorrecaoEscrita";
 import { imagemComCaixas, palavrasDaPagina } from "./escrita";
 import { cenaParaGuardar, copiarElementos, guardarNaBiblioteca, normalizarObjetos, type DadosBiblioteca, type ItemBiblioteca } from "./biblioteca";
-import { MenuEnviar, type ArquivoPronto } from "../exportar/MenuEnviar";
+import { useEnviar, type ArquivoPronto } from "../exportar/MenuEnviar";
 import { nomeDeArquivo } from "../exportar/entregar";
 import { medir, type PaginaMedida } from "../exportar/medir";
 import { useTemaCaderno } from "./temaCaderno";
 import { FitaTexto } from "./editor/Fita";
 import { extensoesBase } from "./editor/extensoes";
 import { acaoDoGesto, criarDetectorDeToques, type AcaoGesto } from "./gestos";
-import { encaixePadrao, FOLGA_PAGINA, larguraDaPagina, paginaAoSoltar, paginaNaPosicao, type Encaixe } from "./visor";
+import { comPasso, paginaDoPasso, type Historia } from "./historia";
+import { gravarOnde, lerOnde, type OndeParou } from "./onde";
+import { ENCAIXE_PADRAO, larguraDaPagina, paginaAoSoltar, paginaNaPosicao, type Encaixe } from "./visor";
 import { CAPA_NA_PAGINA, capaJaDecidida, capaNaPagina, SEM_CAPA, cenaDaCapaAntiga, lerCenaCapa, temCapaCena, tituloDaCapa } from "./capa";
 import { FONTES } from "../preferencias";
 import { avisarMudanca, useMudancas } from "../dados";
-import { CORES_PASTA, corContraste, IconePasta, NOMES_COR_PASTA } from "../componentes/Pasta3D";
-import { useEntrarImersivo } from "../app/Imersivo";
+import { contraste } from "@orbita/temas";
+import { CORES_PASTA, IconePasta, NOMES_COR_PASTA } from "../componentes/Pasta3D";
+import { ABRIR_MENU, useEntrarImersivo } from "../app/Imersivo";
 import { useRecado } from "../app/Recado";
+import { Nanquim } from "../app/secoes";
+import { Balao, BotaoCad, EscolhasBalao, Gota, Grossuras, LADOS_MARGEM, LinhaBalao, nomeDaCor, Tintas, useBalao, useTelaEstreita, type LadoMargem } from "./Margem";
+import { DESENHO_ESCRITA, MargemCaderno, type QualBalao } from "./MargemCaderno";
+import { comCor, ehEscrita, ESCRITAS, FORMAS, gravarPref, gravarTintas, grupoDe, lerPref, lerTintas, type Escrita, type FerramentaUI, type ModoBorracha } from "./ferramentas";
 import { textos } from "../textos/pt-BR";
 
 const t = textos.caderno;
+const tm = t.margem;
 const mensagem = (e: unknown) => (e instanceof Error ? e.message : String(e));
 
 /** Capas prontas da galeria (gradientes). Ids guardados no dado do caderno. */
@@ -602,30 +610,11 @@ function lerFavoritos(): string[] {
   return CORES_PADRAO;
 }
 
-type PosBarra = "baixo" | "cima" | "direita" | "esquerda";
-const POS_BARRA: PosBarra[] = ["baixo", "cima", "direita", "esquerda"];
-
-/** Preferências do caderno no armazenamento local (sem quebrar se faltar). */
-function lerPref(chave: string): string | null {
-  try { return localStorage.getItem(chave); } catch { return null; }
-}
-function gravarPref(chave: string, valor: string) {
-  try { localStorage.setItem(chave, valor); } catch { /* ignora */ }
-}
 /** Limites do zoom das páginas (pinça com dois dedos ou Ctrl + roda). */
 const ZOOM_MIN = 0.5, ZOOM_MAX = 4;
 /** No quadro infinito dá para afastar mais, para ver o quadro inteiro. */
 const ZOOM_MIN_INFINITO = 0.15;
 const limitarZoom = (z: number) => Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, z));
-
-function lerCorBarra(): string {
-  try { const s = localStorage.getItem("caderno-cor-barra"); if (s && /^#[0-9a-fA-F]{6}$/.test(s)) return s; } catch { /* padrão */ }
-  return "";
-}
-
-/** Ferramentas da barra: as de traço (do motor) mais texto, nota adesiva,
- *  formas, seta, o laço e a seleção (cursor). */
-type FerramentaUI = Ferramenta | "texto" | "nota" | "forma" | "seta" | "laco" | "selecao" | "laser";
 
 /** O que foi copiado no caderno (Ctrl+C): fica no Órbita, para colar em qualquer página. */
 let areaDeCopia: { els: Elemento[]; pid: string; colagens: number; texto?: string; tamanho?: number } | null = null;
@@ -712,10 +701,6 @@ function lerEspessuras(): Record<string, number[]> {
   return { ...ESPESSURAS_PADRAO, forma: ESPESSURAS_FORMA };
 }
 const FERRAMENTAS_TRACO: FerramentaUI[] = ["caneta", "lapis", "pincel", "marcatexto", "borracha"];
-/** Modo da borracha: come só o pedaço tocado, ou apaga o objeto inteiro. */
-type ModoBorracha = "pedaco" | "objeto";
-/** Formas oferecidas na barra (a seta virou ferramenta própria). */
-const FORMAS_BARRA = ["retangulo", "elipse", "triangulo", "reta", "losango", "estrela"] as const;
 /** Cores pastel das notas adesivas (a primeira é o padrão). */
 const FUNDOS_NOTA = ["#fff3b0", "#ffd6e0", "#d9f2d0", "#cfe8ff", "#e6d9ff", "#ffe0c2"];
 
@@ -948,9 +933,7 @@ function CadernoAberto({ caderno, abas, aoTrocar, aoFecharAba, aoFechar }: { cad
   const [zoom, setZoom] = useState(1);
   const [encaixe, setEncaixe] = useState<Encaixe>(() => {
     const v = lerPref("caderno-encaixe");
-    if (v === "largura" || v === "pagina") return v;
-    // Sem escolha guardada: no tablet, no celular e em tela em pé, a folha ocupa a largura toda (sobra menos tela vazia).
-    return encaixePadrao(ehTabletOuCelular(), window.innerWidth, window.innerHeight);
+    return v === "largura" || v === "pagina" ? v : ENCAIXE_PADRAO;
   });
   const mudarEncaixe = (v: Encaixe) => { setEncaixe(v); gravarPref("caderno-encaixe", v); };
   const [gestosLigados, setGestosLigados] = useState(() => lerPref("caderno-gestos") !== "0");
@@ -1014,7 +997,14 @@ function CadernoAberto({ caderno, abas, aoTrocar, aoFecharAba, aoFechar }: { cad
   const [selIds, setSelIds] = useState<string[]>([]);
   const [selPid, setSelPid] = useState("");
   const limparSelecao = () => { setSelIds([]); setSelPid(""); };
-  const [cor, setCor] = useState(CORES_PADRAO[0]);
+  // Três tintas à mão na margem. O marca-texto tem as dele, para não sair preto por cima da escrita.
+  const [tintasCaneta, setTintasCaneta] = useState(() => lerTintas("tinta"));
+  const [tintasMarca, setTintasMarca] = useState(() => lerTintas("marca"));
+  const ehMarca = ferramenta === "marcatexto";
+  const tintas = ehMarca ? tintasMarca : tintasCaneta;
+  // Enquanto a pessoa arrasta no seletor de cor, só a prévia muda.
+  const [corPrevia, setCorPrevia] = useState<string | null>(null);
+  const cor = corPrevia ?? tintas.cores[tintas.atual];
   const [favoritos, setFavoritos] = useState<string[]>(lerFavoritos);
   // "Escrever só com a caneta" (rejeição da palma): com ela ligada, o dedo
   // nunca risca — um dedo rola, dois dedos fazem pinça. Liga sozinha na
@@ -1041,7 +1031,10 @@ function CadernoAberto({ caderno, abas, aoTrocar, aoFecharAba, aoFechar }: { cad
   // Dois dedos na tela (pinça) ou mais: ninguém desenha até todos saírem.
   const multiToque = useRef(false);
   const usarCor = (c: string) => {
-    setCor(c);
+    setCorPrevia(null);
+    const novas = comCor(tintas, c);
+    (ehMarca ? setTintasMarca : setTintasCaneta)(novas);
+    gravarTintas(ehMarca ? "marca" : "tinta", novas);
     setFavoritos((f) => {
       if (f.includes(c)) return f;
       const novo = [c, ...f].slice(0, 14);
@@ -1068,39 +1061,30 @@ function CadernoAberto({ caderno, abas, aoTrocar, aoFecharAba, aoFechar }: { cad
   const antesDaBorracha = useRef<FerramentaUI>("caneta");
   // A última ferramenta de escrever (caneta, lápis, pincel ou marca-texto): o botão de escrita da barra volta para ela.
   const [ultimaEscrita, setUltimaEscrita] = useState<Escrita>(() => { const v = lerPref("caderno-escrita") as Escrita; return ESCRITAS.includes(v) ? v : "caneta"; });
+  const [ultimaSelecao, setUltimaSelecao] = useState<"laco" | "selecao">(() => (lerPref("caderno-selecionar") === "selecao" ? "selecao" : "laco"));
   const escolherFerramenta = (f: FerramentaUI) => {
     if (f === "borracha" && ferramenta !== "borracha") antesDaBorracha.current = ferramenta;
+    if (f === "laco" || f === "selecao") { setUltimaSelecao(f); gravarPref("caderno-selecionar", f); }
     if (ehEscrita(f) && f !== ultimaEscrita) { setUltimaEscrita(f); gravarPref("caderno-escrita", f); }
     setFerramenta(f);
   };
   const [ajustando, setAjustando] = useState<FerramentaUI | null>(null);
-  const [posBarra, setPosBarra] = useState<PosBarra>(() => {
-    try { const p = localStorage.getItem("caderno-pos-barra") as PosBarra; if (p && POS_BARRA.includes(p)) return p; } catch { /* padrão */ }
-    return "baixo";
-  });
-  const mudarPosBarra = (p: PosBarra) => { setPosBarra(p); gravarPref("caderno-pos-barra", p); };
-  const ciclarBarra = () => mudarPosBarra(POS_BARRA[(POS_BARRA.indexOf(posBarra) + 1) % POS_BARRA.length]);
-  const mioloRef = useRef<HTMLDivElement>(null);
-  // Painel de opções da ferramenta (flutua ao lado da barra). Abre ao escolher
-  // a ferramenta; tocar de novo nela fecha e abre.
-  const [painelFerr, setPainelFerr] = useState(true);
-  // Dica da primeira vez (alça e ▸), lembrada depois do "Entendi".
-  const [dicaBarra, setDicaBarra] = useState(() => lerPref("caderno-dica-barra") !== "1");
-  const fecharDicaBarra = () => { setDicaBarra(false); gravarPref("caderno-dica-barra", "1"); };
+  // As ferramentas ficam na margem da folha. A pessoa escolhe o lado; no celular, sempre no pé.
+  const estreita = useTelaEstreita();
+  const [ladoEscolhido, setLadoEscolhido] = useState<LadoMargem>(() => { const v = lerPref("caderno-lado") as LadoMargem; return LADOS_MARGEM.includes(v) ? v : "esquerda"; });
+  const mudarLado = (l: LadoMargem) => { setLadoEscolhido(l); gravarPref("caderno-lado", l); };
+  const lado: LadoMargem = estreita ? "baixo" : ladoEscolhido;
+  // Um balão por vez, ao lado do que foi tocado.
+  const { aberto: balao, abrir: abrirBalao, fechar: fecharBalao } = useBalao<QualBalao>();
+  // Dica da primeira vez, lembrada depois do "Entendi" (ou de abrir o primeiro balão).
+  const [dicaMargem, setDicaMargem] = useState(() => lerPref("caderno-dica-margem") !== "1");
+  const fecharDica = () => { setDicaMargem(false); gravarPref("caderno-dica-margem", "1"); };
   // Modelo do pincel (redondo, giz, spray...).
   const [modeloPincel, setModeloPincel] = useState<ModeloPincel>(() => {
     const v = lerPref("caderno-pincel-modelo");
     return v && (MODELOS_PINCEL as string[]).includes(v) ? (v as ModeloPincel) : "redondo";
   });
   const mudarModeloPincel = (m: ModeloPincel) => { setModeloPincel(m); gravarPref("caderno-pincel-modelo", m); };
-  const [corBarra, setCorBarra] = useState<string>(lerCorBarra);
-  const [corBarraAberta, setCorBarraAberta] = useState(false);
-  // O botão do menu do app mora fora do caderno, mas fica em cima da faixa: acompanha a cor dela.
-  useEffect(() => {
-    const raiz = document.documentElement;
-    if (corBarra) raiz.style.setProperty("--cad-menu-fg", corContraste(corBarra)); else raiz.style.removeProperty("--cad-menu-fg");
-    return () => { raiz.style.removeProperty("--cad-menu-fg"); };
-  }, [corBarra]);
   const [regua, setRegua] = useState<Regua | null>(null);
   const alternarRegua = () => setRegua((r) => {
     if (r) return null;
@@ -1108,10 +1092,6 @@ function CadernoAberto({ caderno, abas, aoTrocar, aoFecharAba, aoFechar }: { cad
     const m = medidaDe(pg?.tamanho ?? "a4");
     return { x1: m.largura * 0.12, y1: m.altura * 0.22, x2: m.largura * 0.88, y2: m.altura * 0.22, op: 0.5 };
   });
-  const mudarCorBarra = (c: string) => {
-    setCorBarra(c);
-    try { if (c) localStorage.setItem("caderno-cor-barra", c); else localStorage.removeItem("caderno-cor-barra"); } catch { /* ignora */ }
-  };
   const mudarAjuste = (f: Ferramenta, patch: Partial<AjusteTraco>) => {
     if (patch.tamanho != null && Math.abs(patch.tamanho - ajustes[f].tamanho) > 0.01) trocarEspessuraSalva(f, ajustes[f].tamanho, patch.tamanho);
     gravarAjuste(f, patch);
@@ -1134,15 +1114,20 @@ function CadernoAberto({ caderno, abas, aoTrocar, aoFecharAba, aoFechar }: { cad
   const [iaAberta, setIaAberta] = useState(false);
   const [adesivosAberto, setAdesivosAberto] = useState(false);
   useEffect(() => { api.estadoIa().then(setIa, () => {}); }, []);
-  const [historia, setHistoria] = useState<Record<string, { pilha: Cena[]; i: number }>>({});
+  const [historia, setHistoria] = useState<Record<string, Historia>>({});
+  const passoSeq = useRef(0);
   const carregadas = useRef<Set<string>>(new Set());
   const timers = useRef<Record<string, ReturnType<typeof setTimeout>>>({});
 
   const carregar = useCallback(async () => {
     try {
-      const pgs = await api.listarPaginasCaderno(caderno.id);
+      const primeira = !selIdRef.current;
+      const [pgs, onde] = await Promise.all([api.listarPaginasCaderno(caderno.id), primeira ? lerOnde() : Promise.resolve({} as Record<string, OndeParou>)]);
+      // Abre onde a pessoa parou; caderno novo abre na folha de escrever, não na capa.
+      const parou = pgs.find((p) => p.id === onde[caderno.id]?.pagina) ?? pgs.find((p) => !capaDaPagina(p)) ?? pgs[0];
+      if (primeira && parou && parou !== pgs[0]) rolarPara.current = parou.id;
       setPaginas(pgs);
-      setSelId((s) => (pgs.some((p) => p.id === s) ? s : pgs[0]?.id ?? ""));
+      setSelId((s) => (pgs.some((p) => p.id === s) ? s : parou?.id ?? ""));
     } catch (e) {
       setErro(mensagem(e));
     }
@@ -1172,6 +1157,15 @@ function CadernoAberto({ caderno, abas, aoTrocar, aoFecharAba, aoFechar }: { cad
     })();
   }, [paginas, caderno, carregar]);
 
+  // Guarda onde a pessoa está, para abrir ali da próxima vez.
+  useEffect(() => {
+    const n = paginas.findIndex((p) => p.id === selId) + 1;
+    if (!n) return;
+    const guardar = () => void gravarOnde(caderno.id, { pagina: selId, n, total: paginas.length, quando: Date.now() }).catch(() => {});
+    const id = setTimeout(guardar, 900);
+    return () => clearTimeout(id);
+  }, [selId, paginas, caderno.id]);
+
   // Carrega a cena (os traços) de cada página uma vez.
   useEffect(() => {
     let vivo = true;
@@ -1182,7 +1176,7 @@ function CadernoAberto({ caderno, abas, aoTrocar, aoFecharAba, aoFechar }: { cad
         if (!vivo) return;
         const c = lerCena(txt);
         setCenas((m) => ({ ...m, [p.id]: c }));
-        setHistoria((h) => ({ ...h, [p.id]: { pilha: [c], i: 0 } }));
+        setHistoria((h) => ({ ...h, [p.id]: { pilha: [c], vez: [0], i: 0 } }));
       }, () => carregadas.current.delete(p.id));
     }
     return () => { vivo = false; };
@@ -1205,12 +1199,7 @@ function CadernoAberto({ caderno, abas, aoTrocar, aoFecharAba, aoFechar }: { cad
   const mudarCena = (id: string, novaSo: Cena) => {
     const nova = comDocumento(id, novaSo);
     setCenas((m) => ({ ...m, [id]: nova }));
-    setHistoria((h) => {
-      const at = h[id] ?? { pilha: [cenaVazia()], i: 0 };
-      const pilha = [...at.pilha.slice(0, at.i + 1), nova];
-      const corte = Math.max(0, pilha.length - 50); // guarda até 50 passos
-      return { ...h, [id]: { pilha: pilha.slice(corte), i: pilha.length - 1 - corte } };
-    });
+    setHistoria((h) => ({ ...h, [id]: comPasso(h[id], nova, ++passoSeq.current) }));
     agendarSalvarCena(id, nova);
   };
   const aoDesenhar = (id: string, traco: Traco) => {
@@ -1277,12 +1266,9 @@ function CadernoAberto({ caderno, abas, aoTrocar, aoFecharAba, aoFechar }: { cad
   // terminar. Caixa deixada vazia some sozinha.
   const registrarCena = (pid: string, nova: Cena) =>
     setHistoria((h) => {
-      const at = h[pid] ?? { pilha: [cenaVazia()], i: 0 };
-      const topo = at.pilha[at.i];
+      const topo = h[pid]?.pilha[h[pid].i];
       if (topo && serializarCena(topo) === serializarCena(nova)) return h;
-      const pilha = [...at.pilha.slice(0, at.i + 1), nova];
-      const corte = Math.max(0, pilha.length - 50);
-      return { ...h, [pid]: { pilha: pilha.slice(corte), i: pilha.length - 1 - corte } };
+      return { ...h, [pid]: comPasso(h[pid], nova, ++passoSeq.current) };
     });
   const aoNovoTexto = (pid: string, x: number, y: number, nota = false, larguraArrastada?: number) => {
     // Com uma caixa aberta, tocar fora só confirma o texto (não abre outra).
@@ -1730,6 +1716,8 @@ function CadernoAberto({ caderno, abas, aoTrocar, aoFecharAba, aoFechar }: { cad
   const larguraNaTela = (pg: PaginaCaderno) => (infinito ? medidaDe(pg.tamanho).largura * zoom : larguraArea && alturaArea
     ? larguraDaPagina({ largura: larguraArea, altura: alturaArea }, medidaDe(pg.tamanho), lateral ? "pagina" : encaixeEf, lateral) * zoom
     : 0);
+  // Sobra tela dos lados (monitor largo, zoom menor): a folha ganha o fio em volta, senão só embaixo.
+  const folhaSolta = !infinito && !!sel && larguraNaTela(sel) < larguraArea - 2;
   const blocoNaTela = modoPagina && larguraArea && alturaArea ? { largura: larguraArea * zoom, altura: alturaArea * zoom } : null;
 
   // ---------- Quadro infinito ----------
@@ -1805,6 +1793,16 @@ function CadernoAberto({ caderno, abas, aoTrocar, aoFecharAba, aoFechar }: { cad
     if (!el || !b) return;
     if (lateral) el.scrollLeft = b.offsetLeft; else el.scrollTop = b.offsetTop;
   }, [larguraArea, alturaArea, paginando, lateral, encaixeEf]);
+
+  // Na largura toda, a folha muda de altura com a largura da tela (girou o iPad, abriu o painel):
+  // o trecho que estava no alto continua no alto.
+  const ancora = useRef<{ id: string; parte: number } | null>(null);
+  useLayoutEffect(() => {
+    if (paginandoRef.current || infinito || !larguraArea) return;
+    const el = area.current, a = ancora.current ?? { id: selIdRef.current, parte: 0 };
+    const b = el?.querySelector<HTMLElement>(`#pg-${a.id}`);
+    if (el && b) el.scrollTop = b.offsetTop + a.parte * b.offsetHeight;
+  }, [larguraArea, encaixeEf, infinito]);
 
   // Imagens: carrega os bytes do cofre (data URL) de cada imagem das cenas.
   useEffect(() => {
@@ -1954,18 +1952,22 @@ function CadernoAberto({ caderno, abas, aoTrocar, aoFecharAba, aoFechar }: { cad
     return () => document.removeEventListener("paste", aoColar);
   }, []);
 
-  const andar = (passo: number) => {
-    const h = historia[selId];
-    if (!h) return;
+  // Desfazer volta a última coisa feita, em qualquer página (e leva até ela, se não estiver à vista).
+  const paraDesfazer = paginaDoPasso(historia, -1);
+  const paraRefazer = paginaDoPasso(historia, 1);
+  const andar = (passo: -1 | 1) => {
+    const pid = passo < 0 ? paraDesfazer : paraRefazer;
+    const h = pid ? historia[pid] : undefined;
+    if (!pid || !h) return;
     const i = h.i + passo;
-    if (i < 0 || i >= h.pilha.length) return;
-    const nova = comDocumento(selId, h.pilha[i]);
-    setHistoria((hs) => ({ ...hs, [selId]: { ...h, i } }));
-    setCenas((m) => ({ ...m, [selId]: nova }));
-    agendarSalvarCena(selId, nova);
+    const nova = comDocumento(pid, h.pilha[i]);
+    setHistoria((hs) => ({ ...hs, [pid]: { ...h, i } }));
+    setCenas((m) => ({ ...m, [pid]: nova }));
+    agendarSalvarCena(pid, nova);
+    if (pid !== selId) irParaRef.current(pid);
   };
-  const podeDesfazer = (historia[selId]?.i ?? 0) > 0;
-  const podeRefazer = !!historia[selId] && historia[selId].i < historia[selId].pilha.length - 1;
+  const podeDesfazer = paraDesfazer !== null;
+  const podeRefazer = paraRefazer !== null;
 
   const salvar = async (pg: PaginaCaderno) => {
     setPaginas((ps) => ps.map((x) => (x.id === pg.id ? pg : x)));
@@ -2108,7 +2110,10 @@ function CadernoAberto({ caderno, abas, aoTrocar, aoFecharAba, aoFechar }: { cad
     if (!el) return;
     const ini = iniciosPaginas();
     if (!ini.length) return;
-    const meio = posicaoRolagem() + (lateral ? el.clientWidth : el.clientHeight) / 2;
+    const topo = posicaoRolagem();
+    const k = paginaNaPosicao(topo, ini), b = el.querySelectorAll<HTMLElement>(".caderno-folha-bloco")[k];
+    if (b && paginas[k]) ancora.current = { id: paginas[k].id, parte: (topo - ini[k]) / Math.max(1, lateral ? b.offsetWidth : b.offsetHeight) };
+    const meio = topo + (lateral ? el.clientWidth : el.clientHeight) / 2;
     const pg = paginas[paginaNaPosicao(meio, ini)];
     if (pg && pg.id !== selIdRef.current) setSelId(pg.id);
   };
@@ -2173,9 +2178,7 @@ function CadernoAberto({ caderno, abas, aoTrocar, aoFecharAba, aoFechar }: { cad
     const el = area.current;
     const b = el?.querySelector<HTMLElement>(`#pg-${id}`);
     if (!el || !b) return;
-    // No modo "largura toda", a página começa um pouco abaixo do topo (com folga).
-    const folga = paginandoRef.current || modoPagina ? 0 : FOLGA_PAGINA;
-    rolarAte(Math.max(0, (lateral ? b.offsetLeft : b.offsetTop) - folga), suave);
+    rolarAte(Math.max(0, lateral ? b.offsetLeft : b.offsetTop), suave);
   };
   const irParaRef = useRef(irPara);
   irParaRef.current = irPara;
@@ -2186,9 +2189,17 @@ function CadernoAberto({ caderno, abas, aoTrocar, aoFecharAba, aoFechar }: { cad
     if (alvo) irPara(alvo.id, true);
   };
 
+  // A cor escolhida vale para o próximo traço e também muda o que está selecionado (ou o texto aberto).
+  const porCor = (c: string) => {
+    usarCor(c);
+    if (ehSelecao && selIds.length) recolorirSelecao(c);
+    if (ehTexto && editandoTexto) recolorTextoEditando(c);
+  };
+  const importarRef = useRef<HTMLInputElement>(null);
+
   const apresentar = () => {
     antesDeApresentar.current = ferramenta;
-    setPainel(null); setVisaoPaginas(false); setPainelFerr(false);
+    setPainel(null); setVisaoPaginas(false); fecharBalao();
     escolherFerramenta("laser");
     if (zoomRef.current !== 1) voltarZoom();
     setTelaLimpa(true); setApresentando(true);
@@ -2232,6 +2243,7 @@ function CadernoAberto({ caderno, abas, aoTrocar, aoFecharAba, aoFechar }: { cad
     if (alvo?.closest?.("input, textarea, select, [contenteditable='true'], [role='dialog']")) return;
     const ctrl = e.ctrlKey || e.metaKey;
     const k = e.key.toLowerCase();
+    if (e.key === "Escape" && balao) return; // o balão fecha primeiro
     if (e.key === "Escape" && apresentando) { sairDeApresentar(); return; }
     if (e.key === "Escape" && telaLimpa) { setTelaLimpa(false); return; }
     // Apresentando: as setas e o espaço viram a página, como num passador de slides.
@@ -2280,7 +2292,7 @@ function CadernoAberto({ caderno, abas, aoTrocar, aoFecharAba, aoFechar }: { cad
       const h = el as HTMLElement | null;
       if (!h || h === document.body || h === document.documentElement) return true;
       if (h.closest?.("input, textarea, select, [contenteditable='true'], [role='dialog'], [role='menu'], [role='listbox']")) return false;
-      return !!h.closest?.(".caderno-rolagem, .caderno-barra-caixa, .caderno-contexto, .caderno-topo");
+      return !!h.closest?.(".caderno-rolagem, .cad-margem, .cad-alto");
     };
     const desce = (e: KeyboardEvent) => {
       if (!ehEspaco(e) || e.ctrlKey || e.metaKey || e.altKey || !vale(e.target)) return;
@@ -2772,7 +2784,7 @@ function CadernoAberto({ caderno, abas, aoTrocar, aoFecharAba, aoFechar }: { cad
     carregadas.current.add(pid);
     cenasRef.current = { ...cenasRef.current, [pid]: lida };
     setCenas((m) => ({ ...m, [pid]: lida }));
-    setHistoria((h) => ({ ...h, [pid]: { pilha: [lida], i: 0 } }));
+    setHistoria((h) => ({ ...h, [pid]: { pilha: [lida], vez: [0], i: 0 } }));
     return lida;
   };
   /** Troca a cena inteira (com o texto da página) e grava já. */
@@ -2935,9 +2947,23 @@ function CadernoAberto({ caderno, abas, aoTrocar, aoFecharAba, aoFechar }: { cad
     };
   };
 
+  const envio = useEnviar(infinito
+    ? { opcoes: [{ id: "paginaPdf", nome: te.quadroPdf }, { id: "paginaPng", nome: te.quadroPng }], aoEscolher: exportarCaderno, google: { pdf: "paginaPdf" } }
+    : { opcoes: [{ id: "cadernoPdf", nome: te.cadernoPdf }, { id: "paginaPdf", nome: te.paginaPdf }, { id: "paginaPng", nome: te.paginaPng }], aoEscolher: exportarCaderno, google: { pdf: "cadernoPdf" } });
+  // A tela inteira é da cor do papel deste caderno, quando a letra do app continua fácil de ler sobre ela.
+  const telaRef = useRef<HTMLDivElement>(null);
+  const folhaBase = modeloDeFolha(paginas[0], paginas);
+  const corDoPapel = folhaBase ? resolverCorFolha(folhaDe(folhaBase).corPapel, "#ffffff") : "";
+  useLayoutEffect(() => {
+    const el = telaRef.current;
+    if (!el) return;
+    const rgb = /(\d+), (\d+), (\d+)/.exec(getComputedStyle(el).color);
+    const tinta = rgb ? `#${rgb.slice(1).map((n) => Number(n).toString(16).padStart(2, "0")).join("")}` : "";
+    el.style.setProperty("--cad-papel", corDoPapel && tinta && contraste(tinta, corDoPapel) >= 7 ? corDoPapel : "var(--cor-fundo)");
+  });
+
   return (
-    <div className={`caderno-tela${apresentando ? " apresentando" : ""}${corBarra ? " com-cor" : ""}`}
-      style={corBarra ? ({ ...temaCaderno.estilo, "--cad-faixa": corBarra, "--cad-fg": corContraste(corBarra), "--cad-destaque": corContraste(corBarra) } as React.CSSProperties) : temaCaderno.estilo}>
+    <div ref={telaRef} className={`caderno-tela lado-${lado}${apresentando ? " apresentando" : ""}${telaLimpa ? " so-folha" : ""}`} style={temaCaderno.estilo}>
       {exportando && (
         <div ref={caixaExportar} className="caderno-exportar" aria-hidden="true">
           {exportando.ids.map((id) => {
@@ -2947,34 +2973,18 @@ function CadernoAberto({ caderno, abas, aoTrocar, aoFecharAba, aoFechar }: { cad
         </div>
       )}
       {!telaLimpa && (
-      <div className="caderno-topo">
-        <Button className="botao-icone" onPress={aoFechar} aria-label={t.voltarEstante}><ChevronLeft aria-hidden="true" size="1.2em" /></Button>
-        {!infinito && <Button className={painel ? "botao-icone ativo" : "botao-icone"} onPress={() => setPainel(painel ? null : "paginas")} aria-label={t.painel.alternar} aria-pressed={!!painel}><IconePainel aria-hidden="true" size="1.1em" /></Button>}
-        {!infinito && <Button className={visaoPaginas ? "botao-icone ativo" : "botao-icone"} onPress={() => setVisaoPaginas((v) => !v)} aria-label={t.visao.abrir} aria-pressed={visaoPaginas}><LayoutGrid aria-hidden="true" size="1.1em" /></Button>}
-        <AbasCadernos abas={abas} atual={caderno} aoTrocar={aoTrocar} aoFecharAba={aoFecharAba} />
-        <span className="caderno-topo-acoes">
-          {zoom !== 1 && (
-            <Button className="botao pequeno caderno-zoom" onPress={voltarZoom} aria-label={t.zoom.voltar(Math.round(zoom * 100))}>{Math.round(zoom * 100)}%</Button>
+        <div className="cad-alto">
+          <BotaoCad desenho="voltar" nome={t.voltarEstante} className="cad-voltar" aoTocar={aoFechar} />
+          <AbasCadernos abas={abas} atual={caderno} aoTrocar={aoTrocar} aoFecharAba={aoFecharAba} />
+          {zoom !== 1 && !infinito && <button type="button" className="cad-onde" onClick={voltarZoom} aria-label={t.zoom.voltar(Math.round(zoom * 100))}>{tm.zoom(Math.round(zoom * 100))}</button>}
+          {!infinito && paginas.length > 0 && (
+            <button type="button" className="cad-onde" aria-haspopup="dialog" aria-expanded={balao?.qual === "paginas"} aria-label={tm.pagina(indiceSel + 1, paginas.length)} onClick={(e) => abrirBalao("paginas", e)}>
+              {sel?.marcado && <Nanquim desenho="marcador" className="cad-ic marca" />}<span className="so-largo">{tm.paginaAntes}</span><b>{indiceSel + 1}</b>{tm.paginaDepois(paginas.length)}
+            </button>
           )}
-          {!infinito && sel && (
-            <Button className={sel.marcado ? "botao-icone ativo" : "botao-icone"} onPress={() => void salvar({ ...sel, marcado: !sel.marcado })} aria-pressed={sel.marcado} aria-label={sel.marcado ? t.paginas.desmarcar : t.paginas.marcar}><Bookmark aria-hidden="true" size="1.1em" /></Button>
-          )}
-          {!infinito && <Button className="botao-icone" onPress={() => setAdicionando(true)} aria-label={t.adicionar.abrir}><FilePlus aria-hidden="true" size="1.1em" /></Button>}
-          <Button className={painel === "ia" ? "botao-icone ativo" : "botao-icone"} onPress={() => setPainel(painel === "ia" ? null : "ia")} aria-label={t.painel.abrirIa} aria-pressed={painel === "ia"}><Sparkles aria-hidden="true" size="1.1em" /></Button>
-          {!infinito && paginas.length > 0 && <MenuEnviar opcoes={[{ id: "cadernoPdf", nome: te.cadernoPdf }, { id: "paginaPdf", nome: te.paginaPdf }, { id: "paginaPng", nome: te.paginaPng }]} aoEscolher={exportarCaderno} google={{ pdf: "cadernoPdf" }} />}
-          {infinito && paginas.length > 0 && <MenuEnviar opcoes={[{ id: "paginaPdf", nome: te.quadroPdf }, { id: "paginaPng", nome: te.quadroPng }]} aoEscolher={exportarCaderno} google={{ pdf: "paginaPdf" }} />}
-          <MenuTrigger>
-            <Button className="botao-icone" aria-label={t.mais.abrir}><MoreHorizontal aria-hidden="true" size="1.2em" /></Button>
-            <Popover className="menu-popover" placement="bottom end">
-              <Menu className="menu-lista" aria-label={t.mais.abrir} onAction={(k) => { if (k === "folha") setEditor(true); else if (k === "apresentar") apresentar(); else if (k === "config") setConfigAberta(true); }}>
-                <MenuItem id="folha" className="menu-item">{t.folha.abrir}</MenuItem>
-                {!infinito && <MenuItem id="apresentar" className="menu-item">{t.apresentar.abrir}</MenuItem>}
-                <MenuItem id="config" className="menu-item">{t.config.abrir}</MenuItem>
-              </Menu>
-            </Popover>
-          </MenuTrigger>
-        </span>
-      </div>
+          <BotaoCad desenho="pontos" nome={tm.menu} balao aberto={balao?.qual === "menu"} aoTocar={(e) => abrirBalao("menu", e)} />
+          <BotaoCad desenho="cheia" nome={tm.cheia} className="so-largo" aoTocar={() => { fecharBalao(); setTelaLimpa(true); }} />
+        </div>
       )}
 
       {erro && <div className="leitor-aviso"><Aviso>{erro}</Aviso></div>}
@@ -2995,7 +3005,7 @@ function CadernoAberto({ caderno, abas, aoTrocar, aoFecharAba, aoFechar }: { cad
       <Confirmar titulo={t.ia.desfazerTitulo} texto={t.ia.desfazerDepois} confirmar={t.ia.desfazerMesmo} aberta={confirmarDesfazer}
         aoCancelar={() => setConfirmarDesfazer(false)} aoConfirmar={() => { setConfirmarDesfazer(false); void desfazerIa(); }} />
 
-      <div className={`caderno-miolo pos-${posBarra}`} ref={mioloRef}>
+      <div className={`caderno-miolo pos-${lado}`}>
       <div className={painel ? `caderno-area com-painel painel-${ladoPainel}` : "caderno-area"}>
         {painel && (
           <PainelLateral aba={painel} aoAba={setPainel} aoFechar={() => setPainel(null)} paginas={paginas} atualId={selId}
@@ -3023,7 +3033,7 @@ function CadernoAberto({ caderno, abas, aoTrocar, aoFecharAba, aoFechar }: { cad
             aoMover={(id, para) => void moverPagina(id, para)} aoMoverPara={(id, i) => void moverPaginaPara(id, i)} aoAdicionar={() => setAdicionando(true)} />
         )}
         <div className="caderno-palco" hidden={visaoPaginas && !infinito}>
-        <div className={`caderno-rolagem${lateral && !infinito ? " lateral" : ""}${travada ? " travada" : ""}${modoPagina && !infinito ? " modo-pagina" : ""}${maoFixa || maoEspaco ? " com-mao" : ""}${arrastandoMao ? " arrastando-mao" : ""}`} ref={area} onScroll={aoRolar} hidden={visaoPaginas && !infinito}>
+        <div className={`caderno-rolagem${folhaSolta ? " solta" : ""}${lateral && !infinito ? " lateral" : ""}${travada ? " travada" : ""}${modoPagina && !infinito ? " modo-pagina" : ""}${maoFixa || maoEspaco ? " com-mao" : ""}${arrastandoMao ? " arrastando-mao" : ""}`} ref={area} onScroll={aoRolar} hidden={visaoPaginas && !infinito}>
           {(
             <>
               {paginas.map((p, i) => (
@@ -3088,15 +3098,7 @@ function CadernoAberto({ caderno, abas, aoTrocar, aoFecharAba, aoFechar }: { cad
             </>
           )}
         </div>
-        {!infinito && paginas.length > 0 && !apresentando && (
-          <span className="caderno-contador">
-            <Button className="caderno-contador-seta" onPress={() => irRelativo(-1)} isDisabled={indiceSel <= 0} aria-label={t.trava.anterior}><ChevronLeft aria-hidden="true" size="1em" /></Button>
-            <Button className="caderno-contador-num" onPress={() => setVisaoPaginas(true)} aria-label={`${t.posicaoRotulo(indiceSel + 1, paginas.length)}. ${t.visao.abrir}`}>
-              {paginas[indiceSel]?.marcado && <Bookmark aria-hidden="true" size="0.85em" />}{t.posicao(indiceSel + 1, paginas.length)}
-            </Button>
-            <Button className="caderno-contador-seta" onPress={() => irRelativo(1)} isDisabled={indiceSel >= paginas.length - 1} aria-label={t.trava.proxima}><ChevronRight aria-hidden="true" size="1em" /></Button>
-          </span>
-        )}
+        {ehTexto && !apresentando && <TiraDoTexto fixa={ferramenta === "texto" && ehPaginaTexto(sel)} editando={editandoTexto} aoSlot={setSlotTexto} />}
         {apresentando && (
           <div className="caderno-apresentar-barra" role="toolbar" aria-label={t.apresentar.barra}>
             <Button className="botao-icone" onPress={() => irRelativo(-1)} isDisabled={indiceSel <= 0} aria-label={t.trava.anterior}><ChevronLeft aria-hidden="true" size="1.2em" /></Button>
@@ -3111,35 +3113,138 @@ function CadernoAberto({ caderno, abas, aoTrocar, aoFecharAba, aoFechar }: { cad
       </div>
 
       {!telaLimpa && (
-        <BarraFerramentas
-          ferramenta={ferramenta} aoFerramenta={(f) => { escolherFerramenta(f); setPainelFerr(true); }} aoAjustar={setAjustando}
-          painelAberto={painelFerr || !!editandoTexto} aoPainel={setPainelFerr} escrita={ultimaEscrita}
-          corBarra={corBarra}
-          aoInserirImagem={() => fileRef.current?.click()} aoCriarIa={() => setIaAberta(true)} aoAdesivos={() => setAdesivosAberto(true)}
-          reguaLigada={regua !== null} aoRegua={alternarRegua}
-          travada={travada} aoTravar={() => mudarTravada(!travada)}
-          pos={posBarra} aoPos={mudarPosBarra} aoCiclar={ciclarBarra} miolo={mioloRef}
-          dica={dicaBarra} aoFecharDica={fecharDicaBarra}
-          aoDesfazer={() => andar(-1)} aoRefazer={() => andar(1)} podeDesfazer={podeDesfazer} podeRefazer={podeRefazer}
-          contexto={ehSelecao ? null : (
-            <BarraContexto ferramenta={ferramenta} aoFerramenta={escolherFerramenta}
-              cor={cor} favoritos={favoritos} aoCorPrevia={setCor}
-              aoCor={(c) => { usarCor(c); if (ehSelecao && selIds.length) recolorirSelecao(c); if (ehTexto && editandoTexto) recolorTextoEditando(c); }}
-              ajustes={ajustes} espessuras={espessuras} aoAjuste={gravarAjuste} aoAjustar={setAjustando}
-              aoEspessura={(f, n) => (f === "forma" ? mudarForma({ espessura: n }) : gravarAjuste(f, { tamanho: n }))}
-              forma={ajusteForma} aoForma={mudarForma} modeloPincel={modeloPincel} aoModeloPincel={mudarModeloPincel}
-              modoBorracha={modoBorracha} aoModoBorracha={mudarModoBorracha} opcoes={opcoes} aoOpcoes={mudarOpcoes}
-              acrescentar={acrescentar} aoAcrescentar={setAcrescentar}
-              editandoTexto={!!editandoTexto} tamTexto={tamTexto} aoTamTexto={mudarTamTexto} negritoTexto={negritoTexto} aoNegritoTexto={mudarNegritoTexto}
-              slotTexto={setSlotTexto} paginaTexto={ehPaginaTexto(sel)} pos={posBarra} />
-          )}
-        />
+        <MargemCaderno lado={lado} estreita={estreita} quadro={infinito} ferramenta={ferramenta} escrita={ultimaEscrita}
+          aoFerramenta={(g) => { setMaoFixa(false); escolherFerramenta(g === "escrita" ? ultimaEscrita : g === "selecionar" ? ultimaSelecao : g); }}
+          tintas={tintas} cor={cor} aoTinta={porCor}
+          balao={balao} aoBalao={(q, e) => { if (dicaMargem) fecharDica(); abrirBalao(q, e); }} aoFecharBalao={fecharBalao}
+          estojoEmUso={travada ? "trava" : maoFixa ? "mao" : regua ? "regua" : null}
+          iaAberta={painel === "ia"} aoIa={() => { fecharBalao(); setPainel(painel === "ia" ? null : "ia"); }}
+          aoDesfazer={() => andar(-1)} aoRefazer={() => andar(1)} podeDesfazer={podeDesfazer} podeRefazer={podeRefazer} />
       )}
       </div>
 
       {telaLimpa && !apresentando && (
-        <Button className="caderno-mostrar-barras" onPress={() => setTelaLimpa(false)} aria-label={t.gestos.mostrarBarras}><Eye aria-hidden="true" size="1.1em" /></Button>
+        <BotaoCad desenho={DESENHO_ESCRITA[ultimaEscrita]} nome={tm.sairCheia} className="cad-volta" aoTocar={() => setTelaLimpa(false)} />
       )}
+      {dicaMargem && !balao && !telaLimpa && paginas.length > 0 && (
+        <div className="cad-dica" role="note"><p>{tm.dica}</p><button type="button" className="cad-dica-ok" onClick={fecharDica}>{tm.dicaEntendi}</button></div>
+      )}
+      {balao && balao.qual === "escrita" && (
+        <Balao aberto={balao} lado={lado} rotulo={tm.escrever} aoFechar={fecharBalao}>
+          <BalaoEscrita ferramenta={ehEscrita(ferramenta) ? ferramenta : ultimaEscrita} aoFerramenta={escolherFerramenta} cor={cor} favoritos={favoritos} aoCor={porCor} aoPrevia={setCorPrevia}
+            ajustes={ajustes} espessuras={espessuras} aoEspessura={(f, n) => gravarAjuste(f, { tamanho: n })} modeloPincel={modeloPincel} aoModeloPincel={mudarModeloPincel}
+            aoAjustar={(f) => { fecharBalao(); setAjustando(f); }} />
+        </Balao>
+      )}
+      {balao && balao.qual === "borracha" && (
+        <Balao aberto={balao} lado={lado} rotulo={tm.oQueApagar} aoFechar={fecharBalao}>
+          <h2>{tm.oQueApagar}</h2>
+          <EscolhasBalao rotulo={tm.oQueApagar} valor={opcoes.borrachaSoMarca ? "marca" : modoBorracha}
+            aoMudar={(v) => { mudarOpcoes({ borrachaSoMarca: v === "marca" }); if (v !== "marca") mudarModoBorracha(v); }}
+            opcoes={[{ valor: "pedaco", nome: tm.apagar.pedaco, desenho: "borracha" }, { valor: "objeto", nome: tm.apagar.objeto, desenho: "caneta" }, { valor: "marca", nome: tm.apagar.marca, desenho: "marcatexto" }]} />
+          <h2>{tm.grossura}</h2>
+          <Grossuras valores={espessuras.borracha ?? ESPESSURAS_PADRAO.borracha} atual={ajustes.borracha.tamanho} aoEscolher={(n) => gravarAjuste("borracha", { tamanho: n })} aoAjustar={() => { fecharBalao(); setAjustando("borracha"); }} />
+          <div className="cad-lista"><LinhaBalao desenho="estojo" nome={tm.ajustesDe(t.ferramentas.nomes.borracha)} ajuda={tm.ajustesBorracha} aoTocar={() => { fecharBalao(); setAjustando("borracha"); }} /></div>
+        </Balao>
+      )}
+      {balao && balao.qual === "selecionar" && (
+        <Balao aberto={balao} lado={lado} rotulo={tm.comoSelecionar} aoFechar={fecharBalao}>
+          <h2>{tm.comoSelecionar}</h2>
+          <EscolhasBalao rotulo={tm.comoSelecionar} valor={ferramenta === "selecao" ? "selecao" : "laco"} aoMudar={(v) => escolherFerramenta(v)}
+            opcoes={[{ valor: "laco", nome: tm.rodear, desenho: "selecionar" }, { valor: "selecao", nome: tm.retangulo, desenho: "caixa" }]} />
+          <p className="cad-ajuda">{tm.selecionarAjuda}</p>
+          <div className="cad-lista"><LinhaBalao desenho="mais" nome={tm.somar} ajuda={tm.somarAjuda} ligado={acrescentar} aoTocar={() => setAcrescentar(!acrescentar)} /></div>
+        </Balao>
+      )}
+      {balao && balao.qual === "texto" && (
+        <Balao aberto={balao} lado={lado} rotulo={tm.digitar} aoFechar={fecharBalao}>
+          <h2>{tm.digitar}</h2>
+          <EscolhasBalao rotulo={tm.digitar} valor={ferramenta === "nota" ? "nota" : "texto"} aoMudar={(v) => escolherFerramenta(v)}
+            opcoes={[{ valor: "texto", nome: ehPaginaTexto(sel) ? tm.textoPagina : tm.textoSolto, desenho: "texto" }, { valor: "nota", nome: tm.nota, desenho: "nota" }]} />
+          {!(ehPaginaTexto(sel) && ferramenta === "texto") && (
+            <>
+              <h2>{tm.letra}</h2>
+              <SubTextoPadrao tamanho={tamTexto} aoTamanho={mudarTamTexto} negrito={negritoTexto} aoNegrito={mudarNegritoTexto} />
+              <h2>{tm.tintaTitulo(nomeDaCor(cor))}</h2>
+              <Tintas cor={cor} guardadas={favoritos} aoCor={porCor} aoPrevia={setCorPrevia} />
+            </>
+          )}
+        </Balao>
+      )}
+      {balao && balao.qual === "por" && (
+        <Balao aberto={balao} lado={lado} rotulo={infinito ? tm.porQuadro : tm.por} aoFechar={fecharBalao}>
+          <div className="cad-lista">
+            <LinhaBalao desenho="imagem" nome={tm.imagem} aoTocar={() => { fecharBalao(); fileRef.current?.click(); }} />
+            {!infinito && <LinhaBalao desenho="papel" nome={tm.pdf} aoTocar={() => { fecharBalao(); importarRef.current?.click(); }} />}
+            <LinhaBalao desenho="adesivo" nome={tm.adesivo} ajuda={tm.adesivoAjuda} aoTocar={() => { fecharBalao(); setAdesivosAberto(true); }} />
+            <LinhaBalao desenho="livros" nome={tm.biblioteca} ajuda={tm.bibliotecaAjuda} aoTocar={() => { fecharBalao(); setPainel("biblioteca"); }} />
+            <LinhaBalao desenho="conversa" nome={tm.desenhoIa} aoTocar={() => { fecharBalao(); setIaAberta(true); }} />
+          </div>
+        </Balao>
+      )}
+      {balao && balao.qual === "estojo" && (
+        <Balao aberto={balao} lado={lado} rotulo={tm.mais} aoFechar={fecharBalao}>
+          {grupoDe(ferramenta) === "forma" && (
+            <BalaoFormas ferramenta={ferramenta} forma={ajusteForma} aoForma={mudarForma} aoFerramenta={escolherFerramenta} cor={cor} favoritos={favoritos} aoCor={porCor} aoPrevia={setCorPrevia}
+              espessuras={espessuras.forma ?? ESPESSURAS_FORMA} aoAjustar={() => { fecharBalao(); setAjustando(ferramenta); }} />
+          )}
+          {ferramenta === "laser" && (
+            <>
+              <h2>{t.contexto.corLaser}</h2>
+              <div className="cad-tintas" role="group" aria-label={t.contexto.corLaser}>
+                {CORES_LASER.map((k, i) => <Gota key={k} cor={k} i={i} escolhida={opcoes.corLaser === k} nome={t.contexto.coresLaser[k as keyof typeof t.contexto.coresLaser]} aoTocar={() => mudarOpcoes({ corLaser: k })} />)}
+              </div>
+            </>
+          )}
+          <div className="cad-lista">
+            <LinhaBalao desenho="formas" nome={tm.formas} ligado={grupoDe(ferramenta) === "forma"} aoTocar={() => { setMaoFixa(false); escolherFerramenta(grupoDe(ferramenta) === "forma" ? ultimaEscrita : "forma"); }} />
+            <LinhaBalao desenho="regua" nome={tm.regua} ajuda={tm.reguaAjuda} ligado={regua !== null} aoTocar={() => { fecharBalao(); alternarRegua(); }} />
+            <LinhaBalao desenho="laser" nome={tm.laser} ajuda={tm.laserAjuda} ligado={ferramenta === "laser"} aoTocar={() => { setMaoFixa(false); escolherFerramenta(ferramenta === "laser" ? ultimaEscrita : "laser"); }} />
+            <LinhaBalao desenho="mao" nome={infinito ? tm.maoQuadro : tm.mao} ajuda={tm.maoAjuda} ligado={maoFixa} aoTocar={() => { fecharBalao(); setMaoFixa(!maoFixa); }} />
+            <LinhaBalao desenho="trava" nome={tm.travar} ajuda={tm.travarAjuda} ligado={travada} aoTocar={() => { fecharBalao(); mudarTravada(!travada); }} />
+            <LinhaBalao desenho="dedo" nome={tm.dedo} ajuda={tm.dedoAjuda} ligado={!soCaneta} aoTocar={() => { fecharBalao(); mudarSoCaneta(!soCaneta); }} />
+            {estreita && <LinhaBalao desenho="refazer" nome={tm.refazer} desligado={!podeRefazer} aoTocar={() => andar(1)} />}
+          </div>
+        </Balao>
+      )}
+      {balao && balao.qual === "paginas" && (
+        <Balao aberto={balao} lado="cima" rotulo={tm.paginas} aoFechar={fecharBalao}>
+          <h2>{tm.paginas}</h2>
+          <div className="cad-minis">
+            {paginas.slice(Math.max(0, Math.min(indiceSel - 2, paginas.length - 6)), Math.max(0, Math.min(indiceSel - 2, paginas.length - 6)) + 6).map((p) => {
+              const n = paginas.indexOf(p) + 1;
+              return (
+                <button key={p.id} type="button" aria-current={p.id === selId ? "page" : undefined} aria-label={t.painel.irPara(n, p.titulo)} onClick={() => { fecharBalao(); irPara(p.id); }}>
+                  <MiniaturaPagina pagina={p} cena={cenas[p.id]} imagemUrl={imagemUrl} largura={92} /><span>{p.titulo || n}</span>
+                </button>
+              );
+            })}
+          </div>
+          <div className="cad-lista">
+            <LinhaBalao desenho="mais" nome={tm.nova} aoTocar={() => { fecharBalao(); setAdicionando(true); }} />
+            <LinhaBalao desenho="paginas" nome={tm.todas} ajuda={tm.todasAjuda} aoTocar={() => { fecharBalao(); setVisaoPaginas(true); }} />
+            <LinhaBalao desenho="duas" nome={tm.aoLado} ligado={painel === "paginas"} aoTocar={() => { fecharBalao(); setPainel(painel === "paginas" ? null : "paginas"); }} />
+            {sel && <LinhaBalao desenho="marcador" nome={sel.marcado ? tm.desmarcar : tm.marcar} aoTocar={() => { fecharBalao(); void salvar({ ...sel, marcado: !sel.marcado }); }} />}
+          </div>
+          <h2>{tm.comoVer}</h2>
+          <EscolhasBalao rotulo={tm.comoVer} valor={lateral ? "lado" : encaixe} aoMudar={(v) => { if (v === "lado") mudarLateral(true); else { mudarLateral(false); mudarEncaixe(v); } }}
+            opcoes={[{ valor: "largura", nome: tm.verLargura, desenho: "largura" }, { valor: "pagina", nome: tm.verInteira, desenho: "inteira" }, { valor: "lado", nome: tm.verLado, desenho: "duas" }]} />
+        </Balao>
+      )}
+      {balao && balao.qual === "menu" && (
+        <Balao aberto={balao} lado="cima" rotulo={tm.menu} aoFechar={fecharBalao}>
+          <div className="cad-lista">
+            <LinhaBalao desenho="papel" nome={tm.papel} aoTocar={() => { fecharBalao(); setEditor(true); }} />
+            {!infinito && <LinhaBalao desenho="apresentar" nome={tm.apresentar} aoTocar={() => { fecharBalao(); apresentar(); }} />}
+            {estreita && <LinhaBalao desenho="cheia" nome={tm.cheia} aoTocar={() => { fecharBalao(); setTelaLimpa(true); }} />}
+            <LinhaBalao desenho="ajustes" nome={tm.configuracoes} aoTocar={() => { fecharBalao(); setConfigAberta(true); }} />
+            <LinhaBalao desenho="tudo" nome={tm.menuApp} aoTocar={() => { fecharBalao(); window.dispatchEvent(new Event(ABRIR_MENU)); }} />
+          </div>
+          <h2>{tm.enviar}</h2>
+          <div className="cad-lista">{envio.itens.map((o) => <LinhaBalao key={o.id} desenho="enviar" nome={o.nome} desligado={envio.ocupado || !paginas.length} aoTocar={() => { fecharBalao(); envio.escolher(o.id); }} />)}</div>
+        </Balao>
+      )}
+      {envio.janelas}
 
       <Janela titulo={t.adicionar.titulo} aberta={adicionando} aoFechar={() => setAdicionando(false)}>
         {adicionando && (
@@ -3150,6 +3255,7 @@ function CadernoAberto({ caderno, abas, aoTrocar, aoFecharAba, aoFechar }: { cad
         )}
       </Janela>
 
+      <input ref={importarRef} type="file" hidden multiple accept=".pdf,application/pdf,image/*" onChange={(e) => { const l = Array.from(e.target.files ?? []); e.target.value = ""; if (l.length) void importarArquivos(l, "depois"); }} />
       <input ref={fileRef} type="file" accept="image/*" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) void inserirImagem(f, f.name); e.target.value = ""; }} />
       <input ref={trocaRef} type="file" accept="image/*" hidden onChange={(e) => {
         const f = e.target.files?.[0], a = alvoTroca.current;
@@ -3181,10 +3287,10 @@ function CadernoAberto({ caderno, abas, aoTrocar, aoFecharAba, aoFechar }: { cad
           : ajustando === "forma" || ajustando === "seta"
           ? <AjustesForma ajuste={ajusteForma} seta={ajustando === "seta"} cor={cor} aoMudar={mudarForma} aoFechar={() => setAjustando(null)} />
           : ajustando === "borracha"
-          ? <AjustesBorracha tamanho={ajustes.borracha.tamanho} modo={modoBorracha} aoModo={mudarModoBorracha} aoMudar={(n) => mudarAjuste("borracha", { tamanho: n })} aoFechar={() => setAjustando(null)} />
+          ? <AjustesBorracha volta={opcoes.borrachaVolta} aoVolta={(v) => mudarOpcoes({ borrachaVolta: v })} tamanho={ajustes.borracha.tamanho} modo={modoBorracha} aoModo={mudarModoBorracha} aoMudar={(n) => mudarAjuste("borracha", { tamanho: n })} aoFechar={() => setAjustando(null)} />
           : ajustando === "laco" || ajustando === "selecao" || ajustando === "laser"
           ? null
-          : <AjustesFerramenta ferramenta={ajustando} ajuste={ajustes[ajustando]} modeloPincel={modeloPincel} aoMudar={(patch) => mudarAjuste(ajustando, patch)} aoFechar={() => setAjustando(null)} />)}
+          : <AjustesFerramenta opcoes={opcoes} aoOpcoes={mudarOpcoes} ferramenta={ajustando} ajuste={ajustes[ajustando]} modeloPincel={modeloPincel} aoMudar={(patch) => mudarAjuste(ajustando, patch)} aoFechar={() => setAjustando(null)} />)}
       </Janela>
 
       <Janela titulo={t.folha.titulo} aberta={editor} aoFechar={() => setEditor(false)}>
@@ -3224,8 +3330,8 @@ function CadernoAberto({ caderno, abas, aoTrocar, aoFecharAba, aoFechar }: { cad
             opcoes={[{ valor: "cm", nome: t.regua.unidades.cm }, { valor: "mm", nome: t.regua.unidades.mm }]} />
           <Segmentado rotulo={t.config.borracha} valor={modoBorracha} aoMudar={(v) => mudarModoBorracha(v as ModoBorracha)}
             opcoes={[{ valor: "pedaco", nome: t.borracha.modos.pedaco }, { valor: "objeto", nome: t.borracha.modos.objeto }]} />
-          <Segmentado rotulo={t.config.posBarra} valor={posBarra} aoMudar={(v) => mudarPosBarra(v as PosBarra)}
-            opcoes={POS_BARRA.map((p) => ({ valor: p, nome: t.config.posicoes[p] }))} />
+          {!estreita && <Segmentado rotulo={t.config.posBarra} valor={ladoEscolhido} aoMudar={(v) => mudarLado(v as LadoMargem)}
+            opcoes={LADOS_MARGEM.map((p) => ({ valor: p, nome: t.config.posicoes[p] }))} />}
           <div className="campo">
             <span className="campo-rotulo">{t.config.zoom} <span className="texto-suave">{Math.round(zoom * 100)}%</span></span>
             <div className="botoes">
@@ -3236,25 +3342,11 @@ function CadernoAberto({ caderno, abas, aoTrocar, aoFecharAba, aoFechar }: { cad
             <p className="campo-ajuda">{t.config.zoomAjuda}</p>
           </div>
           <div className="janela-acoes">
-            <Button className="botao" onPress={() => { setConfigAberta(false); setCorBarraAberta(true); }}>{t.barraCor.abrir}</Button>
             <Button className="botao principal" onPress={() => setConfigAberta(false)}>{textos.comum.fechar}</Button>
           </div>
         </div>
       </Janela>
 
-      <Janela titulo={t.barraCor.titulo} aberta={corBarraAberta} aoFechar={() => setCorBarraAberta(false)} pequena>
-        <div className="formulario">
-          <label className="caderno-cor-barra-escolher">
-            <input type="color" value={corBarra || "#2e2f33"} onChange={(e) => mudarCorBarra(e.target.value)} aria-label={t.barraCor.escolher} />
-            <span>{t.barraCor.escolher}</span>
-          </label>
-          <p className="campo-ajuda">{t.barraCor.ajuda}</p>
-          <div className="janela-acoes">
-            <Button className="botao" onPress={() => mudarCorBarra("")}>{t.barraCor.padrao}</Button>
-            <Button className="botao principal" onPress={() => setCorBarraAberta(false)}>{textos.comum.fechar}</Button>
-          </div>
-        </div>
-      </Janela>
     </div>
   );
 }
@@ -4420,22 +4512,6 @@ function SuperficieDesenho({ cena, ferramenta, cor, ajuste, modeloPincel, forma,
   );
 }
 
-type IconeUI = React.ComponentType<{ size?: string; "aria-hidden"?: "true" }>;
-/** Ferramentas da barra principal (como no Goodnotes). Algumas reúnem duas:
- *  Selecionar (toque ou laço), Formas (com a seta) e Texto (com a nota adesiva).
- *  A escolha entre elas fica na barra de contexto. */
-type GrupoFerramenta = "selecao" | "laco" | "escrita" | "borracha" | "forma" | "texto" | "laser";
-/** As quatro ferramentas de escrever dividem um botão só na barra; a escolha entre elas fica nas opções. */
-const ESCRITAS = ["caneta", "lapis", "pincel", "marcatexto"] as const;
-type Escrita = (typeof ESCRITAS)[number];
-const ICONE_ESCRITA: Record<Escrita, IconeUI> = { caneta: PenLine, lapis: Pencil, pincel: Wand2, marcatexto: Highlighter };
-const ehEscrita = (f: FerramentaUI): f is Escrita => (ESCRITAS as readonly string[]).includes(f);
-const FERRAMENTAS_UI: { id: GrupoFerramenta; icone: IconeUI }[] = [
-  { id: "selecao", icone: IconeCursor }, { id: "laco", icone: Lasso }, { id: "escrita", icone: PenLine },
-  { id: "borracha", icone: Eraser }, { id: "forma", icone: Shapes }, { id: "texto", icone: Type }, { id: "laser", icone: IconeLaser },
-];
-const grupoDe = (f: FerramentaUI): GrupoFerramenta => (f === "seta" ? "forma" : f === "nota" ? "texto" : ehEscrita(f) ? "escrita" : (f as GrupoFerramenta));
-
 /** Painel de adesivos prontos, por grupo. Clicar insere o adesivo na página. */
 function AdesivosPainel({ aoInserir }: { aoInserir: (id: string) => void }) {
   return (
@@ -4455,87 +4531,6 @@ function AdesivosPainel({ aoInserir }: { aoInserir: (id: string) => void }) {
     </div>
   );
 }
-
-/** Botões de escolha única da barra de contexto (com texto ou ícone). */
-function Opcoes<T extends string>({ rotulo, valor, opcoes, aoMudar }: { rotulo: string; valor: T; opcoes: { valor: T; nome: string; icone?: IconeUI }[]; aoMudar: (v: T) => void }) {
-  return (
-    <span className="caderno-ctx-grupo" role="radiogroup" aria-label={rotulo}>
-      {opcoes.map((o) => {
-        const Icone = o.icone;
-        return (
-          <button key={o.valor} type="button" role="radio" aria-checked={valor === o.valor} title={o.nome} aria-label={Icone ? o.nome : undefined}
-            className={`caderno-sub-botao${Icone ? "" : " texto"}${valor === o.valor ? " ativo" : ""}`} onClick={() => aoMudar(o.valor)}>
-            {Icone ? <Icone size="1.15em" aria-hidden="true" /> : o.nome}
-          </button>
-        );
-      })}
-    </span>
-  );
-}
-
-/** Liga/desliga pequeno da barra de contexto. */
-function Alternar({ nome, ligado, aoMudar, titulo }: { nome: string; ligado: boolean; aoMudar: (v: boolean) => void; titulo?: string }) {
-  return (
-    <button type="button" className={ligado ? "caderno-sub-botao texto ativo" : "caderno-sub-botao texto"} aria-pressed={ligado} title={titulo} onClick={() => aoMudar(!ligado)}>
-      {ligado && <Check size="0.95em" aria-hidden="true" />} {nome}
-    </button>
-  );
-}
-
-/** Três espessuras salvas (como no Goodnotes). Tocar na escolhida abre os ajustes. */
-function Espessuras({ valores, atual, aoEscolher, aoAjustar }: { valores: number[]; atual: number; aoEscolher: (n: number, i: number) => void; aoAjustar: () => void }) {
-  const maior = Math.max(...valores, 1);
-  return (
-    <span className="caderno-ctx-grupo" role="radiogroup" aria-label={t.contexto.espessura}>
-      {valores.map((v, i) => {
-        const sel = Math.abs(v - atual) < 0.01;
-        const px = 4 + (Math.min(v, maior) / maior) * 14;
-        return (
-          <button key={i} type="button" role="radio" aria-checked={sel} className={sel ? "caderno-espessura ativo" : "caderno-espessura"}
-            aria-label={`${t.contexto.espessuras[i] ?? ""} (${v.toFixed(1)} px)${sel ? `. ${t.contexto.tocarAjustes}` : ""}`}
-            onClick={() => (sel ? aoAjustar() : aoEscolher(v, i))}>
-            <span style={{ width: px, height: px }} aria-hidden="true" />
-          </button>
-        );
-      })}
-    </span>
-  );
-}
-
-/** Cores salvas e a cor livre. A cor livre é um seletor visível (no iPad, o
- *  escondido não abria). Marca a cor já no toque, sem esperar o "click". */
-function CoresContexto({ cor, favoritos, aoCor, aoCorPrevia }: { cor: string; favoritos: string[]; aoCor: (c: string) => void; aoCorPrevia: (c: string) => void }) {
-  const seletorRef = useRef<HTMLInputElement>(null);
-  const aoCorRef = useRef(aoCor);
-  aoCorRef.current = aoCor;
-  useEffect(() => {
-    const el = seletorRef.current;
-    if (!el) return;
-    // Enquanto arrasta no seletor, só pré-visualiza; ao confirmar, a cor entra nas salvas.
-    const confirmar = () => aoCorRef.current(el.value);
-    el.addEventListener("change", confirmar);
-    return () => el.removeEventListener("change", confirmar);
-  }, []);
-  const atual = cor.toLowerCase();
-  return (
-    <span className="caderno-ctx-grupo caderno-cores" role="group" aria-label={t.ferramentas.cor}>
-      {favoritos.map((c) => (
-        <button key={c} type="button" className={atual === c.toLowerCase() ? "caderno-cor atual" : "caderno-cor"} style={{ background: c }}
-          onPointerDown={(e) => { if (e.button === 0 && atual !== c.toLowerCase()) aoCorPrevia(c); }}
-          onMouseDown={(e) => e.preventDefault() /* não tira o cursor do texto em edição */}
-          onClick={() => aoCor(c)} aria-label={c} aria-pressed={atual === c.toLowerCase()} />
-      ))}
-      <span className="caderno-cor-mais">
-        <input ref={seletorRef} type="color" className="caderno-cor-nativa" value={/^#[0-9a-fA-F]{6}$/.test(cor) ? cor : "#000000"}
-          onChange={(e) => aoCorPrevia(e.target.value)} aria-label={t.ferramentas.escolherCor} title={t.ferramentas.escolherCor} />
-        <Plus aria-hidden="true" size="0.8em" className="caderno-cor-mais-icone" />
-      </span>
-    </span>
-  );
-}
-
-/** Formas na barra de contexto (a seta fica junto). */
-const FORMAS_CONTEXTO = [...FORMAS_BARRA, "seta"] as const;
 
 /** Modelos do pincel, cada um com a sua prévia (na cor e no tamanho atuais). */
 function SubPincel({ modelo, cor, ajuste, aoMudar }: { modelo: ModeloPincel; cor: string; ajuste: AjusteTraco; aoMudar: (m: ModeloPincel) => void }) {
@@ -4584,25 +4579,6 @@ function OpcaoLigar({ nome, ajuda, ligado, aoMudar }: { nome: string; ajuda: str
   );
 }
 
-/** "Mais opções" da ferramenta: os liga-desliga ficam aqui, com explicação, para a barra caber numa linha. */
-function MaisOpcoes({ pos, aoAjustar, children }: { pos: PosBarra; aoAjustar: () => void; children: React.ReactNode }) {
-  return (
-    <DialogTrigger>
-      <Button className="caderno-sub-botao caderno-mais-opcoes" aria-label={t.contexto.maisOpcoes}><SlidersHorizontal size="1.1em" aria-hidden="true" /></Button>
-      <Popover className="caderno-popover" placement={pos === "cima" ? "bottom" : "top"}>
-        <Dialog className="caderno-popover-miolo caderno-opcoes-lista" aria-label={t.contexto.maisOpcoes}>
-          {({ close }) => (
-            <>
-              {children}
-              <button type="button" className="botao pequeno" onClick={() => { close(); aoAjustar(); }}>{t.contexto.ajustesFinos}</button>
-            </>
-          )}
-        </Dialog>
-      </Popover>
-    </DialogTrigger>
-  );
-}
-
 type PontaCaneta = "tinteiro" | "esfero" | "pincel";
 const PONTAS: Record<PontaCaneta, { afinar: number; alisar: number }> = {
   tinteiro: { afinar: 0.6, alisar: 0.5 },
@@ -4612,289 +4588,92 @@ const PONTAS: Record<PontaCaneta, { afinar: number; alisar: number }> = {
 const pontaDe = (a: AjusteTraco): PontaCaneta | null =>
   (Object.keys(PONTAS) as PontaCaneta[]).find((k) => Math.abs(PONTAS[k].afinar - a.afinar) < 0.02) ?? null;
 
-/** Tudo o que a barra de contexto precisa saber e fazer. */
-interface Contexto {
-  ferramenta: FerramentaUI;
-  aoFerramenta: (f: FerramentaUI) => void;
-  cor: string; favoritos: string[]; aoCor: (c: string) => void; aoCorPrevia: (c: string) => void;
-  ajustes: Record<Ferramenta, AjusteTraco>; espessuras: Record<string, number[]>;
-  aoEspessura: (f: Ferramenta | "forma", n: number) => void; aoAjuste: (f: Ferramenta, patch: Partial<AjusteTraco>) => void;
-  aoAjustar: (f: FerramentaUI) => void;
-  forma: AjusteForma; aoForma: (p: Partial<AjusteForma>) => void;
-  modeloPincel: ModeloPincel; aoModeloPincel: (m: ModeloPincel) => void;
-  modoBorracha: ModoBorracha; aoModoBorracha: (m: ModoBorracha) => void;
-  opcoes: OpcoesCaderno; aoOpcoes: (p: Partial<OpcoesCaderno>) => void;
-  acrescentar: boolean; aoAcrescentar: (v: boolean) => void;
-  editandoTexto: boolean; tamTexto: number; aoTamTexto: (n: number) => void; negritoTexto: boolean; aoNegritoTexto: (v: boolean) => void;
-  slotTexto: (el: HTMLDivElement | null) => void;
-  /** A página atual é de texto: a ferramenta Texto edita o texto dela. */
-  paginaTexto: boolean;
-  /** Onde a barra está (os menus abrem para o lado contrário). */
-  pos: PosBarra;
-}
-
-/** A barra de contexto da ferramenta (como a do Goodnotes): espessuras, cores
- *  salvas e as opções próprias de cada uma. */
-function BarraContexto(c: Contexto) {
-  const g = grupoDe(c.ferramenta);
-  const tc = t.contexto;
-  const cores = <CoresContexto cor={c.cor} favoritos={c.favoritos} aoCor={c.aoCor} aoCorPrevia={c.aoCorPrevia} />;
-  const espessuraDe = (f: Ferramenta) => (
-    <Espessuras valores={c.espessuras[f] ?? ESPESSURAS_PADRAO[f]} atual={c.ajustes[f].tamanho}
-      aoEscolher={(n) => c.aoEspessura(f, n)} aoAjustar={() => c.aoAjustar(f)} />
-  );
-  const sep = <span className="caderno-barra-sep" aria-hidden="true" />;
-  switch (g) {
-    case "escrita": {
-      const f: Escrita = ehEscrita(c.ferramenta) ? c.ferramenta : "caneta";
-      const ponta = pontaDe(c.ajustes.caneta);
-      const corAmostra = /^#[0-9a-fA-F]{6}$/.test(c.cor) ? c.cor : "#1f2937";
-      // Caneta e pincel têm modelos: com a ferramenta já escolhida, o botão dela abre a lista.
-      const modelos = (k: Escrita) => k === "caneta" ? (
-        <Dialog className="caderno-popover-miolo" aria-label={tc.ponta}>
-          <div className="caderno-pinceis" role="radiogroup" aria-label={tc.ponta}>
-            {(Object.keys(PONTAS) as PontaCaneta[]).map((pt) => {
-              const amostra: Traco = { tipo: "traco", id: `ponta-${pt}`, ferramenta: "caneta", cor: corAmostra, espessura: 6, afinar: PONTAS[pt].afinar, alisar: PONTAS[pt].alisar, opacidade: 1, pressao: true, pontos: PONTOS_AMOSTRA };
-              return (
-                <button key={pt} type="button" role="radio" aria-checked={ponta === pt} className={ponta === pt ? "caderno-pincel ativo" : "caderno-pincel"} onClick={() => c.aoAjuste("caneta", PONTAS[pt])}>
-                  <svg viewBox="0 0 300 80" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false"><TracoSvg traco={amostra} /></svg>
-                  <span>{tc.pontas[pt]}</span>
-                </button>
-              );
-            })}
-          </div>
-        </Dialog>
-      ) : (
-        <Dialog className="caderno-popover-miolo" aria-label={t.pincel.modelo}>
-          <SubPincel modelo={c.modeloPincel} cor={c.cor} ajuste={c.ajustes.pincel} aoMudar={c.aoModeloPincel} />
-        </Dialog>
-      );
-      const detalhe = (k: Escrita) => (k === "caneta" ? (ponta ? tc.pontas[ponta] : tc.pontaPropria) : k === "pincel" ? t.pincel.modelos[c.modeloPincel] : "");
-      return (
-        <>
-          <span className="caderno-ctx-grupo caderno-escritas" role="group" aria-label={tc.tipoEscrita}>
-            {ESCRITAS.map((k) => {
-              const Icone = ICONE_ESCRITA[k];
-              const nome = t.ferramentas.nomes[k];
-              if (k === f && (k === "caneta" || k === "pincel")) {
-                return (
-                  <DialogTrigger key={k}>
-                    <Button className="caderno-sub-botao caderno-escrita ativo com-modelos" aria-label={`${nome}: ${detalhe(k)}. ${tc.trocarModelo}`}>
-                      <Icone size="1.2em" aria-hidden="true" /><ChevronDown size="0.8em" aria-hidden="true" />
-                    </Button>
-                    <Popover className="caderno-popover" placement={c.pos === "cima" ? "bottom" : "top"}>{modelos(k)}</Popover>
-                  </DialogTrigger>
-                );
-              }
-              return (
-                <button key={k} type="button" className={k === f ? "caderno-sub-botao caderno-escrita ativo" : "caderno-sub-botao caderno-escrita"} aria-pressed={k === f} aria-label={nome} title={nome} onClick={() => c.aoFerramenta(k)}>
-                  <Icone size="1.2em" aria-hidden="true" />
-                </button>
-              );
-            })}
-          </span>
-          {sep}{espessuraDe(f)}{sep}{cores}
-          {f !== "pincel" && (
-            <>
-              {sep}
-              <MaisOpcoes pos={c.pos} aoAjustar={() => c.aoAjustar(f)}>
-                {(f === "caneta" || f === "lapis") && (
-                  <>
-                    <OpcaoLigar nome={tc.segurarForma} ajuda={tc.segurarFormaAjuda} ligado={c.opcoes.segurarForma} aoMudar={(v) => c.aoOpcoes({ segurarForma: v })} />
-                    <OpcaoLigar nome={tc.rabiscarApaga} ajuda={tc.rabiscarApagaAjuda} ligado={c.opcoes.rabiscarApaga} aoMudar={(v) => c.aoOpcoes({ rabiscarApaga: v })} />
-                  </>
-                )}
-                {f === "marcatexto" && <OpcaoLigar nome={tc.linhaReta} ajuda={tc.linhaRetaAjuda} ligado={c.opcoes.marcaReto} aoMudar={(v) => c.aoOpcoes({ marcaReto: v })} />}
-              </MaisOpcoes>
-            </>
-          )}
-        </>
-      );
-    }
-    case "borracha":
-      return (
-        <>
-          <Opcoes rotulo={t.borracha.modo} valor={c.modoBorracha} aoMudar={c.aoModoBorracha} opcoes={[{ valor: "pedaco", nome: t.borracha.modos.pedaco }, { valor: "objeto", nome: t.borracha.modos.objeto }]} />
-          {sep}{espessuraDe("borracha")}{sep}
-          <MaisOpcoes pos={c.pos} aoAjustar={() => c.aoAjustar("borracha")}>
-            <OpcaoLigar nome={tc.soMarcaTexto} ajuda={tc.soMarcaTextoAjuda} ligado={c.opcoes.borrachaSoMarca} aoMudar={(v) => c.aoOpcoes({ borrachaSoMarca: v })} />
-            <OpcaoLigar nome={tc.voltarFerramenta} ajuda={tc.voltarFerramentaAjuda} ligado={c.opcoes.borrachaVolta} aoMudar={(v) => c.aoOpcoes({ borrachaVolta: v })} />
-          </MaisOpcoes>
-        </>
-      );
-    case "forma": {
-      const atual: (typeof FORMAS_CONTEXTO)[number] = c.ferramenta === "seta" ? "seta" : (c.forma.tipo as (typeof FORMAS_CONTEXTO)[number]);
-      return (
-        <>
-          <Opcoes rotulo={t.forma.qual} valor={atual}
-            aoMudar={(f) => { if (f === "seta") c.aoFerramenta("seta"); else { c.aoForma({ tipo: f }); c.aoFerramenta("forma"); } }}
-            opcoes={FORMAS_CONTEXTO.map((f) => ({ valor: f, nome: t.forma.nomes[f], icone: f === "seta" ? IconeSeta : ICONES_FORMA[f] }))} />
-          {sep}
-          <Espessuras valores={c.espessuras.forma ?? ESPESSURAS_FORMA} atual={c.forma.espessura} aoEscolher={(n) => c.aoEspessura("forma", n)} aoAjustar={() => c.aoAjustar(c.ferramenta)} />
-          {sep}{cores}
-        </>
-      );
-    }
-    case "texto":
-      return (
-        <>
-          <Opcoes rotulo={tc.tipoTexto} valor={c.ferramenta === "nota" ? "nota" : "texto"} aoMudar={(v) => c.aoFerramenta(v)}
-            opcoes={[{ valor: "texto", nome: c.paginaTexto ? tc.textoDaPagina : tc.caixa }, { valor: "nota", nome: t.ferramentas.nomes.nota }]} />
-          {sep}
-          {!c.editandoTexto && !(c.paginaTexto && c.ferramenta === "texto") && <SubTextoPadrao tamanho={c.tamTexto} aoTamanho={c.aoTamTexto} negrito={c.negritoTexto} aoNegrito={c.aoNegritoTexto} />}
-          <div ref={c.slotTexto} className="caderno-subbarra-slot" />
-          {c.ferramenta === "texto" && !c.paginaTexto && <>{sep}{cores}</>}
-        </>
-      );
-    case "selecao":
-      return (
-        <>
-          <Opcoes rotulo={tc.comoSelecionar} valor={c.ferramenta === "laco" ? "laco" : "selecao"} aoMudar={(v) => c.aoFerramenta(v)}
-            opcoes={[{ valor: "selecao", nome: tc.tocar }, { valor: "laco", nome: tc.laco }]} />
-          <Alternar nome={t.selecao.acrescentar} ligado={c.acrescentar} aoMudar={c.aoAcrescentar} />
-          <p className="caderno-subbarra-dica">{c.ferramenta === "laco" ? t.laco.dicaCurta : t.selecao.dica}</p>
-        </>
-      );
-    case "laser":
-      return (
-        <>
-          <span className="caderno-ctx-grupo caderno-cores" role="radiogroup" aria-label={tc.corLaser}>
-            {CORES_LASER.map((k) => (
-              <button key={k} type="button" role="radio" aria-checked={c.opcoes.corLaser === k} aria-label={tc.coresLaser[k as keyof typeof tc.coresLaser]}
-                className={c.opcoes.corLaser === k ? "caderno-cor atual" : "caderno-cor"} style={{ background: k }} onClick={() => c.aoOpcoes({ corLaser: k })} />
-            ))}
-          </span>
-          <p className="caderno-subbarra-dica">{tc.laserDica}</p>
-        </>
-      );
-  }
-}
-
-function BarraFerramentas({ ferramenta, aoFerramenta, aoAjustar, painelAberto, aoPainel, escrita, corBarra, aoInserirImagem, aoCriarIa, aoAdesivos, reguaLigada, aoRegua, travada, aoTravar, pos, aoPos, aoCiclar, miolo, dica, aoFecharDica, aoDesfazer, aoRefazer, podeDesfazer, podeRefazer, contexto }: {
-  ferramenta: FerramentaUI; aoFerramenta: (f: FerramentaUI) => void; aoAjustar: (f: FerramentaUI) => void;
-  painelAberto: boolean; aoPainel: (v: boolean) => void;
-  corBarra: string; aoInserirImagem: () => void; aoCriarIa: () => void; aoAdesivos: () => void;
-  reguaLigada: boolean; aoRegua: () => void;
-  travada: boolean; aoTravar: () => void;
-  /** A última ferramenta de escrever usada: é ela que o botão de escrita escolhe. */
-  escrita: Escrita;
-  /** Lado da tela onde a barra fica; arrastar pela alça muda o lado. */
-  pos: PosBarra; aoPos: (p: PosBarra) => void; aoCiclar: () => void; miolo: React.RefObject<HTMLDivElement | null>;
-  dica: boolean; aoFecharDica: () => void;
-  aoDesfazer: () => void; aoRefazer: () => void; podeDesfazer: boolean; podeRefazer: boolean;
-  /** A barra de contexto da ferramenta (espessuras, cores, opções). */
-  contexto: React.ReactNode;
+/** O balão da caneta: com o que escrever, a grossura e a tinta. */
+function BalaoEscrita({ ferramenta: f, aoFerramenta, cor, favoritos, aoCor, aoPrevia, ajustes, espessuras, aoEspessura, modeloPincel, aoModeloPincel, aoAjustar }: {
+  ferramenta: Escrita; aoFerramenta: (f: Escrita) => void; cor: string; favoritos: string[]; aoCor: (c: string) => void; aoPrevia: (c: string) => void;
+  ajustes: Record<Ferramenta, AjusteTraco>; espessuras: Record<string, number[]>; aoEspessura: (f: Ferramenta, n: number) => void;
+  modeloPincel: ModeloPincel; aoModeloPincel: (m: ModeloPincel) => void; aoAjustar: (f: Escrita) => void;
 }) {
-  const vertical = pos === "direita" || pos === "esquerda";
-  // Arrastar pela alça: ao soltar, a barra vai para o lado mais perto do dedo.
-  // Enquanto arrasta, uma faixa tracejada mostra onde ela vai ficar.
-  const arrasto = useRef<{ id: number; x: number; y: number; ativo: boolean } | null>(null);
-  const [alvo, setAlvo] = useState<PosBarra | null>(null);
-  const ladoMaisPerto = (x: number, y: number): PosBarra => {
-    const r = miolo.current?.getBoundingClientRect();
-    if (!r) return pos;
-    const d: [PosBarra, number][] = [["esquerda", x - r.left], ["direita", r.right - x], ["cima", y - r.top], ["baixo", r.bottom - y]];
-    return d.reduce((a, b) => (b[1] < a[1] ? b : a))[0];
-  };
-  const alcaDesce = (e: React.PointerEvent<HTMLButtonElement>) => {
-    if (e.button !== 0) return;
-    e.currentTarget.setPointerCapture(e.pointerId);
-    arrasto.current = { id: e.pointerId, x: e.clientX, y: e.clientY, ativo: false };
-  };
-  const alcaMove = (e: React.PointerEvent<HTMLButtonElement>) => {
-    const a = arrasto.current;
-    if (!a || a.id !== e.pointerId) return;
-    if (!a.ativo && Math.hypot(e.clientX - a.x, e.clientY - a.y) < 12) return;
-    a.ativo = true;
-    setAlvo(ladoMaisPerto(e.clientX, e.clientY));
-  };
-  const alcaSobe = (e: React.PointerEvent<HTMLButtonElement>) => {
-    const a = arrasto.current;
-    arrasto.current = null;
-    setAlvo(null);
-    if (!a || a.id !== e.pointerId) return;
-    if (a.ativo) aoPos(ladoMaisPerto(e.clientX, e.clientY));
-    else aoCiclar(); // um toque simples passa para o próximo lado
-  };
-  const alcaTecla = (e: React.KeyboardEvent) => {
-    const lados: Record<string, PosBarra> = { ArrowUp: "cima", ArrowDown: "baixo", ArrowLeft: "esquerda", ArrowRight: "direita" };
-    if (lados[e.key]) { e.preventDefault(); aoPos(lados[e.key]); }
-  };
-  const estilo = corBarra ? ({ background: corBarra, "--barra-fg": corContraste(corBarra) } as React.CSSProperties) : undefined;
-  const classe = `${vertical ? "caderno-barra vertical" : "caderno-barra"}${corBarra ? " tintada" : ""}`;
-  const grupo = grupoDe(ferramenta);
-  const mostrarContexto = !!contexto && painelAberto;
-  const mostrarDica = dica && !mostrarContexto;
-  // Tocar numa ferramenta escolhe; tocar de novo mostra a barra de contexto ou,
-  // com ela à vista, abre os ajustes (como no Goodnotes).
-  const tocarFerramenta = (id: GrupoFerramenta) => {
-    if (grupo !== id) return aoFerramenta(id === "escrita" ? escrita : id);
-    // Seta e laço não têm barra de contexto nem ajustes: o que fazer com a seleção aparece junto dela.
-    if (id === "selecao" || id === "laco") return;
-    if (!painelAberto) return aoPainel(true);
-    if (id !== "laser") aoAjustar(ferramenta);
+  const [verPinceis, setVerPinceis] = useState(f === "pincel");
+  const amostra = (k: Escrita) => {
+    const a = ajustes[k];
+    const traco: Traco = {
+      tipo: "traco", id: `escrever-${k}`, ferramenta: k, cor: /^#[0-9a-fA-F]{6}$/.test(cor) ? cor : "#1f2937", espessura: { caneta: 11, lapis: 7, pincel: 20, marcatexto: 34 }[k], afinar: a.afinar, alisar: a.alisar, opacidade: k === "marcatexto" ? 0.5 : 1, pressao: true,
+      pontos: PONTOS_AMOSTRA, ...(k === "pincel" && modeloPincel !== "redondo" ? { pincel: modeloPincel, semente: 2024 } : {}),
+    };
+    return <svg viewBox="0 0 300 80" className="cad-amostra" aria-hidden="true"><TracoSvg traco={traco} /></svg>;
   };
   return (
-    <div className={`caderno-barra-caixa pos-${pos}`}>
-      <div className={classe} style={estilo} role="toolbar" aria-label={t.ferramentas.titulo} aria-orientation={vertical ? "vertical" : "horizontal"}>
-        <button type="button" className="caderno-mover-barra" aria-label={t.ferramentas.moverBarra} title={t.ferramentas.moverBarra} aria-describedby="caderno-alca-ajuda"
-          onPointerDown={alcaDesce} onPointerMove={alcaMove} onPointerUp={alcaSobe} onPointerCancel={() => { arrasto.current = null; setAlvo(null); }}
-          onClick={(e) => { if (e.detail === 0) aoCiclar(); /* teclado: Enter/Espaço */ }} onKeyDown={alcaTecla}>
-          <IconeAlca deitada={vertical} aria-hidden="true" size="1.2em" />
-        </button>
-        <span id="caderno-alca-ajuda" hidden>{t.ferramentas.moverBarraAjuda}</span>
-        <span className="caderno-barra-grupo">
-          <Button className="botao-icone" onPress={aoDesfazer} isDisabled={!podeDesfazer} aria-label={`${t.ferramentas.desfazer} (Ctrl + Z)`}><Undo2 aria-hidden="true" size="1.1em" /></Button>
-          <Button className="botao-icone" onPress={aoRefazer} isDisabled={!podeRefazer} aria-label={`${t.ferramentas.refazer} (Ctrl + Y)`}><Redo2 aria-hidden="true" size="1.1em" /></Button>
-        </span>
-        <span className="caderno-barra-sep" aria-hidden="true" />
-        <span className="caderno-barra-grupo">
-          {FERRAMENTAS_UI.map(({ id, icone }) => {
-            const qual: FerramentaUI = id === "escrita" ? (ehEscrita(ferramenta) ? ferramenta : escrita) : id;
-            const Icone = id === "escrita" ? ICONE_ESCRITA[qual as Escrita] : icone;
-            const nome = t.ferramentas.nomes[qual];
-            return (
-              <Button key={id} className={`caderno-ferramenta${grupo === id ? " ativa" : ""}`}
-                onPress={() => tocarFerramenta(id)} aria-pressed={grupo === id}
-                aria-label={grupo === id ? `${nome}. ${painelAberto ? t.ferramentas.tocarDeNovo : t.contexto.mostrar}` : id === "escrita" ? `${nome}. ${t.ferramentas.escritaAjuda}` : nome}>
-                <Icone aria-hidden="true" size="1.2em" />
-              </Button>
-            );
-          })}
-        </span>
-        <span className="caderno-barra-sep" aria-hidden="true" />
-        <span className="caderno-barra-grupo">
-          <MenuTrigger>
-            <Button className="botao-icone" aria-label={t.contexto.inserir}><ImagePlus aria-hidden="true" size="1.1em" /></Button>
-            <Popover className="menu-popover" placement={pos === "baixo" ? "top" : pos === "cima" ? "bottom" : pos === "direita" ? "left" : "right"}>
-              <Menu className="menu-lista" aria-label={t.contexto.inserir} onAction={(k) => { if (k === "imagem") aoInserirImagem(); else if (k === "adesivos") aoAdesivos(); else if (k === "ia") aoCriarIa(); }}>
-                <MenuItem id="imagem" className="menu-item">{t.contexto.inserirImagem}</MenuItem>
-                <MenuItem id="adesivos" className="menu-item">{t.adesivos.abrir}</MenuItem>
-                <MenuItem id="ia" className="menu-item">{t.imagemIa.abrir}</MenuItem>
-              </Menu>
-            </Popover>
-          </MenuTrigger>
-          <Button className={reguaLigada ? "botao-icone ativo" : "botao-icone"} onPress={aoRegua} aria-label={t.regua.titulo} aria-pressed={reguaLigada}><Ruler aria-hidden="true" size="1.1em" /></Button>
-          <Button className={travada ? "botao-icone ativo" : "botao-icone"} onPress={aoTravar} aria-pressed={travada} aria-label={t.trava.travar}>
-            {travada ? <IconeCadeado aria-hidden="true" size="1.1em" /> : <IconeCadeadoAberto aria-hidden="true" size="1.1em" />}
-          </Button>
-        </span>
-      </div>
-      {mostrarContexto && (
-        <div className="caderno-flutuante caderno-subbarra caderno-contexto" role="group" aria-label={t.ferramentas.opcoesDe(t.ferramentas.nomes[ferramenta])}>
-          {contexto}
-          <button type="button" className="caderno-sub-botao caderno-contexto-fechar" onClick={() => aoPainel(false)} aria-label={t.ferramentas.fecharOpcoes} title={t.ferramentas.fecharOpcoes}><X aria-hidden="true" size="1em" /></button>
-        </div>
-      )}
-      {mostrarDica && (
-        <div className="caderno-flutuante caderno-dica" role="note">
-          <p>{t.dicaBarra.texto}</p>
-          <button type="button" className="botao pequeno" onClick={aoFecharDica}>{t.dicaBarra.entendi}</button>
-        </div>
-      )}
-      {alvo && miolo.current && createPortal(<div className={`caderno-alvo-barra pos-${alvo}`} aria-hidden="true"><span>{t.ferramentas.soltarAqui}</span></div>, miolo.current)}
-    </div>
+    <>
+      <h2>{tm.escrever}</h2>
+      <EscolhasBalao rotulo={tm.escrever} valor={f} aoMudar={(v) => { aoFerramenta(v); setVerPinceis(v === "pincel"); }} opcoes={ESCRITAS.map((k) => ({ valor: k, nome: t.ferramentas.nomes[k], figura: amostra(k) }))} />
+      {verPinceis && f === "pincel" && <SubPincel modelo={modeloPincel} cor={cor} ajuste={ajustes.pincel} aoMudar={aoModeloPincel} />}
+      <h2>{tm.grossura}</h2>
+      <Grossuras valores={espessuras[f] ?? ESPESSURAS_PADRAO[f]} atual={ajustes[f].tamanho} aoEscolher={(n) => aoEspessura(f, n)} aoAjustar={() => aoAjustar(f)} />
+      <h2>{tm.tintaTitulo(nomeDaCor(cor))}</h2>
+      <Tintas cor={cor} guardadas={favoritos} aoCor={aoCor} aoPrevia={aoPrevia} />
+      <div className="cad-lista"><LinhaBalao desenho="ajustes" nome={tm.ajustesDe(t.ferramentas.nomes[f])} ajuda={tm.ajustesEscrita} aoTocar={() => aoAjustar(f)} /></div>
+    </>
   );
+}
+
+/** As formas (com a seta), a grossura da linha e a cor: em cima no estojo, com as formas em uso. */
+function BalaoFormas({ ferramenta, forma, aoForma, aoFerramenta, cor, favoritos, aoCor, aoPrevia, espessuras, aoAjustar }: {
+  ferramenta: FerramentaUI; forma: AjusteForma; aoForma: (p: Partial<AjusteForma>) => void; aoFerramenta: (f: FerramentaUI) => void;
+  cor: string; favoritos: string[]; aoCor: (c: string) => void; aoPrevia: (c: string) => void; espessuras: number[]; aoAjustar: () => void;
+}) {
+  const atual = ferramenta === "seta" ? "seta" : forma.tipo;
+  return (
+    <>
+      <h2>{t.forma.qual}</h2>
+      <div className="cad-formas" role="radiogroup" aria-label={t.forma.qual}>
+        {([...FORMAS, "seta"] as const).map((f) => {
+          const Icone = f === "seta" ? IconeSeta : ICONES_FORMA[f];
+          return (
+            <button key={f} type="button" role="radio" aria-checked={atual === f} aria-label={t.forma.nomes[f]} title={t.forma.nomes[f]}
+              onClick={() => { if (f === "seta") aoFerramenta("seta"); else { aoForma({ tipo: f }); aoFerramenta("forma"); } }}><Icone size="1.5em" aria-hidden="true" /></button>
+          );
+        })}
+      </div>
+      <h2>{tm.grossura}</h2>
+      <Grossuras valores={espessuras} atual={forma.espessura} aoEscolher={(n) => aoForma({ espessura: n })} aoAjustar={aoAjustar} />
+      <h2>{tm.tintaTitulo(nomeDaCor(cor))}</h2>
+      <Tintas cor={cor} guardadas={favoritos} aoCor={aoCor} aoPrevia={aoPrevia} />
+    </>
+  );
+}
+
+/** Onde a formatação do texto aparece. Na página de texto, uma tira fixa no alto da folha; na
+ *  caixa de texto, uma barrinha encostada na caixa (em cima ou embaixo, onde couber). */
+function TiraDoTexto({ fixa, editando, aoSlot }: { fixa: boolean; editando: string; aoSlot: (el: HTMLDivElement | null) => void }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const solta = !fixa && !!editando;
+  const por = useCallback(() => {
+    const el = ref.current, palco = el?.offsetParent, caixa = palco?.querySelector(".caderno-caixa.editando");
+    if (!el || !palco || !caixa) return;
+    const c = palco.getBoundingClientRect(), r = caixa.getBoundingClientRect(), h = el.offsetHeight, w = el.offsetWidth;
+    // No iPad, o teclado cobre o pé da tela: vale a parte que se vê.
+    const pe = Math.min(c.bottom, (window.visualViewport?.offsetTop ?? 0) + (window.visualViewport?.height ?? window.innerHeight));
+    let y = r.top - c.top - h - 30;
+    if (y < 6) y = r.bottom - c.top + 12;
+    y = Math.max(6, Math.min(y, pe - c.top - h - 6));
+    el.style.left = `${Math.max(6, Math.min(r.left - c.left, c.width - w - 6))}px`;
+    el.style.top = `${y}px`;
+  }, []);
+  // A caixa anda junto com a rolagem, cresce com o texto e pode ser arrastada.
+  useLayoutEffect(() => { if (solta) por(); });
+  useEffect(() => {
+    if (!solta) return;
+    const el = ref.current;
+    const ro = typeof ResizeObserver === "undefined" || !el ? null : new ResizeObserver(por);
+    if (el) ro?.observe(el);
+    window.addEventListener("scroll", por, true);
+    window.addEventListener("resize", por);
+    window.visualViewport?.addEventListener("resize", por);
+    const id = requestAnimationFrame(por);
+    return () => { cancelAnimationFrame(id); ro?.disconnect(); window.removeEventListener("scroll", por, true); window.removeEventListener("resize", por); window.visualViewport?.removeEventListener("resize", por); };
+  }, [solta, editando, por]);
+  return <div ref={(el) => { ref.current = el; }} className={fixa ? "cad-tira fixa" : solta ? "cad-tira solta" : "cad-tira"}><div ref={aoSlot} className="cad-tira-slot" /></div>;
 }
 
 /** Barra deslizante com rótulo e valor mostrado. */
@@ -4912,7 +4691,7 @@ function Deslizante({ rotulo, valor, min, max, passo, aoMudar, mostrar }: { rotu
 /** Pontos da amostra das prévias: uma onda com a pressão subindo e descendo. */
 const PONTOS_AMOSTRA: Ponto[] = Array.from({ length: 44 }, (_x, i) => ({ x: 12 + i * 6.3, y: 40 + Math.sin(i / 5) * 16, p: 0.15 + 0.85 * Math.sin((i / 43) * Math.PI) }));
 
-function AjustesFerramenta({ ferramenta, ajuste, modeloPincel, aoMudar, aoFechar }: { ferramenta: Ferramenta; ajuste: AjusteTraco; modeloPincel: ModeloPincel; aoMudar: (p: Partial<AjusteTraco>) => void; aoFechar: () => void }) {
+function AjustesFerramenta({ ferramenta, ajuste, modeloPincel, opcoes, aoOpcoes, aoMudar, aoFechar }: { opcoes: OpcoesCaderno; aoOpcoes: (p: Partial<OpcoesCaderno>) => void; ferramenta: Ferramenta; ajuste: AjusteTraco; modeloPincel: ModeloPincel; aoMudar: (p: Partial<AjusteTraco>) => void; aoFechar: () => void }) {
   const amostra: Traco = {
     tipo: "traco", id: "amostra", ferramenta, cor: "#1f2937", espessura: Math.round(ajuste.tamanho * 1.15), afinar: ajuste.afinar, alisar: ajuste.alisar, opacidade: ajuste.opacidade, pressao: true,
     ...(ferramenta === "pincel" && modeloPincel !== "redondo" ? { pincel: modeloPincel, semente: 12345 } : {}),
@@ -4926,12 +4705,23 @@ function AjustesFerramenta({ ferramenta, ajuste, modeloPincel, aoMudar, aoFechar
           <TracoSvg traco={amostra} />
         </svg>
       </div>
+      {ferramenta === "caneta" && (
+        <Segmentado rotulo={t.contexto.ponta} valor={pontaDe(ajuste) ?? ""} aoMudar={(v) => aoMudar(PONTAS[v as PontaCaneta])}
+          opcoes={(Object.keys(PONTAS) as PontaCaneta[]).map((p) => ({ valor: p, nome: t.contexto.pontas[p] }))} />
+      )}
       <Deslizante rotulo={t.ferramentas.tamanho} valor={ajuste.tamanho} min={1} max={30} passo={0.5} aoMudar={(n) => aoMudar({ tamanho: n })} mostrar={(n) => `${n.toFixed(1)} px`} />
       <Deslizante rotulo={t.ferramentas.opacidade} valor={ajuste.opacidade} min={0.1} max={1} passo={0.05} aoMudar={(n) => aoMudar({ opacidade: n })} mostrar={pct} />
       <Deslizante rotulo={t.ferramentas.estabilizacao} valor={ajuste.alisar} min={0} max={0.9} passo={0.05} aoMudar={(n) => aoMudar({ alisar: n })} mostrar={pct} />
       <p className="campo-ajuda">{t.ferramentas.estabilizacaoAjuda}</p>
       <Deslizante rotulo={t.ferramentas.pressao} valor={ajuste.afinar} min={0} max={0.9} passo={0.05} aoMudar={(n) => aoMudar({ afinar: n })} mostrar={pct} />
       <p className="campo-ajuda">{t.ferramentas.pressaoAjuda}</p>
+      {(ferramenta === "caneta" || ferramenta === "lapis") && (
+        <>
+          <OpcaoLigar nome={t.contexto.segurarForma} ajuda={t.contexto.segurarFormaAjuda} ligado={opcoes.segurarForma} aoMudar={(v) => aoOpcoes({ segurarForma: v })} />
+          <OpcaoLigar nome={t.contexto.rabiscarApaga} ajuda={t.contexto.rabiscarApagaAjuda} ligado={opcoes.rabiscarApaga} aoMudar={(v) => aoOpcoes({ rabiscarApaga: v })} />
+        </>
+      )}
+      {ferramenta === "marcatexto" && <OpcaoLigar nome={t.contexto.linhaReta} ajuda={t.contexto.linhaRetaAjuda} ligado={opcoes.marcaReto} aoMudar={(v) => aoOpcoes({ marcaReto: v })} />}
       <div className="janela-acoes">
         <Button className="botao principal" onPress={aoFechar}>{textos.comum.fechar}</Button>
       </div>
@@ -4979,7 +4769,7 @@ function AjustesForma({ ajuste, seta, cor, aoMudar, aoFechar }: { ajuste: Ajuste
 }
 
 /** Ajustes da borracha: o modo (pedaço ou objeto inteiro) e o tamanho, com prévia. */
-function AjustesBorracha({ tamanho, modo, aoModo, aoMudar, aoFechar }: { tamanho: number; modo: ModoBorracha; aoModo: (m: ModoBorracha) => void; aoMudar: (n: number) => void; aoFechar: () => void }) {
+function AjustesBorracha({ tamanho, modo, volta, aoVolta, aoModo, aoMudar, aoFechar }: { volta: boolean; aoVolta: (v: boolean) => void; tamanho: number; modo: ModoBorracha; aoModo: (m: ModoBorracha) => void; aoMudar: (n: number) => void; aoFechar: () => void }) {
   return (
     <div className="formulario">
       <div className="caderno-previa-traco">
@@ -4991,6 +4781,7 @@ function AjustesBorracha({ tamanho, modo, aoModo, aoMudar, aoFechar }: { tamanho
         opcoes={[{ valor: "pedaco", nome: t.borracha.modos.pedaco }, { valor: "objeto", nome: t.borracha.modos.objeto }]} />
       <Deslizante rotulo={t.ferramentas.tamanho} valor={tamanho} min={8} max={60} passo={2} aoMudar={aoMudar} mostrar={(n) => `${n} px`} />
       <p className="campo-ajuda">{t.ferramentas.borrachaAjuda}</p>
+      <OpcaoLigar nome={t.contexto.voltarFerramenta} ajuda={t.contexto.voltarFerramentaAjuda} ligado={volta} aoMudar={aoVolta} />
       <div className="janela-acoes">
         <Button className="botao principal" onPress={aoFechar}>{textos.comum.fechar}</Button>
       </div>
