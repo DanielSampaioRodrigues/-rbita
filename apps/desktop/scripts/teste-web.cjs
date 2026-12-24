@@ -367,6 +367,29 @@ async function deFora(r) {
   await p.locator(".doc-conteudo").click();
   await p.keyboard.type("A memória não é um depósito.");
   await p.waitForTimeout(300);
+  // Foto colada (com fundo transparente), dois arquivos de uma vez, e texto de um site com imagem.
+  const naTela = () => p.evaluate(() => [...document.querySelectorAll(".doc-conteudo img")].map((i) => ({ src: i.src.slice(0, 22), larg: i.naturalWidth })));
+  const colar = (modo) => p.evaluate(async (m) => {
+    const d = new DataTransfer();
+    const t = document.createElement("canvas"); t.width = 60; t.height = 40; const g = t.getContext("2d"); g.fillStyle = "#236"; g.fillRect(10, 10, 20, 20);
+    const b = await new Promise((ok) => t.toBlob(ok, "image/png"));
+    if (m === "fotos") { d.items.add(new File([b], "image.png", { type: "image/png" })); d.items.add(new File([b], "esquema.png", { type: "image/png" })); }
+    else d.setData("text/html", `<p>Do site <a href="javascript:window.INVADIU=1">aqui</a></p><p data-pm-slice="0 0 []"><img src="https://imagem-de-site.test/f.png"></p>`);
+    document.querySelector(".doc-conteudo").dispatchEvent(new ClipboardEvent("paste", { clipboardData: d, bubbles: true, cancelable: true }));
+  }, modo);
+  await colar("fotos");
+  await p.waitForTimeout(700);
+  let imgs = await naTela();
+  r.confere(imgs.length === 2 && imgs.every((i) => i.src === "data:image/png;base64," && i.larg === 60), `as fotos coladas não entraram: ${JSON.stringify(imgs)}`);
+  await ctx.route("https://imagem-de-site.test/**", (rota) => rota.fulfill({ path: foto, contentType: "image/png", headers: { "access-control-allow-origin": "*" } }));
+  await p.keyboard.press("Control+End");
+  await colar("site");
+  await p.waitForTimeout(900);
+  imgs = await naTela();
+  r.confere(imgs.length === 3 && imgs.every((i) => i.src.startsWith("data:image/") && i.larg > 0), `a imagem do site não ficou guardada: ${JSON.stringify(imgs)}`);
+  r.confere((await p.locator('.doc-conteudo a[href^="javascript"]').count()) === 0, "ficou um link com código no documento");
+  for (let i = fora.length - 1; i >= 0; i--) if (fora[i].startsWith("https://imagem-de-site.test/")) fora.splice(i, 1);
+
   const enviar = async (opcao) => {
     await p.locator('.cad-alto button[aria-haspopup="dialog"]').last().click();
     await p.waitForTimeout(300);

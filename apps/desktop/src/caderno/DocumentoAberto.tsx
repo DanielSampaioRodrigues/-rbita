@@ -10,7 +10,7 @@ import { api, type Caderno, type PaginaCaderno } from "../api";
 import { Aviso } from "../componentes/Campo";
 import { ABRIR_MENU, useEntrarImersivo } from "../app/Imersivo";
 import { avisarMudanca } from "../dados";
-import { reduzirImagem } from "../fundo";
+import { porFotos } from "./editor/fotosColadas";
 import { AbasCadernos } from "./AbasCadernos";
 import { useAula } from "./aula/Aula";
 import { ouvirEscrita, useDoTocador } from "./aula/tocador";
@@ -292,7 +292,7 @@ export function DocumentoAberto({ caderno, abas, aoTrocar, aoFecharAba, aoFechar
     onde: "documento",
     aoUsar: async (destino, leitura, fotos) => {
       if (!editor || !pagina) return;
-      if (destino === "foto") { for (const f of fotos) editor.chain().focus().setImage({ src: await reduzirImagem(f.url, 1400), alt: f.nome.replace(/\.[^.]+$/, "") }).run(); return; }
+      if (destino === "foto") { await porFotos(editor, fotos); return; }
       if (destino !== "aqui") { const c = await criarDaFoto(destino, leitura, fotos, { cor: caderno.capa.tipo === "cor" ? caderno.capa.valor : "ceu", pastaId: caderno.pastaId }); avisarMudanca(); aoTrocar(c); return; }
       const guardadas = await guardarFotos(caderno.id, fotos);
       const nova = { ...pagina, papel: { ...(pagina.papel as object), texto: true, fotos: [...fotosDe(pagina.papel), ...guardadas.map((f) => f.anexoId)] } };

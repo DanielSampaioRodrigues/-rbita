@@ -3,7 +3,7 @@
 import type { Editor } from "@tiptap/react";
 import { useEditorState } from "@tiptap/react";
 import { useRef, useState } from "react";
-import { reduzirImagem } from "../../fundo";
+import { porFotos } from "./fotosColadas";
 import { useRecado } from "../../app/Recado";
 import { textos } from "../../textos/pt-BR";
 import { proximoTamanho, TAMANHOS_WORD } from "./atalhosWord";
@@ -95,8 +95,7 @@ export function useFormato(editor: Editor, { tamanhoCss = (n) => `${n}pt`, norma
   const inserirImagem = async (f: File) => {
     const u = URL.createObjectURL(f);
     try {
-      const src = await reduzirImagem(u, 1400);
-      c().setImage({ src, alt: f.name.replace(/\.[^.]+$/, "") }).run();
+      await porFotos(editor, [{ url: u, nome: f.name }]);
     } finally {
       URL.revokeObjectURL(u);
     }

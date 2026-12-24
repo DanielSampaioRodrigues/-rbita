@@ -34,6 +34,7 @@ import {
 } from "./cofreWeb";
 import { faltaGuardar, guardou, naoGuardou, registrarTentar } from "./guardar";
 import { BancoGuardado, copiaDeAntes, limparCopias, type Guardado } from "./partes";
+import { baixarImagemPelaPagina } from "../imagemDaWeb";
 import { guardarPendencias } from "../pendencias";
 import { aoCeder, perderAVez } from "./umaAba";
 
@@ -614,6 +615,7 @@ export function modoWeb(criarBase: (chamar: Chamar) => Api, { ErroOrbita: E, com
     conectorGoogleToken: async () => { throw new E("nuvem", "No navegador, a conta Google dos conectores liga pela tela de Ajustes."); },
     conectorGoogleSair: async () => {},
     // O navegador não deixa um site falar com o Zotero do computador: use a chave da web.
+    baixarImagem: baixarImagemPelaPagina,
     zoteroLocal: async () => { throw new E("nuvem", "No navegador, o Zotero do computador não aparece. Use a chave do Zotero na web (Ajustes > Contas conectadas)."); },
     abrirEndereco: async (url) => { window.open(url, "_blank", "noopener"); },
     exportarTexto: async (caminho, conteudo) => {

@@ -190,6 +190,7 @@ pub fn run() {
             comandos::conector_google_token,
             comandos::conector_google_sair,
             comandos::zotero_local,
+            comandos::baixar_imagem,
             comandos::abrir_endereco,
             comandos::ditado_estado,
             comandos::ditado_baixar,

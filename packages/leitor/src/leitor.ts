@@ -139,6 +139,13 @@ export class Leitor {
         }
       });
     }
+    // O livro não conversa com a internet: nada de imagem que avisa que ele foi aberto.
+    this.book.spine.hooks.content.register((documento: Document) => {
+      const regra = documento.createElementNS("http://www.w3.org/1999/xhtml", "meta");
+      regra.setAttribute("http-equiv", "Content-Security-Policy");
+      regra.setAttribute("content", "img-src data: blob:; media-src data: blob:; connect-src 'none'; form-action 'none'");
+      documento.querySelector("head")?.prepend(regra);
+    });
     this.rendition.themes.default(temaEpub(this.config));
     this.rendition.on("relocated", (loc: any) => {
       this.ultimaLoc = { epubCfi: loc?.start?.cfi };

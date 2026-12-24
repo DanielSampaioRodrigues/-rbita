@@ -154,6 +154,15 @@ async function umaJanela(p) {
 }
 
 async function telas(p) {
+  passo("telas: a regra que barra código de fora");
+  const regra = await p.evaluate(async () => {
+    let montou = true;
+    try { new Function("return 1")(); } catch { montou = false; }
+    // Um motorzinho vazio: é o jeito das peças que abrem as letras do PDF. Se a regra barrar, o PDF não sai.
+    return { montou, motor: await WebAssembly.compile(new Uint8Array([0, 97, 115, 109, 1, 0, 0, 0])).then(() => true, () => false) };
+  });
+  confere(!regra.montou, "código montado na hora não roda");
+  confere(regra.motor, "as peças do PDF podem rodar");
   passo("telas: todas, com as abas");
   for (const tela of ["Organização", "Ideias", "Projetos", "Agenda", "Rotinas", "Foco", "Dinheiro", "Saúde", "Compras", "Estudos", "Pets", "Leitura", "Lazer", "Caderno", "Aparência", "Ajustes", "Ajuda"]) {
     etapa = `telas: ${tela}`;

@@ -1,6 +1,7 @@
 // Ponte com a parte nativa (Rust). Fora do app (navegador, testes de tela),
 // usa uma simulação em memória para a interface poder ser vista e testada.
 import { invoke, isTauri } from "@tauri-apps/api/core";
+import { baixarImagemPelaPagina } from "./imagemDaWeb";
 import { escolherArquivoWeb, modoWeb } from "./web/modoWeb";
 import { listen } from "@tauri-apps/api/event";
 import { open, save } from "@tauri-apps/plugin-dialog";
@@ -1155,6 +1156,8 @@ export interface Api {
   conectorGoogleSair(): Promise<void>;
   /** Zotero aberto neste computador (só leitura). `caminho` começa com /api/users/0/. */
   zoteroLocal(caminho: string): Promise<string>;
+  /** Busca uma imagem colada de um site (só https e só imagem) e devolve em `data:`. */
+  baixarImagem(url: string): Promise<string>;
   /** Abre no navegador um endereço do Classroom, Drive, Docs ou Zotero. */
   abrirEndereco(url: string): Promise<void>;
   /** Fontes do caderno: responde usando só os trechos (com etiquetas [F2 p.14]). */
@@ -1470,6 +1473,7 @@ export function criarApiDeComandos(chamar: Chamar): Api {
   conectorGoogleToken: () => chamar("conector_google_token"),
   conectorGoogleSair: () => chamar("conector_google_sair"),
   zoteroLocal: (caminho) => chamar("zotero_local", { caminho }),
+  baixarImagem: (url) => chamar("baixar_imagem", { url }),
   abrirEndereco: (url) => chamar("abrir_endereco", { url }),
   conferirEscritaIa: (imagem, quantas, sensivel, minhas) => chamar("conferir_escrita_ia", { imagem, quantas, sensivel, minhas: minhas ?? [] }),
   ditadoEstado: () => chamar("ditado_estado"),
@@ -2845,6 +2849,7 @@ function criarSimulacao(): Api {
     conectorGoogleEntrar: async (escopos) => { await espera(); conector = { conta: "estudante@exemplo.com", escopos }; return conector; },
     conectorGoogleToken: async () => { if (!conector) throw new ErroOrbita("nuvem", "Nenhuma conta Google ligada aos conectores."); return { token: "simulado", expiraEm: Date.now() + 3_600_000, escopos: conector.escopos }; },
     conectorGoogleSair: async () => { conector = null; },
+    baixarImagem: baixarImagemPelaPagina,
     zoteroLocal: async (caminho) => { await espera(); return JSON.stringify({ items: ZOTERO_DE_EXEMPLO.filter((i) => !/q=/.test(caminho) || JSON.stringify(i).toLowerCase().includes(decodeURIComponent(/q=([^&]*)/.exec(caminho)?.[1] ?? "").toLowerCase())) }); },
     abrirEndereco: async (url) => { globalThis.open?.(url, "_blank", "noopener"); },
     criarCofre: async (senha, modo, pin) => {

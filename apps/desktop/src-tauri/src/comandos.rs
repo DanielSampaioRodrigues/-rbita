@@ -1305,6 +1305,44 @@ pub async fn zotero_local(caminho: String) -> Result<String, Erro> {
     resposta.text().await.map_err(|_| nuvem::erro("zotero", "O Zotero não respondeu direito. Tente de novo."))
 }
 
+/// Busca uma imagem que a pessoa colou de um site, para guardar dentro do texto dela.
+/// Só https, só imagem comum (nada de SVG, que pode ter código) e até 15 MB.
+#[tauri::command]
+pub async fn baixar_imagem(url: String) -> Result<String, Erro> {
+    const MAXIMO: usize = 15 * 1024 * 1024;
+    let falhou = || Erro::Arquivo("a imagem não veio do site".into());
+    if !imagem_da_web(&url) {
+        return Err(falhou());
+    }
+    let cliente = reqwest::Client::builder()
+        .timeout(std::time::Duration::from_secs(20))
+        .https_only(true)
+        .build()
+        .map_err(|e| Erro::Interno(e.to_string()))?;
+    let mut resposta = cliente.get(&url).header("Accept", "image/*").send().await.map_err(|_| falhou())?;
+    let tipo = resposta.headers().get("content-type").and_then(|v| v.to_str().ok()).unwrap_or("").split(';').next().unwrap_or("").trim().to_lowercase();
+    if !resposta.status().is_success() || !matches!(tipo.as_str(), "image/png" | "image/jpeg" | "image/webp" | "image/gif" | "image/avif" | "image/bmp") {
+        return Err(falhou());
+    }
+    let mut bytes = Vec::new();
+    while let Some(parte) = resposta.chunk().await.map_err(|_| falhou())? {
+        bytes.extend_from_slice(&parte);
+        if bytes.len() > MAXIMO {
+            return Err(falhou());
+        }
+    }
+    use base64::Engine;
+    Ok(format!("data:{tipo};base64,{}", base64::engine::general_purpose::STANDARD.encode(bytes)))
+}
+
+/// Um site de verdade: https e nome com ponto (nada do próprio computador ou da rede de casa).
+fn imagem_da_web(url: &str) -> bool {
+    let Ok(u) = reqwest::Url::parse(url) else { return false };
+    let Some(casa) = u.domain() else { return false };
+    let casa = casa.trim_end_matches('.').to_lowercase();
+    u.scheme() == "https" && casa.contains('.') && ![".local", ".localhost", ".internal", ".lan", ".home"].iter().any(|f| casa.ends_with(f))
+}
+
 /// Abre no navegador do computador um endereço dos serviços ligados (Classroom, Drive,
 /// Docs, Zotero). Só https e só estes endereços.
 #[tauri::command]
@@ -1324,6 +1362,17 @@ fn endereco_permitido(url: &str) -> bool {
 #[cfg(test)]
 mod testes_conectores {
     use super::escopos_validos;
+
+    #[test]
+    fn so_busca_imagem_de_site_de_verdade() {
+        use super::imagem_da_web;
+        for u in ["https://upload.wikimedia.org/a.png", "https://exemplo.com.br/f?x=1"] {
+            assert!(imagem_da_web(u), "{u}");
+        }
+        for u in ["http://exemplo.com/a.png", "https://localhost/a.png", "https://127.0.0.1/a.png", "https://[::1]/a", "https://roteador.local/a", "https://roteador/a", "file:///c:/a.png", "data:image/png;base64,AA"] {
+            assert!(!imagem_da_web(u), "{u}");
+        }
+    }
 
     #[test]
     fn so_abre_os_enderecos_dos_servicos() {

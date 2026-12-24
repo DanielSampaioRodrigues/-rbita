@@ -39,6 +39,8 @@ export function politicaDoNavegador(): string {
   const google = "https://accounts.google.com/gsi/";
   return conf.app.security.csp
     .replace(/connect-src [^;]+/, "connect-src 'self' data: blob: https: http://localhost:* http://127.0.0.1:*")
+    // Imagens coladas de sites que não deixam copiar, e a foto da conta Google.
+    .replace(/img-src ([^;]+)/, "img-src $1 https:")
     .replace(/script-src ([^;]+)/, `script-src $1 ${google}client`)
     .replace(/style-src ([^;]+)/, `style-src $1 ${google}style`)
     .replace(/frame-src ([^;]+)/, `frame-src $1 ${google}`);

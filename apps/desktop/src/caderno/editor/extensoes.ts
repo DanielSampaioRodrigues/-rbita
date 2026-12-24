@@ -18,6 +18,7 @@ import { HoraDaEscrita } from "./hora";
 import { AtalhoCaixa, Versalete } from "./maiusculas";
 import { AtalhosWord } from "./atalhosWord";
 import { Citacao, Digitar, ListaMarcadores, ListaNumerada, Tipografia } from "./digitar";
+import { FotosColadas } from "./fotosColadas";
 import { AtributosPagina, FolhaInteira } from "./paginas";
 import { EspacoLetras } from "./espacoLetras";
 import { Sumario } from "./sumario";
@@ -90,6 +91,7 @@ export const extensoesBase = () => [
   Superscript,
   Tipografia,
   Digitar,
+  FotosColadas,
   Details.configure({ persist: true }),
   DetailsSummary,
   DetailsContent,

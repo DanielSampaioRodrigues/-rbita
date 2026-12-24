@@ -2627,6 +2627,10 @@ export const textos = {
       esquerda: "Esquerda",
       direita: "Direita",
     },
+    fotosColadas: {
+      naoAbriu: "Uma foto não abriu. Tente salvar a foto no aparelho e colar de novo.",
+      ficaram: (n: number) => `${n === 1 ? "Uma imagem continua" : `${n} imagens continuam`} no site de onde ${n === 1 ? "veio e pode" : "vieram e podem"} sumir sem internet. Para guardar aqui, salve no aparelho e cole de novo.`,
+    },
     enviar: {
       pdf: "PDF (para entregar)",
       word: "Word (.docx)",
