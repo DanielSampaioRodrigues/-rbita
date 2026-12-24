@@ -32,7 +32,7 @@ export function MargemCaderno({ lado, estreita, quadro, ferramenta, escrita, aoF
 }) {
   const grupo = grupoDe(ferramenta);
   const vertical = lado === "esquerda" || lado === "direita";
-  const doEstojo: DesenhoNanquim | null = grupo === "forma" ? "formas" : grupo === "laser" ? "laser" : estojoEmUso;
+  const doEstojo: DesenhoNanquim | null = grupo === "forma" ? "formas" : grupo === "laser" ? "laser" : grupo === "fita" ? "fita" : estojoEmUso;
   return (
     <div className={`cad-margem ${lado}`} role="toolbar" aria-label={tm.titulo} aria-orientation={vertical ? "vertical" : "horizontal"}>
       {A_VISTA.map(({ grupo: g, balao: q, desenho }) => {

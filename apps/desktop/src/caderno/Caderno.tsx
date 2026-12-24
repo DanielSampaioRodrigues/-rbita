@@ -78,6 +78,8 @@ import { ABRIR_MENU, useEntrarImersivo } from "../app/Imersivo";
 import { useRecado } from "../app/Recado";
 import { useAula } from "./aula/Aula";
 import { carimbar } from "./aula/aulas";
+import { CamadaFitas } from "./CamadaFitas";
+import { COR_FITA, ehFita, fitaDoArrasto, fitaLevantada, mostrarTodas, tocarFitaDoTexto } from "./fita";
 import { apagarAulasDo, horaDaAula } from "./aula/gravador";
 import { corteAgora, depoisDoCorte, ligarToque, ouvirEscrita, useDoTocador } from "./aula/tocador";
 import { Nanquim } from "../app/secoes";
@@ -989,6 +991,7 @@ function CadernoAberto({ caderno, abas, aoTrocar, aoFecharAba, aoFechar }: { cad
     if (f === "borracha" && ferramenta !== "borracha") antesDaBorracha.current = ferramenta;
     if (f === "laco" || f === "selecao") { setUltimaSelecao(f); gravarPref("caderno-selecionar", f); }
     if (ehEscrita(f) && f !== ultimaEscrita) { setUltimaEscrita(f); gravarPref("caderno-escrita", f); }
+    if (f === "fita" && Number(lerPref("caderno-fita-avisos") ?? "0") < 2) { recado(t.fita.dica); gravarPref("caderno-fita-avisos", String(Number(lerPref("caderno-fita-avisos") ?? "0") + 1)); }
     setFerramenta(f);
     ligarToque(false); // voltou a escrever: a folha recebe o toque de novo
   };
@@ -1141,9 +1144,9 @@ function CadernoAberto({ caderno, abas, aoTrocar, aoFecharAba, aoFechar }: { cad
     if (opcoes.rabiscarApaga && (traco.ferramenta === "caneta" || traco.ferramenta === "lapis")) {
       const pts = traco.pontos.map((p) => [p.x, p.y] as Ponto2);
       if (ehRabisco(pts)) {
-        const r = apagarComRabisco(atuais, pts, () => crypto.randomUUID());
+        const fitas = atuais.filter(ehFita), r = apagarComRabisco(atuais.filter((e) => !ehFita(e)), pts, () => crypto.randomUUID());
         if (r.apagou) {
-          mudarCena(id, { elementos: ajustarConectores(r.elementos, MEDIDA) });
+          mudarCena(id, { elementos: ajustarConectores([...r.elementos, ...fitas], MEDIDA) });
           // Nas primeiras vezes, conta o que aconteceu e como voltar atrás.
           const vezes = Number(lerPref("caderno-rabisco-avisos") ?? "0");
           if (vezes < 3) { recado(t.contexto.rabiscoApagou); gravarPref("caderno-rabisco-avisos", String(vezes + 1)); }
@@ -1160,11 +1163,22 @@ function CadernoAberto({ caderno, abas, aoTrocar, aoFecharAba, aoFechar }: { cad
   // e tira a figura/imagem que a borracha cruzar. "Objeto inteiro": apaga
   // qualquer objeto que encostar (traço, forma, imagem ou texto). Ao vivo não
   // mexe no histórico; registra um passo quando a pessoa solta.
+  const protegidos = useRef<Forma[]>([]);
   const apagarParcial = (pid: string, x: number, y: number, raio: number) =>
     setCenas((m) => {
       const c = m[pid] ?? cenaVazia();
       const novos: Elemento[] = [];
       let mudou = false;
+      // Fita na ponta da borracha: sai só ela. O que estava coberto fica até a borracha soltar e voltar.
+      const dentroDe = (f: { x1: number; y1: number; x2: number; y2: number }) => x >= Math.min(f.x1, f.x2) - raio && x <= Math.max(f.x1, f.x2) + raio && y >= Math.min(f.y1, f.y2) - raio && y <= Math.max(f.y1, f.y2) + raio;
+      const fita = opcoes.borrachaSoMarca ? undefined : c.elementos.find((e) => ehFita(e) && !fitaLevantada(e.id) && dentroDe(e));
+      if (fita && ehFita(fita)) {
+        protegidos.current.push(fita);
+        const nova: Cena = { ...c, elementos: c.elementos.filter((e) => e.id !== fita.id) };
+        agendarSalvarCena(pid, nova);
+        return { ...m, [pid]: nova };
+      }
+      if (protegidos.current.some(dentroDe)) return m;
       for (const el of c.elementos) {
         // "Só o marca-texto": o resto fica como está.
         if (opcoes.borrachaSoMarca && !(el.tipo === "traco" && el.ferramenta === "marcatexto")) { novos.push(el); continue; }
@@ -1178,7 +1192,7 @@ function CadernoAberto({ caderno, abas, aoTrocar, aoFecharAba, aoFechar }: { cad
           mudou = true;
           frags.forEach((pontos, i) => novos.push({ ...el, id: i === 0 ? el.id : crypto.randomUUID(), pontos }));
         } else if (el.tipo === "forma") {
-          if (formaAtingida(el, x, y, raio)) mudou = true; else novos.push(el);
+          if (el.preenche || el.fita ? elementoNoPonto(el, x, y, raio, MEDIDA) : formaAtingida(el, x, y, raio)) mudou = true; else novos.push(el);
         } else if (el.tipo === "imagem") {
           if (imagemAtingida(el, x, y, raio * 0.5)) mudou = true; else novos.push(el);
         } else novos.push(el); // o texto só sai no modo "objeto inteiro"
@@ -1189,6 +1203,7 @@ function CadernoAberto({ caderno, abas, aoTrocar, aoFecharAba, aoFechar }: { cad
       return { ...m, [pid]: nova };
     });
   const apagarParcialFim = (pid: string) => {
+    protegidos.current = [];
     registrarCena(pid, cenasRef.current[pid] ?? cenaVazia());
     if (opcoes.borrachaVolta && antesDaBorracha.current !== "borracha") setFerramenta(antesDaBorracha.current);
   };
@@ -3071,6 +3086,9 @@ function CadernoAberto({ caderno, abas, aoTrocar, aoFecharAba, aoFechar }: { cad
   const envio = useEnviar(infinito
     ? { opcoes: [{ id: "paginaPdf", nome: te.quadroPdf }, { id: "paginaPng", nome: te.quadroPng }], aoEscolher: exportarCaderno, google: { pdf: "paginaPdf" } }
     : { opcoes: [{ id: "cadernoPdf", nome: te.cadernoPdf }, { id: "paginaPdf", nome: te.paginaPdf }, { id: "paginaPng", nome: te.paginaPng }], aoEscolher: exportarCaderno, google: { pdf: "cadernoPdf" } });
+  // Fitas de estudo deste caderno (as desenhadas e as do texto digitado).
+  const idsFitas = Object.values(cenas).flatMap((c) => c.elementos.filter(ehFita).map((e) => e.id));
+  const temFitas = idsFitas.length > 0 || Object.values(cenas).some((c) => c.documento?.includes("data-coberto"));
   // Gravar a aula, ligada ao que se escreve.
   const aula = useAula(caderno, { quadro: infinito, porHtml: (html) => void porEmPaginaNova(html) });
   const ouvirNaFolha = useDoTocador((e) => e?.cadernoId === caderno.id && e.toque);
@@ -3327,6 +3345,13 @@ function CadernoAberto({ caderno, abas, aoTrocar, aoFecharAba, aoFechar }: { cad
           )}
           <div className="cad-lista">
             <LinhaBalao desenho="formas" nome={tm.formas} ligado={grupoDe(ferramenta) === "forma"} aoTocar={() => { setMaoFixa(false); escolherFerramenta(grupoDe(ferramenta) === "forma" ? ultimaEscrita : "forma"); }} />
+            <LinhaBalao desenho="fita" nome={t.fita.nome} ajuda={t.fita.ajuda} ligado={ferramenta === "fita"} aoTocar={() => { fecharBalao(); setMaoFixa(false); escolherFerramenta(ferramenta === "fita" ? ultimaEscrita : "fita"); }} />
+            {temFitas && (
+              <div className="cad-pares">
+                <button type="button" onClick={() => mostrarTodas(false, idsFitas)}>{t.fita.cobrirTudo}</button>
+                <button type="button" onClick={() => mostrarTodas(true, idsFitas)}>{t.fita.mostrarTudo}</button>
+              </div>
+            )}
             <LinhaBalao desenho="regua" nome={tm.regua} ajuda={tm.reguaAjuda} ligado={regua !== null} aoTocar={() => { fecharBalao(); alternarRegua(); }} />
             <LinhaBalao desenho="laser" nome={tm.laser} ajuda={tm.laserAjuda} ligado={ferramenta === "laser"} aoTocar={() => { setMaoFixa(false); escolherFerramenta(ferramenta === "laser" ? ultimaEscrita : "laser"); }} />
             <LinhaBalao desenho="mao" nome={infinito ? tm.maoQuadro : tm.mao} ajuda={tm.maoAjuda} ligado={maoFixa} aoTocar={() => { fecharBalao(); setMaoFixa(!maoFixa); }} />
@@ -3432,7 +3457,7 @@ function CadernoAberto({ caderno, abas, aoTrocar, aoFecharAba, aoFechar }: { cad
           ? <AjustesForma ajuste={ajusteForma} seta={ajustando === "seta"} cor={cor} aoMudar={mudarForma} aoFechar={() => setAjustando(null)} />
           : ajustando === "borracha"
           ? <AjustesBorracha volta={opcoes.borrachaVolta} aoVolta={(v) => mudarOpcoes({ borrachaVolta: v })} tamanho={ajustes.borracha.tamanho} modo={modoBorracha} aoModo={mudarModoBorracha} aoMudar={(n) => mudarAjuste("borracha", { tamanho: n })} aoFechar={() => setAjustando(null)} />
-          : ajustando === "laco" || ajustando === "selecao" || ajustando === "laser"
+          : ajustando === "laco" || ajustando === "selecao" || ajustando === "laser" || ajustando === "fita"
           ? null
           : <AjustesFerramenta opcoes={opcoes} aoOpcoes={mudarOpcoes} ferramenta={ajustando} ajuste={ajustes[ajustando]} modeloPincel={modeloPincel} aoMudar={(patch) => mudarAjuste(ajustando, patch)} aoFechar={() => setAjustando(null)} />)}
       </Janela>
@@ -3503,7 +3528,8 @@ const DesenhoEstatico = memo(function DesenhoEstatico({ elementos, imagemUrl, co
         // Ouvindo a aula: o que só foi escrito mais adiante aparece mais claro.
         if (corte && el.tipo !== "texto" && depoisDoCorte(el.em, corte)) return <g key={el.id} className="aula-depois"><DesenhoEstatico elementos={[{ ...el, em: undefined }]} imagemUrl={imagemUrl} /></g>;
         if (el.tipo === "traco") return <TracoSvg key={el.id} traco={el} />;
-        if (el.tipo === "forma") return <path key={el.id} d={caminhoDeForma(el)} fill="none" stroke={el.cor} strokeWidth={el.espessura} strokeLinecap="round" strokeLinejoin="round" />;
+        if (ehFita(el)) return null; // tem camada própria, por cima de tudo
+        if (el.tipo === "forma") return <path key={el.id} d={caminhoDeForma(el)} fill={el.preenche ?? "none"} stroke={el.cor} strokeWidth={el.espessura} strokeLinecap="round" strokeLinejoin="round" />;
         if (el.tipo === "imagem") {
           const u = imagemUrl(el.anexoId);
           if (!u) return null;
@@ -3826,6 +3852,7 @@ function PaginaView({ id, pagina, numero, selecionada, aoDocumento, aoContinuarT
         <CamadaTexto caixas={caixas} ativa={ferramenta === "nota" || (ferramenta === "texto" && !ehPaginaTexto(pagina))} escala={escala} editandoId={editandoTexto} soCaneta={soCaneta}
           negritoPadrao={negritoTexto} slot={slotTexto} aoTamPadrao={aoTamTexto}
           aoNovo={aoNovoTexto} aoPatch={aoPatchTexto} aoFim={aoFimTexto} aoApagar={aoApagarTexto} aoSelecionar={aoSelecionarTexto} />
+        <CamadaFitas elementos={cena.elementos} escala={escala} ferramenta={ferramenta} />
         <CamadaSelecao elementos={cena.elementos} selecionados={selecionados} modo={modoSel} acrescentar={acrescentar} soCaneta={soCaneta} escala={escala} largura={med.largura} altura={med.altura}
           aoSelecionar={aoSelecionarLaco} aoMover={aoMoverSelecao} aoEscalar={aoEscalarSelecao} aoRotacionar={aoRotacionarSelecao} aoOrdenar={aoOrdenarSelecao} aoNivel={aoNivelSelecao}
           aoAgrupar={aoAgrupar} aoDesagrupar={aoDesagrupar} aoFim={aoFimSelecao} aoApagar={aoApagarSelecao} aoEditarTexto={aoEditarTexto} ligar={ligar} area={areaTransf} />
@@ -4557,7 +4584,8 @@ function SuperficieDesenho({ cena, ferramenta, cor, ajuste, modeloPincel, forma,
       setFormaSegurada({ tipo: "forma", id: crypto.randomUUID(), forma: r.forma, x1: r.x1, y1: r.y1, x2: r.x2, y2: r.y2, cor: v.cor, espessura: Math.max(1.5, v.espessura) });
     }, 550);
   };
-  const ehForma = ferramenta === "forma" || ehSeta;
+  const comFita = ferramenta === "fita";
+  const ehForma = ferramenta === "forma" || ehSeta || comFita;
 
   // Posição da folha na tela, medida no começo do traço (medir a cada ponto
   // pesava no iPad; durante o traço a folha não se mexe).
@@ -4635,7 +4663,7 @@ function SuperficieDesenho({ cena, ferramenta, cor, ajuste, modeloPincel, forma,
     const pt = ponto(e);
     if (ferramenta === "borracha") { apagouAlgo.current = false; setApagador({ x: pt.x, y: pt.y }); aoApagarParcial(pt.x, pt.y, raioApagador); apagouAlgo.current = true; }
     else if (ehForma) {
-      const nova: Forma = { tipo: "forma", id: crypto.randomUUID(), forma: ehSeta ? "seta" : forma.tipo, x1: pt.x, y1: pt.y, x2: pt.x, y2: pt.y, cor, espessura: forma.espessura };
+      const nova: Forma = { tipo: "forma", id: crypto.randomUUID(), forma: ehSeta ? "seta" : comFita ? "retangulo" : forma.tipo, x1: pt.x, y1: pt.y, x2: pt.x, y2: pt.y, cor: comFita ? COR_FITA : cor, espessura: comFita ? 1 : forma.espessura };
       if (ehSeta) { const alvo = alvoDaSeta(pt.x, pt.y); if (alvo) nova.ligaInicio = alvo; }
       setFormaViva(nova);
     } else {
@@ -4684,8 +4712,8 @@ function SuperficieDesenho({ cena, ferramenta, cor, ajuste, modeloPincel, forma,
       if (v && (Math.abs(v.x2 - v.x1) > 3 || Math.abs(v.y2 - v.y1) > 3)) {
         const nova = { ...v };
         if (ehSeta) { const alvo = alvoDaSeta(v.x2, v.y2); if (alvo && alvo !== v.ligaInicio) nova.ligaFim = alvo; }
-        aoNovaForma(nova);
-      }
+        aoNovaForma(comFita ? fitaDoArrasto(nova) : nova);
+      } else if (v) tocarFitaDoTexto(e.clientX, e.clientY);
     } else {
       naRegua.current = false;
       clearTimeout(seguraTimer.current);
@@ -4702,6 +4730,8 @@ function SuperficieDesenho({ cena, ferramenta, cor, ajuste, modeloPincel, forma,
         return;
       }
       if (fs) { aoNovaForma(fs); return; }
+      // Um toque parado em cima de uma fita do texto mostra a resposta, em vez de fazer um pingo.
+      if (v.pontos.every((q) => Math.hypot(q.x - v.pontos[0].x, q.y - v.pontos[0].y) < 5) && tocarFitaDoTexto(e.clientX, e.clientY)) return;
       // Marca-texto reto: do primeiro ao último ponto.
       if (v.ferramenta === "marcatexto" && opcoes.marcaReto && v.pontos.length > 1) {
         const a = v.pontos[0], b = v.pontos[v.pontos.length - 1];
@@ -4720,12 +4750,13 @@ function SuperficieDesenho({ cena, ferramenta, cor, ajuste, modeloPincel, forma,
   const gravados = <DesenhoComAula elementos={cena.elementos} imagemUrl={imagemUrl} />;
   return (
     <svg ref={ref} className={classe} viewBox={`0 0 ${largura} ${altura}`} preserveAspectRatio="none"
-      onPointerDown={inicio} onPointerMove={mover} onPointerUp={fim} onPointerCancel={fim}>
+      onPointerDown={inicio} onPointerMove={mover} onPointerUp={fim} onPointerCancel={fim} onClick={(e) => { if (ferramenta !== "borracha" && soCaneta) tocarFitaDoTexto(e.clientX, e.clientY); }}>
       {gravados}
       {vivo && !formaSegurada && <g className={ehLaser ? "caderno-laser" : undefined}><TracoSvg traco={vivo} /></g>}
       {formaSegurada && <path d={caminhoDeForma(formaSegurada)} fill="none" stroke={formaSegurada.cor} strokeWidth={formaSegurada.espessura} strokeLinecap="round" strokeLinejoin="round" />}
       {rastros.map((r) => <g key={r.id} className="caderno-laser some"><TracoSvg traco={r} /></g>)}
-      {formaViva && <path d={caminhoDeForma(formaViva)} fill="none" stroke={formaViva.cor} strokeWidth={formaViva.espessura} strokeLinecap="round" strokeLinejoin="round" />}
+      {formaViva && comFita && (() => { const f = fitaDoArrasto(formaViva); return <rect x={f.x1} y={f.y1} width={f.x2 - f.x1} height={f.y2 - f.y1} fill={f.cor} opacity={0.75} />; })()}
+      {formaViva && !comFita && <path d={caminhoDeForma(formaViva)} fill="none" stroke={formaViva.cor} strokeWidth={formaViva.espessura} strokeLinecap="round" strokeLinejoin="round" />}
       {apagador && <circle cx={apagador.x} cy={apagador.y} r={raioApagador} className="caderno-apagador" vectorEffect="non-scaling-stroke" />}
     </svg>
   );

@@ -1962,6 +1962,15 @@ export const textos = {
       vazio: "Ainda não há texto para rever.",
       parouNoMeio: (e: string) => `${e} O que já tinha mudado continua sublinhado no texto.`,
     },
+    /** Fita de estudo: cobre a resposta; um toque mostra. */
+    fita: {
+      nome: "Fita de estudo", ajuda: "cobre a resposta; um toque mostra",
+      ajudaTexto: "cobre o trecho escolhido; um toque mostra", ajudaTextoVazio: "escolha um trecho do texto para cobrir",
+      cobrirTrecho: "Cobrir para estudar",
+      verEsta: "Resposta coberta. Tocar para ver", cobrirEsta: "Resposta à vista. Tocar para cobrir",
+      cobrirTudo: "Cobrir tudo", mostrarTudo: "Mostrar tudo",
+      dica: "Arraste por cima da resposta para cobrir. Depois, um toque na fita mostra o que está embaixo.",
+    },
     /** Gravar o som da aula, ligado ao que a pessoa escreve (caderno/aula). */
     aula: {
       menu: "Gravar o som", menuAjuda: "aula, palestra ou reunião, ligado ao que você escreve",
@@ -2181,7 +2190,7 @@ export const textos = {
     },
     ferramentas: {
       titulo: "Ferramentas de desenho",
-      nomes: { caneta: "Caneta", lapis: "Lápis", pincel: "Pincel", marcatexto: "Marca-texto", borracha: "Borracha", texto: "Texto", nota: "Nota adesiva", forma: "Formas", seta: "Seta", laco: "Laço (seleção à mão livre)", selecao: "Selecionar", laser: "Apontador laser" },
+      nomes: { caneta: "Caneta", lapis: "Lápis", pincel: "Pincel", marcatexto: "Marca-texto", borracha: "Borracha", texto: "Texto", nota: "Nota adesiva", fita: "Fita de estudo", forma: "Formas", seta: "Seta", laco: "Laço (seleção à mão livre)", selecao: "Selecionar", laser: "Apontador laser" },
       cor: "Cor",
       grossura: "Grossura",
       grossuras: { fina: "Fina", media: "Média", grossa: "Grossa" },
@@ -2387,7 +2396,7 @@ export const textos = {
         resumo: "Faça um resumo curto do conteúdo, com as ideias principais em tópicos, numa página nova logo depois da página atual.",
         transcrever: "Passe para texto digitado tudo o que está escrito à mão, fielmente e na ordem em que aparece, numa página nova logo depois da atual. Use títulos e listas onde a pessoa usou.",
         simples: "Explique o conteúdo de um jeito simples, como para quem está vendo o assunto pela primeira vez, com exemplos do dia a dia, numa página nova logo depois da atual.",
-        estudo: "Crie perguntas para estudar este conteúdo, cada uma com a resposta logo abaixo, numa página nova logo depois da atual.",
+        estudo: "Crie perguntas para estudar este conteúdo, cada uma com a resposta logo abaixo, numa página nova logo depois da atual. Ponha o texto de cada resposta dentro de <span data-coberto=\"\">resposta</span>: ela aparece coberta por uma fita, e a pessoa toca para conferir.",
         mapa: "Faça um mapa mental do conteúdo, numa página nova logo depois da atual (mudança \"mapa\").",
         quadro: "As fotos são do quadro (ou dos slides) de uma aula, tiradas em qualquer ordem. Descubra a ordem certa e passe tudo para texto organizado, com títulos e listas, sem deixar nada de fora. Descreva em palavras os desenhos e esquemas. Ponha numa página nova logo depois da atual.",
         abnt: "Reorganize o conteúdo como trabalho acadêmico no padrão ABNT: títulos de seção numerados (1, 1.1...), parágrafos completos e, se houver fontes citadas, uma seção REFERÊNCIAS no padrão ABNT NBR 6023. Não invente dados das referências. Ponha numa página nova logo depois da atual (o original fica como está).",

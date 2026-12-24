@@ -2,7 +2,7 @@
 // mesma fonte decide a tecla e aparece na janela de atalhos (F1). As letras seguem
 // as dos programas da Adobe onde dá (V, L, P, N, B, E, T, U, H) e o português no resto.
 
-export type FerramentaAtalho = "selecao" | "laco" | "caneta" | "lapis" | "pincel" | "marcatexto" | "borracha" | "texto" | "nota" | "forma" | "seta" | "laser";
+export type FerramentaAtalho = "selecao" | "laco" | "caneta" | "lapis" | "pincel" | "marcatexto" | "borracha" | "texto" | "nota" | "forma" | "seta" | "laser" | "fita";
 
 export type AcaoCaderno =
   | { tipo: "ferramenta"; ferramenta: FerramentaAtalho }
@@ -13,7 +13,7 @@ export type AcaoCaderno =
 
 /** Letra (sem Ctrl, sem Alt) → ferramenta. Com Shift: as variações. */
 const LETRAS: Record<string, FerramentaAtalho> = {
-  v: "selecao", l: "laco", p: "caneta", n: "lapis", b: "pincel", m: "marcatexto", e: "borracha", t: "texto", u: "forma", k: "laser",
+  v: "selecao", l: "laco", p: "caneta", n: "lapis", b: "pincel", m: "marcatexto", e: "borracha", t: "texto", u: "forma", k: "laser", f: "fita",
 };
 const COM_SHIFT: Record<string, FerramentaAtalho> = { t: "nota", u: "seta" };
 
@@ -58,6 +58,7 @@ export const ATALHOS_CADERNO: { teclas: string[][]; descricao: string }[] = [
   { teclas: [["V"]], descricao: "Seleção" },
   { teclas: [["L"]], descricao: "Laço" },
   { teclas: [["K"]], descricao: "Apontador laser" },
+  { teclas: [["F"]], descricao: "Fita de estudo" },
   { teclas: [["Ctrl", "Z"]], descricao: "Desfazer" },
   { teclas: [["Ctrl", "Y"], ["Ctrl", "Shift", "Z"]], descricao: "Refazer" },
   { teclas: [["Ctrl", "C"], ["Ctrl", "X"], ["Ctrl", "V"]], descricao: "Copiar, recortar e colar o que está selecionado (também imagens)" },

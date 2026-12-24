@@ -32,7 +32,7 @@ export function htmlDoAgente(html: string): string {
   }
   return DOMPurify.sanitize(html, {
     ALLOWED_TAGS: ["h1", "h2", "h3", "p", "ul", "ol", "li", "strong", "em", "b", "i", "u", "s", "mark", "blockquote", "table", "thead", "tbody", "tr", "th", "td", "hr", "br", "span"],
-    ALLOWED_ATTR: ["style", "data-meu-estilo", "data-meu-estilo-letra", "data-estilo", "data-capitular", "data-em"],
+    ALLOWED_ATTR: ["style", "data-meu-estilo", "data-meu-estilo-letra", "data-estilo", "data-capitular", "data-em", "data-coberto"],
   });
 }
 

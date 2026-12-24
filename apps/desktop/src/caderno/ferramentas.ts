@@ -2,7 +2,7 @@
 import type { Ferramenta, TipoForma } from "@orbita/caderno";
 
 /** As de traço (do motor) mais texto, nota adesiva, formas, seta, as duas de selecionar e o laser. */
-export type FerramentaUI = Ferramenta | "texto" | "nota" | "forma" | "seta" | "laco" | "selecao" | "laser";
+export type FerramentaUI = Ferramenta | "texto" | "nota" | "forma" | "seta" | "laco" | "selecao" | "laser" | "fita";
 
 /** As quatro de escrever dividem um lugar só na margem; a escolha entre elas fica no balão. */
 export const ESCRITAS = ["caneta", "lapis", "pincel", "marcatexto"] as const;
@@ -10,7 +10,7 @@ export type Escrita = (typeof ESCRITAS)[number];
 export const ehEscrita = (f: FerramentaUI): f is Escrita => (ESCRITAS as readonly string[]).includes(f);
 
 /** O lugar da margem que cada ferramenta ocupa. Formas e laser moram no estojo. */
-export type GrupoFerramenta = "escrita" | "borracha" | "selecionar" | "texto" | "forma" | "laser";
+export type GrupoFerramenta = "escrita" | "borracha" | "selecionar" | "texto" | "forma" | "laser" | "fita";
 export const grupoDe = (f: FerramentaUI): GrupoFerramenta =>
   ehEscrita(f) ? "escrita" : f === "seta" ? "forma" : f === "nota" ? "texto" : f === "laco" || f === "selecao" ? "selecionar" : (f as GrupoFerramenta);
 

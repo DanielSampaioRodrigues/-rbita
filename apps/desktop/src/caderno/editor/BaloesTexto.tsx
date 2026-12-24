@@ -1,5 +1,6 @@
 // O que abre ao lado de cada ferramenta do texto. Um balão por vez; os assuntos maiores têm
 // partes, que abrem no mesmo lugar e voltam com uma seta.
+import { mostrarTodas } from "../fita";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { Nanquim } from "../../app/secoes";
@@ -208,6 +209,13 @@ export function BaloesTexto({ f, aberto, lado, doc, evitar, aoTrocar, aoFechar }
         <LinhaBalao desenho="aesquerda" nome={tb.paragrafo} ajuda={tb.paragrafoAjuda} aoTocar={() => aoTrocar("paragrafo")} />
         {doc && <LinhaBalao desenho="inteira" nome={tb.folha} ajuda={tb.folhaAjuda} aoTocar={() => aoTrocar("folha")} />}
         <LinhaBalao desenho="lupa" nome={tb.procurar} aoTocar={() => aoTrocar("procurar")} />
+        <LinhaBalao desenho="fita" nome={textos.caderno.fita.nome} ajuda={e.vazia ? textos.caderno.fita.ajudaTextoVazio : textos.caderno.fita.ajudaTexto} ligado={e.coberto} desligado={e.vazia && !e.coberto} aoTocar={feito(f.alternarCoberto)} />
+        {e.temCobertos && (
+          <div className="cad-pares">
+            <button type="button" onClick={() => mostrarTodas(false, [])}>{textos.caderno.fita.cobrirTudo}</button>
+            <button type="button" onClick={() => mostrarTodas(true, [])}>{textos.caderno.fita.mostrarTudo}</button>
+          </div>
+        )}
         <LinhaBalao desenho="borracha" nome={tb.limpar} ajuda={tb.limparAjuda} aoTocar={feito(f.limpar)} />
         <LinhaBarrinha />
       </div>

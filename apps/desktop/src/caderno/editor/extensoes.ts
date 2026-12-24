@@ -12,6 +12,7 @@ import { TextAlign } from "@tiptap/extension-text-align";
 import { TextStyleKit } from "@tiptap/extension-text-style";
 import { CharacterCount } from "@tiptap/extensions";
 import { StarterKit } from "@tiptap/starter-kit";
+import { Coberto } from "./coberto";
 import { Duvida } from "./duvida";
 import { HoraDaEscrita } from "./hora";
 import { AtalhoCaixa, Versalete } from "./maiusculas";
@@ -78,6 +79,7 @@ export const extensoesBase = () => [
   ListaNumerada,
   TextStyleKit,
   Highlight.configure({ multicolor: true }),
+  Coberto,
   Duvida,
   TextAlign.configure({ types: ["heading", "paragraph"] }),
   TaskList,

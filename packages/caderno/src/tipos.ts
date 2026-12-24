@@ -141,6 +141,10 @@ export interface Forma {
    *  o objeto se move, a ponta da seta acompanha. Ausente = ponta solta. */
   ligaInicio?: string;
   ligaFim?: string;
+  /** Fita de estudo: cobre o que está embaixo, e um toque mostra. */
+  fita?: boolean;
+  /** Cor de dentro da forma. Ausente = vazada. */
+  preenche?: string;
   /** Id do grupo (objetos agrupados se selecionam juntos). Ausente = solto. */
   grupo?: string;
 }

@@ -47,7 +47,7 @@ export function useFormato(editor: Editor, { tamanhoCss = (n) => `${n}pt`, norma
         entrelinha: (bloco.entrelinha as string | null) ?? "", recuo: (bloco.recuo as number) ?? 0,
         meuEstilo: (bloco.meuEstilo as string | null) ?? "", capitular: (bloco.capitular as number | null) ?? 0,
         letra: (ed.getAttributes("estiloLetra").id as string | null) ?? "",
-        tabela: ed.isActive("table"), linkAtivo: ed.isActive("link"), vazia: ed.state.selection.empty,
+        tabela: ed.isActive("table"), linkAtivo: ed.isActive("link"), coberto: ed.isActive("coberto"), temCobertos: ed.getHTML().includes("data-coberto"), vazia: ed.state.selection.empty,
         desfazer: ed.can().undo(), refazer: ed.can().redo(),
         palavras: (texto.match(/[\p{L}\p{N}][\p{L}\p{N}'’-]*/gu) ?? []).length, caracteres: texto.replace(/\s+/g, " ").trim().length,
       };
@@ -123,6 +123,8 @@ export function useFormato(editor: Editor, { tamanhoCss = (n) => `${n}pt`, norma
     // Sem alinhamento posto à mão, os botões mostram o do estilo da pessoa.
     alinhar: e.alinhar === "left" && meuAtual?.alinhamento ? meuAtual.alinhamento : e.alinhar,
     /** Marca ou desmarca o trecho com a última cor usada. */
+    // Depois de cobrir, o cursor sai do trecho: senão ele continuaria à vista.
+    alternarCoberto: () => { const { to } = editor.state.selection, ja = e.coberto; const ch = c().alternarCoberto(); (ja ? ch : ch.setTextSelection(to)).run(); },
     alternarMarca: () => (e.marcado ? c().unsetHighlight().run() : marcar(ultimaMarca)),
     /** O endereço do link em que o cursor está ("" = nenhum). */
     linkAtual: () => (editor.getAttributes("link").href as string | undefined) ?? "",

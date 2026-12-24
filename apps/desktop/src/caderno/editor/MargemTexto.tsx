@@ -116,6 +116,7 @@ function Resto({ f, lado, balao, doc, ia, semBarrinha }: { /** A caixa de texto 
           {b("sublinhado", `${tr.sublinhado} (Ctrl + U)`, () => c().toggleUnderline().run(), e.u)}
           {b("marcatexto", t.marcaTexto, f.alternarMarca, e.marcado)}
           {b("link", t.link, (ev) => abrir("link", ev), e.linkAtivo)}
+          {b("fita", textos.caderno.fita.cobrirTrecho, f.alternarCoberto, e.coberto)}
           <button type="button" className="cad-sel-b" aria-haspopup="dialog" aria-expanded={aberto?.qual === "soLetra"} onClick={(ev) => abrir("soLetra", ev)}><Nanquim desenho="estilo" className="cad-ic" />{tb.letra}</button>
           {ia && <button type="button" className="cad-sel-b" aria-haspopup="dialog" aria-expanded={ia.aberta} onClick={(ev) => { fechar(); ia.aoTocar(ev); }}><Nanquim desenho="conversa" className="cad-ic" />{textos.caderno.margem.selecao.ia}</button>}
         </div>, document.body)}

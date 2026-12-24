@@ -31,6 +31,7 @@ function dentroDaCaixa(b: Limites | null, x: number, y: number, folga: number): 
  *  por objeto. */
 export function elementoNoPonto(el: Elemento, x: number, y: number, tol: number, m: MedidaTexto): boolean {
   if (el.tipo === "traco") return tracoAtingido(el, x, y, tol + el.espessura / 2);
+  if (el.tipo === "forma" && (el.fita || el.preenche)) return dentroDaCaixa(limitesDoElemento(el, m), x, y, tol / 2);
   if (el.tipo === "forma") return formaAtingida(el, x, y, tol + el.espessura / 2);
   if (el.tipo === "imagem") return imagemAtingida(el, x, y, tol / 2);
   return dentroDaCaixa(limitesDoElemento(el, m), x, y, tol / 2);
