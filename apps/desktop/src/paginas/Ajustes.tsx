@@ -4,6 +4,7 @@ import { Interruptor } from "../componentes/Interruptor";
 import { Segmentado } from "../componentes/Segmentado";
 import { usePreferencias } from "../estado";
 import type { ModoAbrir } from "../api";
+import { pegarPedido } from "../app/abrirDepois";
 import { textos } from "../textos/pt-BR";
 import { Backup } from "./Backup";
 import { Exportar } from "./Exportar";
@@ -91,7 +92,8 @@ interface Props {
 /** O funcionamento do Órbita. O visual fica em Aparência.
  *  Menu curto de assuntos; toca num e entra. Em tela larga, menu à esquerda e assunto à direita. */
 export function Ajustes({ modo, temSenha, aoMudarSeguranca, aoRestaurar }: Props) {
-  const [aberta, setAberta] = useState<IdSecao | null>(lerSecaoGuardada);
+  // Quem veio pela busca já escolheu o assunto; senão, volta ao último aberto.
+  const [aberta, setAberta] = useState<IdSecao | null>(() => { const p = pegarPedido("ajuste"); return (ORDEM as (string | null)[]).includes(p) ? (p as IdSecao) : lerSecaoGuardada(); });
   const [busca, setBusca] = useState("");
   const menuRef = useRef<HTMLElement>(null);
   const tituloRef = useRef<HTMLHeadingElement>(null);

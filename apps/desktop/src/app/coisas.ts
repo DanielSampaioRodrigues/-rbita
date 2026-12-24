@@ -4,13 +4,14 @@ import { useEffect, useState } from "react";
 import { api } from "../api";
 import { usePreferencias } from "../estado";
 import { semAcento } from "../fichas";
+import { Ajuda, type LucideIcon } from "../icones";
 import { SECOES_JUNTAS, type SecaoMenu } from "../preferencias";
 import { textos } from "../textos/pt-BR";
 import { pedirAbrir } from "./abrirDepois";
 
 const t = textos.paleta;
 
-export interface Coisa { id: string; nome: string; tipo: string; secao: SecaoMenu; projeto?: string; antes?: () => void }
+export interface Coisa { id: string; nome: string; tipo: string; secao: SecaoMenu; projeto?: string; antes?: () => void; tela?: "ajuda"; icone?: LucideIcon; palavras?: string }
 
 /** Os itens que batem com o que a pessoa escreveu (sem acento, em qualquer parte do nome). */
 export function filtrar<T extends { nome: string }>(itens: T[], busca: string, maximo = 12): T[] {
@@ -35,6 +36,21 @@ export function useLugares(): Coisa[] {
   const { prefs } = usePreferencias();
   return prefs.menu.ordem.filter((s) => !prefs.menu.ocultos.includes(s) && !SECOES_JUNTAS[s])
     .map((s) => ({ id: `s${s}`, nome: textos.secoes[s], tipo: t.tipos.ir, secao: s }));
+}
+
+/** A Ajuda e cada assunto dos Ajustes: só aparecem para quem procura, e também por outras palavras ("pin" acha Segurança). */
+export const DO_APP: Coisa[] = [
+  { id: "ajuda", nome: textos.ajuda.titulo, tipo: t.tipos.ir, secao: "ajustes", tela: "ajuda", icone: Ajuda, palavras: textos.ajuda.palavras },
+  ...Object.entries(textos.ajustes.entradas).map(([id, e]): Coisa => ({
+    id: `a${id}`, nome: e.nome, tipo: textos.secoes.ajustes, secao: "ajustes", palavras: e.palavras, antes: () => pedirAbrir("ajuste", id),
+  })),
+];
+
+/** Acha no nome ou numa palavra inteira da lista de cada um: "senha" serve, "sen" não. */
+export function doApp(busca: string, maximo = 3): Coisa[] {
+  const q = semAcento(busca);
+  const porPalavra = q.length < 2 ? [] : DO_APP.filter((c) => semAcento(c.palavras ?? "").split(" ").includes(q));
+  return [...new Set([...certeiros(DO_APP, busca, maximo), ...porPalavra])].slice(0, maximo);
 }
 
 /** Projetos, cadernos, livros e o que mais tem nome. Lê do banco cada vez que `ativo` liga. */

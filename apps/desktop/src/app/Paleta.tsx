@@ -5,7 +5,7 @@ import { api } from "../api";
 import { Janela } from "../componentes/Janela";
 import { avisarMudanca } from "../dados";
 import { textos } from "../textos/pt-BR";
-import { filtrar, useCoisas, useLugares, type Coisa } from "./coisas";
+import { doApp, filtrar, useCoisas, useLugares, type Coisa } from "./coisas";
 import { ICONES } from "./secoes";
 import { useRecado } from "./Recado";
 
@@ -17,7 +17,7 @@ export function Paleta({ aberta, aoFechar, aoAbrir }: { aberta: boolean; aoFecha
   const coisas = useCoisas(aberta), lugares = useLugares();
   useEffect(() => { if (aberta) setBusca(""); }, [aberta]);
 
-  const achados = busca.trim() ? [...filtrar(lugares, busca, 6), ...filtrar(coisas, busca, 10)] : lugares;
+  const achados = busca.trim() ? [...filtrar(lugares, busca, 6), ...doApp(busca), ...filtrar(coisas, busca, 10)] : lugares;
   const escolher = (i: Coisa) => { aoFechar(); aoAbrir(i); };
   const guardar = async () => {
     const v = busca.trim();
@@ -31,7 +31,7 @@ export function Paleta({ aberta, aoFechar, aoAbrir }: { aberta: boolean; aoFecha
         <input className="entrada-texto sozinha paleta-campo" autoFocus value={busca} onChange={(e) => setBusca(e.target.value)} placeholder={t.campo} aria-label={t.titulo} autoComplete="off" />
         <ul className="paleta-lista">
           {achados.map((i) => {
-            const Icone = ICONES[i.secao];
+            const Icone = i.icone ?? ICONES[i.secao];
             return (
               <li key={i.id}>
                 <button type="button" className="paleta-item" onClick={() => escolher(i)}>

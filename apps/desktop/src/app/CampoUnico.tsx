@@ -7,7 +7,7 @@ import { Mic, Pencil } from "../icones";
 import { textos } from "../textos/pt-BR";
 import { pedirAchado } from "../caderno/achar";
 import { pedirAbrir } from "./abrirDepois";
-import { certeiros, useCoisas, useLugares, type Coisa } from "./coisas";
+import { certeiros, doApp, useCoisas, useLugares, type Coisa } from "./coisas";
 import { useRecursos } from "../ditado/recursos";
 import { guardarEm, type LugarDeGuardar } from "./lugares";
 import { useOndeGuardar } from "./ondeGuardar";
@@ -56,7 +56,7 @@ export function CampoUnico({ aoAbrir, aoCapturar }: { aoAbrir: (c: Coisa) => voi
     }, () => {}), 250);
     return () => { vivo = false; clearTimeout(id); };
   }, [mostra, comCaderno, escrito]);
-  const pelosNomes = useMemo(() => [...certeiros(espacos, escrito, 2), ...certeiros(coisas, escrito, 3)], [espacos, coisas, escrito]);
+  const pelosNomes = useMemo(() => [...certeiros(espacos, escrito, 2), ...doApp(escrito, 2), ...certeiros(coisas, escrito, 3)], [espacos, coisas, escrito]);
   const achados = [...pelosNomes, ...dentro];
   // O nome inteiro de algo que existe: Enter abre em vez de guardar.
   const igual = pelosNomes.find((a) => semAcento(a.nome) === semAcento(escrito));
@@ -86,7 +86,7 @@ export function CampoUnico({ aoAbrir, aoCapturar }: { aoAbrir: (c: Coisa) => voi
               {achados.map((a) => (
                 <li key={a.id}>
                   <button type="button" className={`destino-achado${a === igual ? " sug" : ""}`} onClick={() => abrir(a)}>
-                    <Astro secao={a.secao} /><span className="quebra">{a.nome}</span><small>{a.tipo}</small>
+                    <Astro secao={a.icone ? undefined : a.secao} icone={a.icone} /><span className="quebra">{a.nome}</span><small>{a.tipo}</small>
                   </button>
                 </li>
               ))}

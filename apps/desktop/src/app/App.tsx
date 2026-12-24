@@ -114,7 +114,7 @@ export function App() {
   const abrirProjeto = useCallback((id: string) => navegar({ secao: "projetos", projeto: id }), [navegar]);
   /** Vai até algo achado pelo nome (um espaço, um projeto, um caderno...). */
   const [vezAberta, setVezAberta] = useState(0); // a tela recomeça, para abrir a coisa mesmo já estando no espaço dela
-  const abrirCoisa = useCallback((c: Coisa) => { c.antes?.(); if (c.antes) setVezAberta((v) => v + 1); if (c.projeto) abrirProjeto(c.projeto); else irPara(c.secao); }, [abrirProjeto, irPara]);
+  const abrirCoisa = useCallback((c: Coisa) => { c.antes?.(); if (c.antes) setVezAberta((v) => v + 1); if (c.projeto) abrirProjeto(c.projeto); else if (c.tela) navegar({ secao: "inicio", projeto: null, tela: c.tela }); else irPara(c.secao); }, [abrirProjeto, irPara, navegar]);
   // "Tudo" (todos os espaços) é uma tela à parte, fora da lista de espaços.
   const irParaMais = useCallback(() => navegar({ secao: "inicio", projeto: null, tela: "mais" }), [navegar]);
   const irParaAjuda = useCallback(() => navegar({ secao: "inicio", projeto: null, tela: "ajuda" }), [navegar]);

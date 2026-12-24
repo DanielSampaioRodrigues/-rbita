@@ -1,6 +1,6 @@
 // "Abrir isto quando chegar lá": uma tela pede para abrir um caderno ou um livro de
 // outra seção (por exemplo, a matéria nos Estudos), e a estante abre ao carregar.
-type Tipo = "caderno" | "livro" | "pet" | "abaSaude" | "obra" | "hobby" | "abaAjuda";
+type Tipo = "caderno" | "livro" | "pet" | "abaSaude" | "obra" | "hobby" | "abaAjuda" | "ajuste";
 let pendente: { tipo: Tipo; id: string } | null = null;
 
 export function pedirAbrir(tipo: Tipo, id: string): void {
