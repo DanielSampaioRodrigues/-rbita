@@ -16,7 +16,7 @@
   --c-inicio: #eb9a1f; --c-caderno: #3d73c9; --c-agenda: #c2483f; --c-projetos: #3c8f5a; --c-ideias: #c99212;
   --c-rotinas: #8a6f4a; --c-foco: #5b6b86; --c-organizacao: #2f86a8; --c-saude: #c7507f; --c-dinheiro: #7a5cc2;
   --c-estudos: #2f9488; --c-leitura: #c96a2b; --c-hobbies: #b254b0; --c-energia: #c7507f; --c-cuidado: #c7507f;
-  --c-aparencia: #5f6a86; --c-ajustes: #5f6a86; --c-app: #5f6a86; --c-ceu: #3d4f96;
+  --c-aparencia: #5f6a86; --c-ajustes: #5f6a86; --c-app: #5f6a86;
   /* Compromisso sem cor escolhida: azul calmo (vermelho no anel inteiro pesava). */
   --cor-evento: #4a67c9;
   --largura-trilha: 6rem;
@@ -29,7 +29,7 @@
   --c-inicio: var(--cor-texto-suave); --c-caderno: var(--cor-texto-suave); --c-agenda: var(--cor-texto-suave); --c-projetos: var(--cor-texto-suave); --c-ideias: var(--cor-texto-suave);
   --c-rotinas: var(--cor-texto-suave); --c-foco: var(--cor-texto-suave); --c-organizacao: var(--cor-texto-suave); --c-saude: var(--cor-texto-suave); --c-dinheiro: var(--cor-texto-suave);
   --c-estudos: var(--cor-texto-suave); --c-leitura: var(--cor-texto-suave); --c-hobbies: var(--cor-texto-suave); --c-energia: var(--cor-texto-suave); --c-cuidado: var(--cor-texto-suave);
-  --c-aparencia: var(--cor-texto-suave); --c-ajustes: var(--cor-texto-suave); --c-app: var(--cor-texto-suave); --c-ceu: var(--cor-texto-suave);
+  --c-aparencia: var(--cor-texto-suave); --c-ajustes: var(--cor-texto-suave); --c-app: var(--cor-texto-suave);
 }
 
 /* ---------- Tipos ---------- */

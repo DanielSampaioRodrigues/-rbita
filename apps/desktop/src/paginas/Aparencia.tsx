@@ -225,9 +225,6 @@ export function Aparencia() {
           <p className="campo-ajuda">{t.baixoEstimuloExplicacao}</p>
         </div>
         <div className="aparencia-baixo-estimulo">
-          <p className="aparencia-subtitulo">{textos.orbita.ajuste.titulo}</p>
-          <Interruptor rotulo={textos.orbita.ajuste.reduzido} ligado={prefs.orbita.reduzido} aoMudar={(reduzido) => mudar({ orbita: { ...prefs.orbita, reduzido, perguntou: true } })} />
-          <p className="campo-ajuda">{textos.orbita.ajuste.ajuda}</p>
           <Interruptor rotulo={textos.explicacoes.rotulo} ligado={prefs.explicacoes} aoMudar={(explicacoes) => mudar({ explicacoes })} />
           <p className="campo-ajuda">{textos.explicacoes.ajuda}</p>
         </div>

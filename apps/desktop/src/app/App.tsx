@@ -1,10 +1,6 @@
 import { listen } from "@tauri-apps/api/event";
-import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
-import { temWebGL } from "../orbita/webgl";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Paleta } from "./Paleta";
-
-// O céu em 3D só é baixado quando a tela de entrada é ele (a biblioteca de 3D é grande).
-const Orbita = lazy(() => import("../orbita/Orbita").then((m) => ({ default: m.Orbita })));
 import { recarregarRecursos } from "../ditado/recursos";
 import { BloqueioAutomatico } from "./BloqueioAutomatico";
 import { CriarCofre } from "../acesso/CriarCofre";
@@ -102,9 +98,8 @@ export function App() {
   }, []);
   const irPara = useCallback((s: Secao) => navegar({ secao: s, projeto: null }), [navegar]);
   const abrirProjeto = useCallback((id: string) => navegar({ secao: "projetos", projeto: id }), [navegar]);
-  // "Mais" (todos os espaços) e o céu em 3D são telas à parte, fora da lista de espaços.
+  // "Mais" (todos os espaços) é uma tela à parte, fora da lista de espaços.
   const irParaMais = useCallback(() => navegar({ secao: "inicio", projeto: null, tela: "mais" }), [navegar]);
-  const irParaCeu = useCallback(() => navegar({ secao: "inicio", projeto: null, tela: "ceu" }), [navegar]);
   const voltar = useCallback(() => setHistorico((h) => ({ ...h, posicao: Math.max(0, h.posicao - 1) })), []);
   const avancar = useCallback(() => setHistorico((h) => ({ ...h, posicao: Math.min(h.lugares.length - 1, h.posicao + 1) })), []);
 
@@ -227,10 +222,7 @@ export function App() {
     else if (secao === "aparencia") pagina = <Aparencia />;
     else if (secao === "ajustes") pagina = <Ajustes modo={situacao.modo} temSenha={situacao.temSenha} aoMudarSeguranca={atualizar} aoRestaurar={aoAbrir} />;
     else if (telaExtra === "mais")
-      pagina = <Mais aoIr={irPara} aoCeu={temWebGL() ? irParaCeu : undefined} aoVerAtalhos={() => setAtalhosAbertos(true)} aoBloquear={() => void bloquear()} />;
-    else if (telaExtra === "ceu" && temWebGL())
-      // O céu em 3D deixou de ser a entrada (0.56.0): abre só a pedido, por "Mais". No baixo estímulo, parado e com menos efeitos.
-      pagina = <Suspense fallback={null}><Orbita key={prefs.baixoEstimulo ? "calmo" : "ceu"} calmo={prefs.baixoEstimulo} aoLista={() => irPara("inicio")} aoIr={irPara} aoAbrirProjeto={abrirProjeto} aoCapturar={pedirCaptura} aoBuscar={() => setPaleta(true)} /></Suspense>;
+      pagina = <Mais aoIr={irPara} aoVerAtalhos={() => setAtalhosAbertos(true)} aoBloquear={() => void bloquear()} />;
     else pagina = <Hoje aoAbrirProjeto={abrirProjeto} aoIr={irPara} aoLigarBaixa={() => mudar({ baixaEnergia: true })} />;
     tela = (
       <ProvedorAtualizacao procurarAoAbrir={prefs.procurarAtualizacao}>

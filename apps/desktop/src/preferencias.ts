@@ -77,8 +77,6 @@ export interface Preferencias {
   estiloFoco: EstiloFoco;
   /** Lembrete "como está o corpo?" (água, comida, banheiro, pausa): de quantos em quantos minutos. 0 = desligado. */
   lembreteCorpo: LembreteCorpo;
-  /** A tela de entrada em forma de sistema solar (em 3D). */
-  orbita: PrefsOrbita;
   /** O cofre foi criado sem a pessoa guardar a recuperação: o Órbita oferece depois, com calma. */
   recuperacaoPendente: boolean;
   /** Mostrar o parágrafo de explicação no alto das telas (desligado: telas mais limpas). */
@@ -91,14 +89,6 @@ export type LembreteCorpo = (typeof LEMBRETES_CORPO)[number];
 export const ESTILOS_FOCO = ["anel", "circulo", "analogico", "ampulheta", "barra"] as const;
 export type EstiloFoco = (typeof ESTILOS_FOCO)[number];
 
-/** `inicio`: abrir no céu (ou na lista de sempre). `velocidade`: 0 rápido, 1 lento, 2 parado. `reduzido`: menos efeitos. `perguntou`: já ofereceu reduzir neste aparelho. `dicaVista`: a pessoa já dispensou a linha que conta, no baixo estímulo, que o céu existe. */
-export interface PrefsOrbita { inicio: boolean; velocidade: 0 | 1 | 2; reduzido: boolean; perguntou: boolean; dicaVista: boolean }
-export const ORBITA_PADRAO: PrefsOrbita = { inicio: true, velocidade: 0, reduzido: false, perguntou: false, dicaVista: false };
-export function validarOrbita(b: unknown): PrefsOrbita {
-  const o = (typeof b === "object" && b !== null ? b : {}) as Record<string, unknown>;
-  return { inicio: o.inicio !== false, velocidade: o.velocidade === 1 || o.velocidade === 2 ? o.velocidade : 0, reduzido: o.reduzido === true, perguntou: o.perguntou === true, dicaVista: o.dicaVista === true };
-}
-
 export const BLOCOS_INICIO = ["capturar", "energia", "hoje", "continuar", "ideias", "novidades", "organizacao", "rotinas", "foco", "dinheiro", "saude", "cuidado", "estudos", "hobbies", "leitura", "caderno"] as const;
 /** Atalhos para os outros módulos: começam escondidos, para o Início não mudar sem a pessoa pedir. */
 export const BLOCOS_ATALHO = ["organizacao", "rotinas", "foco", "dinheiro", "saude", "cuidado", "estudos", "hobbies", "leitura", "caderno"] as const;
@@ -106,7 +96,7 @@ export const BLOCOS_ATALHO = ["organizacao", "rotinas", "foco", "dinheiro", "sau
 /** Seções do menu lateral, na ordem de fábrica. Seção nova de versão futura entra aqui (e no fim do menu de quem já arrumou). */
 export const SECOES_MENU = ["inicio", "organizacao", "ideias", "projetos", "agenda", "rotinas", "foco", "energia", "dinheiro", "saude", "cuidado", "estudos", "hobbies", "leitura", "caderno", "aparencia", "ajustes"] as const;
 export type SecaoMenu = (typeof SECOES_MENU)[number];
-/** Espaços que passaram a morar dentro de outro (decisão de Dan, 18/11/2026): Energia e Cuidado são abas da Saúde. Somem do menu e do céu; os atalhos antigos levam à aba certa. */
+/** Espaços que passaram a morar dentro de outro (decisão de Dan, 18/11/2026): Energia e Cuidado são abas da Saúde. Somem do menu; os atalhos antigos levam à aba certa. */
 export const SECOES_JUNTAS: Partial<Record<SecaoMenu, SecaoMenu>> = { energia: "saude", cuidado: "saude" };
 /** O que vem marcado na primeira vez, em "O que você quer usar?". */
 export const SECOES_SUGERIDAS: readonly SecaoMenu[] = ["agenda", "rotinas", "foco", "ideias", "projetos", "saude", "estudos", "caderno"];
@@ -140,7 +130,6 @@ export const PADRAO: Preferencias = {
   visual: 2,
   estiloFoco: "anel",
   lembreteCorpo: 0,
-  orbita: { ...ORBITA_PADRAO },
   recuperacaoPendente: false,
   explicacoes: false,
 };
@@ -197,7 +186,6 @@ export function validar(bruto: unknown): Preferencias {
     // O anel é o jeito novo de fábrica: quem estava no disco de fábrica passa para ele, uma vez.
     estiloFoco: p.visual !== 2 && p.estiloFoco === "circulo" ? PADRAO.estiloFoco : dentro(p.estiloFoco, ESTILOS_FOCO) ? p.estiloFoco : PADRAO.estiloFoco,
     lembreteCorpo: LEMBRETES_CORPO.includes(p.lembreteCorpo as LembreteCorpo) ? (p.lembreteCorpo as LembreteCorpo) : PADRAO.lembreteCorpo,
-    orbita: validarOrbita(p.orbita),
     recuperacaoPendente: p.recuperacaoPendente === true,
     explicacoes: p.explicacoes === true,
   };

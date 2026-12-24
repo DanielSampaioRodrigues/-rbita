@@ -17,14 +17,14 @@ export { ICONES, type Secao };
 
 const tm = textos.moldura;
 
-/** Telas que não são um espaço: a lista de todos os espaços ("Mais") e o céu em 3D. */
-export type TelaExtra = "mais" | "ceu";
+/** Tela que não é um espaço: a lista de todos os espaços ("Mais"). */
+export type TelaExtra = "mais";
 /** Um lugar por onde a pessoa passou (seção e, se for o caso, o projeto aberto ou uma tela extra). */
 export type Lugar = { secao: Secao; projeto: string | null; tela?: TelaExtra };
 
 interface Props {
   secao: Secao;
-  /** "mais" ou "ceu" quando a tela aberta é uma delas. */
+  /** "mais" quando a tela aberta é a lista de todos os espaços. */
   tela?: TelaExtra;
   aoEscolherSecao: (secao: Secao) => void;
   aoMais: () => void;

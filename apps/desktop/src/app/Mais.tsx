@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Button } from "react-aria-components";
 import { Interruptor } from "../componentes/Interruptor";
 import { usePreferencias } from "../estado";
-import { ChevronRight, Keyboard, Lock, Moon } from "../icones";
+import { ChevronRight, Keyboard, Lock } from "../icones";
 import { MAXIMO_BARRA, SECOES_JUNTAS, type SecaoMenu } from "../preferencias";
 import { textos } from "../textos/pt-BR";
 import { useRecado } from "./Recado";
@@ -12,8 +12,6 @@ const t = textos.mais;
 
 interface Props {
   aoIr: (secao: Secao) => void;
-  /** Abre o céu em 3D. Ausente quando o aparelho não desenha 3D. */
-  aoCeu?: () => void;
   aoVerAtalhos: () => void;
   aoBloquear: () => void;
 }
@@ -22,7 +20,7 @@ interface Props {
  * "Mais": todos os espaços do Órbita, em grupos. Daqui a pessoa abre qualquer um, põe na barra
  * os que usa mais e esconde os que não usa (esconder não apaga nada).
  */
-export function Mais({ aoIr, aoCeu, aoVerAtalhos, aoBloquear }: Props) {
+export function Mais({ aoIr, aoVerAtalhos, aoBloquear }: Props) {
   const { prefs, mudar } = usePreferencias();
   const recado = useRecado();
   const [arrumando, setArrumando] = useState(false);
@@ -102,15 +100,6 @@ export function Mais({ aoIr, aoCeu, aoVerAtalhos, aoBloquear }: Props) {
               </Button>
             </div>
           ))}
-          {aoCeu && (
-            <div className="linha dupla">
-              <Button className="abre" onPress={aoCeu}>
-                <Astro icone={Moon} cor="var(--c-ceu)" />
-                <span className="linha-txt">{t.ceu}<small>{t.ceuDet}</small></span>
-                <ChevronRight aria-hidden="true" size="1.1em" className="linha-seta" />
-              </Button>
-            </div>
-          )}
           <div className="linha dupla">
             <Button className="abre" onPress={aoVerAtalhos}>
               <Astro icone={Keyboard} />

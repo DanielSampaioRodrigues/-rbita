@@ -52,9 +52,8 @@ Já existem: estante em prateleiras, leitor de EPUB e PDF com fontes e cores, su
   - Anotar no alto: guarda em Ideias? O teclado do iPad cobre alguma coisa?
   - Caderno aberto claro de dia: dá para ler os botões? A caneta continua igual?
   - Noite (tema escuro) e baixo estímulo: alguma tela ficou com letra apagada?
-  - O céu em 3D em Mais: abre e o botão "Hoje" volta?
 - [ ] **Testes da 0.57.0 (desenho leve em todas as telas, 17/12/2026)**, no iPad e no Windows. Só foi testado em simulação (claro, escuro, celular e baixo estímulo), com mouse: olhar cada espaço com os dados de verdade; arrastar (tarefas no quadro, cartões da Organização, capas entre prateleiras) com dedo e caneta; os gráficos de Dinheiro > Entender; o quadro de um hobby.
-- [ ] **Desenho leve, o que ficou de fora da 0.57.0:** arrastar para ordenar a barra; cores do céu 3D; leitor de livro e conversa com a IA não foram revistos.
+- [ ] **Desenho leve, o que ficou de fora da 0.57.0:** arrastar para ordenar a barra; leitor de livro e conversa com a IA não foram revistos.
 - [ ] **Testes da 0.55.0 (publicada em 24/11/2026)**, no iPad e no Windows:
   - Caderno aberto: a folha ocupa a tela? A barra de cima, a pílula de opções e o contador atrapalham a escrita em algum canto?
   - Caneta de verdade (Apple Pencil): rabiscar apaga? Apaga sem querer com letra cursiva ou hachura? (Só foi testado com mouse simulado.)
@@ -64,14 +63,9 @@ Já existem: estante em prateleiras, leitor de EPUB e PDF com fontes e cores, su
   - Computador com a tela deitada: a página inteira deixa muita mesa vazia dos lados; decidir se o começo ali também deve ser "largura toda".
 - [ ] **Caderno, o que ficou de fora da 0.55.0:** capas (a Galeria já tem capas prontas; a capa de cor lisa não mudou); "circular para laçar" (o outro gesto de caneta do Goodnotes).
 - [ ] **Testes da 0.54.0 (publicada em 18/11/2026)**, no iPad e no Windows:
-  - O céu: está fluido? Arrastar gira, dois dedos passeiam, pinça aproxima? Os nomes se leem bem?
-  - Aparelho lento: apareceu a pergunta "Posso reduzir as animações e os efeitos?" e "Reduzir" ajudou?
-  - Tocar num caderno, projeto ou livro no céu e abrir pela barra do cartão.
-  - Baixo estímulo ligado: o Início volta para a lista. "Ver o céu" e "Lista" trocam.
   - Primeira vez (num navegador limpo ou aparelho novo): duas telas, "Escolher tudo", abre sem PIN.
   - Saúde com as abas Energia e Profissionais (os dados antigos de Energia e Cuidado estão lá).
   - Ctrl + K: achar um caderno pelo nome; escrever algo e guardar como ideia.
-- [ ] **Órbita em 3D, o que falta:** linhas ligando coisas relacionadas; criar caderno ou projeto direto do céu; páginas em órbita dos cadernos; resto da "cara de programa" nas telas por dentro (painéis, um só tipo de aba, botão "Novo").
 - [ ] **Início em lista:** o quadro "O que mudou na versão" mostra a lista da primeira versão, não as notas de verdade.
 - [ ] **Testes da 0.53.0 (publicada em 17/11/2026)**, no iPad e no Windows:
   - Página de texto que passa da folha: "Continuar numa página nova" leva o resto (inclusive o texto antigo da IA que ficou cortado).

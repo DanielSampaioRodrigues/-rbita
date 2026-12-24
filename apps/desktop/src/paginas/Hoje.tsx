@@ -96,10 +96,10 @@ export function Hoje({ aoAbrirProjeto, aoIr, aoLigarBaixa }: Props) {
 
       {prefs.recuperacaoPendente && (
         <div className="hoje-recado">
-          <p>{textos.orbita.recuperacao}</p>
+          <p>{t.recuperacao}</p>
           <div className="linha-ajuste">
-            <Button className="botao principal" onPress={() => { mudar({ recuperacaoPendente: false }); aoIr("ajustes"); }}>{textos.orbita.recuperacaoSim}</Button>
-            <Button className="botao" onPress={() => mudar({ recuperacaoPendente: false })}>{textos.orbita.recuperacaoNao}</Button>
+            <Button className="botao principal" onPress={() => { mudar({ recuperacaoPendente: false }); aoIr("ajustes"); }}>{t.recuperacaoSim}</Button>
+            <Button className="botao" onPress={() => mudar({ recuperacaoPendente: false })}>{t.recuperacaoNao}</Button>
           </div>
         </div>
       )}

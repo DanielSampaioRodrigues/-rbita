@@ -90,10 +90,10 @@ describe("preferências", () => {
     expect(validar({ menu: "estragado" }).menu).toEqual(PADRAO.menu);
   });
 
-  it("guarda que a pessoa dispensou a dica do céu, e começa sem dispensar", () => {
-    expect(validar({}).orbita.dicaVista).toBe(false);
-    expect(validar({ orbita: { dicaVista: true } }).orbita.dicaVista).toBe(true);
-    expect(validar({ orbita: { dicaVista: "sim" } }).orbita.dicaVista).toBe(false);
+  it("ignora as preferências do céu em 3D, que saiu na 0.58.0, sem perder o resto", () => {
+    const v = validar({ orbita: { inicio: true, reduzido: true }, tamanho: 3 });
+    expect("orbita" in v).toBe(false);
+    expect(v.tamanho).toBe(3);
   });
 
   it("não quebra com texto corrompido", () => {
