@@ -1,3 +1,39 @@
+Esta versão conserta o que falhava no Windows e deixa os primeiros passos mais simples. Os seus dados continuam onde estão.
+
+**No Windows**
+
+- **PDF**: enviar um documento do caderno em PDF não funcionava no Windows. Agora funciona.
+
+- **Links**: o chat do CVV, "Contar um problema", a política de privacidade e os links que você escreve nas notas não abriam nada. Agora abrem no seu navegador.
+
+- **A janela cabe na tela** do notebook, com todos os botões à vista. Ela volta no tamanho em que você fechou.
+
+- **Um Órbita por vez**: abrir de novo traz a janela que já estava aberta.
+
+- **Computador novo**: em alguns, o Órbita nem abria, porque faltava uma peça que não vem com o Windows. Ele não precisa mais dela.
+
+**Em todos os aparelhos**
+
+- **Fotos dentro do texto**: copie uma foto e cole no documento, na página de texto ou numa caixa. Arrastar também serve. O que você copia de um site vem com as imagens.
+
+- **Agenda no celular** começa em hoje. Os dias que já passaram ficam recolhidos, e um toque mostra.
+
+- **Compromisso novo** já nasce na próxima hora cheia. As opções menos usadas ficam recolhidas.
+
+- **Salvar sempre à vista**: nas janelas compridas, os botões ficam presos embaixo.
+
+- **Primeira vez**: a escolha dos espaços ficou mais direta, e o Hoje mostra onde estão os primeiros passos.
+
+- **Recados** ficam na tela o tempo de ler, e somem com um toque.
+
+- **Resposta ruim da IA**: o menu da conversa tem "Contar uma resposta ruim".
+
+- **Mais proteção**: o que vem de fora (texto colado, livro, referência, anexo) passa por mais uma limpeza antes de aparecer.
+
+---
+
+<!-- Abaixo: o que veio na 0.60.0. -->
+
 Esta versão cuida do que não aparece: seus dados mais protegidos, o Órbita mais rápido e uma Ajuda dentro dele. O jeito de usar continua o mesmo.
 
 - **Ícone nas cores novas**: o desenho é o mesmo (o centro, a órbita e o ponto de agora), em azul no lugar do cinza e verde. Se o ícone mudou no seu aparelho, é por isso.

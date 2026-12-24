@@ -1,6 +1,6 @@
 # O que falta implementar
 
-24/12/2026 · versão 0.60.0. A lista foi **conferida no código** em 12/11/2026 (0.51.1) e atualizada a cada versão desde então (não só nas anotações): cada item abaixo foi procurado nos arquivos do app. A lista anterior (25/10, versão 0.29.2) tinha ficado desatualizada e levou a erro: dizia que faltavam coisas que já existiam. Ao terminar um item, riscar aqui no mesmo commit.
+24/12/2026 · versão 0.61.0 (pronta, ainda não publicada). A lista foi **conferida no código** em 12/11/2026 (0.51.1) e atualizada a cada versão desde então (não só nas anotações): cada item abaixo foi procurado nos arquivos do app. A lista anterior (25/10, versão 0.29.2) tinha ficado desatualizada e levou a erro: dizia que faltavam coisas que já existiam. Ao terminar um item, riscar aqui no mesmo commit.
 
 O histórico do que já foi feito está na especificação (`docs/especificacao.md`) e nas notas de cada versão (`apps/desktop/notas-da-versao.md`).
 
@@ -59,6 +59,10 @@ Já existem: estante em prateleiras, leitor de EPUB e PDF com fontes e cores, su
   - Campo do alto: "dentista amanhã 15h", "comprar leite, pão", "dormi mal". Ele acerta o lugar? O teclado do iPad cobre as opções?
   - Exame com foto do resultado; "Levar para a consulta" em PDF, no iPad e no Windows.
   - Cartão do pet em PDF, com foto tirada pelo iPad.
+- [ ] **Antes de lançar**: o teste curto de `docs/lancamento.md`, parte 2 (cerca de meia hora, no Windows e no iPad). Ele junta o que mais importa das listas abaixo; as listas ficam para quem quiser conferir tudo.
+- [ ] **Testes da 0.61.0 (Windows consertado, fotos no texto, primeiros passos)**. Aqui passou em simulação, no banco de verdade do navegador e num Windows de verdade do GitHub:
+  - No Windows: PDF de um documento sai com o texto? "Contar um problema" e um link do caderno abrem no navegador? A janela cabe na tela?
+  - No iPad: colar uma foto dentro de um documento; copiar um trecho de site com imagem e colar.
 - [ ] **Testes da 0.60.0 (dados mais seguros, Ajuda, páginas públicas; 24/12/2026)**, no iPad e no Windows. Aqui passou em simulação, no banco de verdade do navegador e no motor do Safari:
   - Os dados da 0.59.0 estão todos lá depois de atualizar?
   - Escrever e sair logo em seguida, no iPad: o fim do texto e do traço ficou?
@@ -108,7 +112,7 @@ Já existem: estante em prateleiras, leitor de EPUB e PDF com fontes e cores, su
 ## 6. Lançamento (Onda 4)
 
 - [ ] **Tirar o aviso "O Windows protegeu o computador"** (regras lidas em 24/12/2026). Assinar não basta no começo: o aviso continua até o arquivo ou o certificado ganhar reputação. Caminhos:
-  - **Loja da Microsoft (recomendado):** cadastro de pessoa física gratuito (documento e selfie de Dan; falta confirmar o Brasil na lista). No formato MSIX, a própria Microsoft assina. O Claude prepara o pacote; na loja, quem atualiza é ela, e o atualizador do Órbita fica desligado nessa versão.
+  - **Loja da Microsoft (recomendado):** o pacote, os textos, as fotos e o passo a passo estão prontos (24/12/2026, `docs/lancamento.md`). Falta o cadastro de pessoa física de Dan (gratuito, documento e selfie; confirmar o Brasil na primeira tela) e reservar o nome. O lançamento precisa ser a versão 1.0.0. A caixa "testado para acessibilidade" só pode ser marcada depois de conferir com o Narrador, a Lupa, o teclado na tela e o alto contraste do Windows.
   - **SignPath Foundation:** assinatura gratuita para código aberto, para quem baixa pela página. Não aceita licença comercial dupla.
 - [ ] **Apple:** a isenção da taxa (US$ 99 por ano) é só para organização sem fins lucrativos, instituição de ensino ou governo; pessoa física e empresa de uma pessoa não entram, e código aberto não conta. A versão própria para iPad ainda não existe (Onda 3); até lá, vale a do navegador.
 - [ ] Análise do Google para os escopos do Classroom (sem ela, até 100 pessoas) e logo na tela do Google. Desde a 0.60.0 isso só pesa para quem liga o Classroom: o Drive e a sincronização não dependem da análise.
