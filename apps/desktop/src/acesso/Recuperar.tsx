@@ -2,6 +2,7 @@ import { FileText, Keyboard } from "../icones";
 import { useState } from "react";
 import { Button, Form } from "react-aria-components";
 import { api, ErroOrbita, escolherArquivoRecuperacao } from "../api";
+import { ApagarTudo } from "../componentes/ApagarTudo";
 import { Aviso, Campo } from "../componentes/Campo";
 import { CampoPalavras } from "../componentes/CampoPalavras";
 import { QUANTIDADE, reconhecer } from "../palavras";
@@ -40,6 +41,7 @@ export function Recuperar({
   aviso?: string | null;
 }) {
   const [passo, setPasso] = useState<Passo>("escolher");
+  const [apagando, setApagando] = useState(false);
   const [palavras, setPalavras] = useState<string[]>(Array(QUANTIDADE).fill(""));
   const [chave, setChave] = useState("");
   const [senha, setSenha] = useState("");
@@ -93,11 +95,15 @@ export function Recuperar({
           </Button>
         </div>
         <Aviso>{erro}</Aviso>
+        <div className="links">
+          <Button className="link" onPress={() => setApagando(true)}>{textos.apagarTudo.link}</Button>
+        </div>
         {aoVoltar && (
           <div className="botoes">
             <Button className="botao" onPress={aoVoltar}>{c.voltar}</Button>
           </div>
         )}
+        <ApagarTudo trancado aberta={apagando} aoFechar={() => setApagando(false)} />
       </MolduraAcesso>
     );
   }

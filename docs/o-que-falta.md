@@ -83,7 +83,6 @@ Já existem: estante em prateleiras, leitor de EPUB e PDF com fontes e cores, su
   - Primeira vez (num navegador limpo ou aparelho novo): duas telas, "Escolher tudo", abre sem PIN.
   - Saúde com as abas Energia e Profissionais (os dados antigos de Energia e Cuidado estão lá).
   - Ctrl + K: achar um caderno pelo nome; escrever algo e guardar como ideia.
-- [ ] **Início em lista:** o quadro "O que mudou na versão" mostra a lista da primeira versão, não as notas de verdade.
 - [ ] **Testes da 0.53.0 (publicada em 17/11/2026)**, no iPad e no Windows:
   - Página de texto que passa da folha: "Continuar numa página nova" leva o resto (inclusive o texto antigo da IA que ficou cortado).
   - Colar no caderno: foto e texto do iPhone, imagem sem fundo (continua sem fundo), PDF, texto do Word ou do navegador (com títulos e listas). No iPad, o botão Colar mostra o balão do sistema.
@@ -106,7 +105,12 @@ Já existem: estante em prateleiras, leitor de EPUB e PDF com fontes e cores, su
 - [ ] Assinatura digital do instalador do Windows (tira o aviso "O Windows protegeu o computador").
 - [ ] Análise do Google para os escopos do Classroom (sem ela, até 100 pessoas) e logo na tela do Google.
 - [ ] Versões Mac, Android e iOS do mesmo código (Onda 3); hoje o iPad usa a versão de navegador.
-- [ ] Página do projeto, distribuição gratuita e doação; galeria de temas da comunidade; decidir sobre código aberto.
+- [x] ~~Página do projeto, política de privacidade e como instalar~~ (24/12/2026): prontas em `site/`. **Só vão ao ar depois de Dan aprovar.**
+- [x] ~~Decidir sobre código aberto~~: GPL-3.0 com atribuição de autoria.
+- [x] ~~Apagar tudo do aparelho, inclusive para quem perdeu o PIN e as palavras~~ (24/12/2026).
+- [ ] **Endereço definitivo antes de divulgar.** No navegador, os dados ficam presos ao endereço: mudar depois obriga cada pessoa a levar os dados por cópia ou sincronização.
+- [ ] **Um contato que não seja público** (e-mail do Órbita) para dúvidas e pedidos sobre dados. Hoje só existe a página de recados do GitHub, que pede conta e é pública.
+- [ ] Doação e galeria de temas da comunidade.
 
 ## 7. Decisões em aberto
 

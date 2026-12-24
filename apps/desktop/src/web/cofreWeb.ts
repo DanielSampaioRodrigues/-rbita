@@ -188,6 +188,12 @@ export function gravarTudo(valores: [string, unknown][], apagar: string[] = []):
   });
 }
 
+/** Apaga tudo o que o Órbita guardou neste navegador. A marca de dona fica: outra aba não volta a gravar. */
+export const apagarTudoGuardado = () => mexer((loja) => {
+  loja.clear();
+  if (minhaMarca) loja.put(minhaMarca, "dona");
+});
+
 /** Apaga todos os valores cuja chave começa assim. */
 export const apagarComeco = (comeco: string) => mexer((loja) => void loja.delete(IDBKeyRange.bound(comeco, comeco + "\uffff")));
 

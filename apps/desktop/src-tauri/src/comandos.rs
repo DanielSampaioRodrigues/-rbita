@@ -252,6 +252,17 @@ pub async fn bloquear(estado: State<'_, Estado>) -> Result<(), Erro> {
     Ok(())
 }
 
+/// Apaga tudo o que está neste computador e volta para a primeira vez. Serve também para quem
+/// ficou de fora (sem o PIN e sem as 6 palavras), por isso não pede para abrir antes.
+/// Cópias salvas em outras pastas, a conta na nuvem e os outros aparelhos não mudam.
+#[tauri::command]
+pub async fn apagar_tudo(estado: State<'_, Estado>) -> Result<(), Erro> {
+    *estado.sessao.lock().unwrap() = None;
+    *estado.recuperando.lock().unwrap() = None;
+    let _ = std::fs::remove_dir_all(pasta_temporaria_anexos());
+    estado.cofre.apagar_tudo()
+}
+
 #[tauri::command]
 pub async fn fazer_backup(estado: State<'_, Estado>, caminho: PathBuf) -> Result<(), Erro> {
     estado.com_sessao(|s| backup::criar(&estado.cofre, &s.conn, &s.chave, &caminho))

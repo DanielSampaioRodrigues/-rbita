@@ -340,6 +340,44 @@ impl Cofre {
         c.modo = modo;
         self.gravar(&c)
     }
+
+    /// Apaga tudo o que o Órbita guardou neste computador, inclusive as cópias antigas da pasta
+    /// de segurança. O cofre sai por último: se algo falhar no meio, os dados que sobraram ainda abrem.
+    /// Só mexe numa pasta que é mesmo do Órbita (a que tem o cofre).
+    pub fn apagar_tudo(&self) -> Result<(), Erro> {
+        if !self.existe() {
+            return Err(Erro::CofreAusente);
+        }
+        let id = self.ler().ok().map(|c| c.id);
+        // O banco primeiro: é o único que pode estar em uso por outro programa e recusar.
+        let banco = self.caminho_banco();
+        if banco.exists() {
+            fs::remove_file(&banco)?;
+        }
+        for entrada in fs::read_dir(&self.pasta)? {
+            let entrada = entrada?;
+            let caminho = entrada.path();
+            if caminho == self.caminho_cofre() {
+                continue;
+            }
+            // Os modelos de voz são só programas baixados: um que esteja em uso não pode travar o resto.
+            if entrada.file_name() == "modelos-de-voz" {
+                let _ = fs::remove_dir_all(&caminho);
+                continue;
+            }
+            // Um atalho é apagado como atalho, nunca seguido.
+            if entrada.file_type()?.is_dir() {
+                fs::remove_dir_all(&caminho)?;
+            } else {
+                fs::remove_file(&caminho)?;
+            }
+        }
+        if let Some(id) = id {
+            let _ = self.guarda.apagar(&id);
+        }
+        fs::remove_file(self.caminho_cofre())?;
+        Ok(())
+    }
 }
 
 #[cfg(test)]
@@ -354,6 +392,28 @@ mod testes {
         let guarda = Arc::new(GuardaEmMemoria::default());
         let cofre = Cofre::new(pasta.path(), guarda.clone());
         (pasta, cofre, guarda)
+    }
+
+    #[test]
+    fn apagar_tudo_deixa_como_na_primeira_vez() {
+        let (pasta, cofre, guarda) = novo();
+        assert!(matches!(cofre.apagar_tudo(), Err(Erro::CofreAusente)));
+        cofre.criar(None, ModoAbrir::Direto, None).unwrap();
+        let id = cofre.ler().unwrap().id;
+        for (nome, texto) in [("orbita.db", "banco"), ("orbita.db-wal", "x"), ("janela.json", "{}")] {
+            fs::write(pasta.path().join(nome), texto).unwrap();
+        }
+        let antiga = pasta.path().join("anteriores").join("2026-01-01");
+        fs::create_dir_all(&antiga).unwrap();
+        fs::write(antiga.join("orbita.db"), "banco antigo").unwrap();
+
+        cofre.apagar_tudo().unwrap();
+        assert_eq!(fs::read_dir(pasta.path()).unwrap().count(), 0);
+        assert!(guarda.ler(&id).unwrap().is_none());
+        assert!(!cofre.existe());
+        // E dá para começar de novo.
+        cofre.criar(None, ModoAbrir::Direto, None).unwrap();
+        cofre.abrir_direto().unwrap();
     }
 
     #[test]

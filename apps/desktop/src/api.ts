@@ -912,6 +912,8 @@ export interface Api {
   definirSenha(confirmacao: Confirmacao, nova: string): Promise<void>;
   mudarModo(confirmacao: Confirmacao, modo: ModoAbrir, pin?: string): Promise<void>;
   bloquear(): Promise<void>;
+  /** Apaga tudo o que está neste aparelho e volta para a primeira vez. Não pede o cofre aberto. */
+  apagarTudo(): Promise<void>;
   listarIdeias(): Promise<Ideia[]>;
   criarIdeia(texto: string): Promise<Ideia>;
   editarIdeia(id: string, texto: string): Promise<void>;
@@ -1266,6 +1268,7 @@ export function criarApiDeComandos(chamar: Chamar): Api {
   definirSenha: (confirmacao, nova) => chamar("definir_senha", { confirmacao, nova }),
   mudarModo: (confirmacao, modo, pin) => chamar("mudar_modo", { confirmacao, modo, pin: pin ?? null }),
   bloquear: () => chamar("bloquear"),
+  apagarTudo: () => chamar("apagar_tudo"),
   listarIdeias: () => chamar("listar_ideias"),
   criarIdeia: (texto) => chamar("criar_ideia", { texto }),
   editarIdeia: (id, texto) => chamar("editar_ideia", { id, texto }),
@@ -2900,6 +2903,9 @@ function criarSimulacao(): Api {
     },
     bloquear: async () => {
       s.aberto = false;
+    },
+    apagarTudo: async () => {
+      Object.assign(s, { aberto: false, existe: false });
     },
     ...comItens,
     ...simularAgenda(),

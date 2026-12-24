@@ -93,6 +93,7 @@ pub fn run() {
             comandos::nuvem_token_google,
             comandos::mudar_modo,
             comandos::bloquear,
+            comandos::apagar_tudo,
             comandos::fazer_backup,
             comandos::exportar_texto,
             comandos::listar_fontes_sistema,

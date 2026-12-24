@@ -66,6 +66,9 @@ export function Ajuda({ aoIr, aoTudo, aoVerAtalhos, aoPlanoDeCrise }: Props) {
           <p>{textos.atualizacao.autoria} {t.sobre.oQue}</p>
           <h3>{t.sobre.privacidadeTitulo}</h3>
           <p>{t.sobre.privacidade}</p>
+          <div className="botoes">
+            <Button className="botao" onPress={() => void api.abrirEndereco(t.sobre.enderecoPrivacidade)}>{t.sobre.verPrivacidade}</Button>
+          </div>
           <h3>{t.sobre.cuidadoTitulo}</h3>
           <p>{t.sobre.cuidado}</p>
           <h3>{t.sobre.licencaTitulo}</h3>

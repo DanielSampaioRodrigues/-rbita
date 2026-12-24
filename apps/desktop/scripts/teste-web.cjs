@@ -394,6 +394,28 @@ async function protecao(r) {
   r.confere(!(await ve(c.p, "Ideia que vai sair", 700)), "restaurar por cima não trocou os dados");
   const g = await guardado(c.p);
   r.confere(g.chaves.some((k) => k.startsWith("antes-da-restauracao-")), "não ficou guardada a cópia do que havia antes");
+
+  r.passo("apagar tudo deste aparelho");
+  await ajuste(c.p, "Segurança");
+  await conteudo(c.p).getByRole("button", { name: "Apagar tudo", exact: true }).click();
+  await apagarTudo(r, c.p);
+  await primeiraVez(c.p);
+  r.confere(!(await temIdeia(c.p, "Ideia protegida")), "uma ideia voltou depois de apagar tudo");
+
+  r.passo("quem perdeu o PIN e as palavras consegue recomeçar");
+  await ajuste(c.p, "Segurança");
+  await conteudo(c.p).getByRole("button", { name: "Mudar" }).first().click();
+  await janela(c.p).locator("label").filter({ hasText: /^PIN/ }).first().click();
+  const campos = janela(c.p).locator("input[type=password], input[inputmode=numeric]");
+  await campos.first().waitFor();
+  for (let i = 0; i < (await campos.count()); i++) await campos.nth(i).fill(PIN);
+  await janela(c.p).getByRole("button", { name: /^(Salvar|Continuar|Mudar|Usar)/ }).last().click();
+  await c.p.waitForTimeout(1200);
+  await c.p.reload();
+  await c.p.getByRole("button", { name: "Usar a chave de recuperação" }).click();
+  await c.p.getByRole("button", { name: "Não tenho as palavras nem o arquivo" }).click();
+  await apagarTudo(r, c.p);
+  await c.p.getByRole("button", { name: nome("Começar") }).waitFor();
   await c.ctx.close();
 
   if (CRUZADO && fs.existsSync(path.join(CRUZADO, "do-windows.orbita-backup"))) {
@@ -407,6 +429,15 @@ async function protecao(r) {
       await x.ctx.close();
     }
   }
+}
+async function apagarTudo(r, p) {
+  const botao = janela(p).getByRole("button", { name: "Apagar tudo", exact: true });
+  r.confere(await botao.isDisabled(), "dá para apagar tudo sem marcar que entendeu");
+  await janela(p).getByText("Entendi que não dá para desfazer.").click();
+  await botao.click();
+  await p.getByRole("button", { name: nome("Começar") }).waitFor();
+  const g = await guardado(p);
+  r.confere(g.chaves.every((k) => k === "dona"), `sobrou coisa depois de apagar tudo: ${g.chaves.join(", ")}`);
 }
 async function verPalavras(p, segredo) {
   await ajuste(p, "Segurança");

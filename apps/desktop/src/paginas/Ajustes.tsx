@@ -14,6 +14,7 @@ import { AjustesCiclo, AjustesRoda } from "./AjustesRoda";
 import { LimiteProjetos } from "./LimiteProjetos";
 import { ANTECEDENCIAS } from "../preferencias";
 import { Seguranca } from "./Seguranca";
+import { AjusteApagarTudo } from "../componentes/ApagarTudo";
 import { AjustesIa } from "../ia/AjustesIa";
 import { AjustesBandeja, AjustesBloqueio } from "../app/AjustesJanela";
 import { AjustesDitado } from "../ditado/AjustesDitado";
@@ -148,6 +149,7 @@ export function Ajustes({ modo, temSenha, aoMudarSeguranca, aoRestaurar }: Props
       <>
         <Seguranca modo={modo} temSenha={temSenha} aoMudar={aoMudarSeguranca} />
         <AjustesBloqueio />
+        <AjusteApagarTudo />
       </>
     ),
     avisos: <CartaoAvisos />,

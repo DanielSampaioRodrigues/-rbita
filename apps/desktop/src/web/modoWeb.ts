@@ -11,6 +11,7 @@ import { rodarIa } from "./iaWeb";
 import { QUANTIDADE, reconhecer, separar, textoDaChave, LISTA } from "../palavras";
 import {
   abrirAparelho,
+  apagarTudoGuardado,
   abrirEnvelope,
   aleatorio,
   chaveDosDados,
@@ -572,6 +573,18 @@ export function modoWeb(criarBase: (chamar: Chamar) => Api, { ErroOrbita: E, com
       await fecharDados();
       chave = null;
       bruta = null;
+    },
+    apagarTudo: async () => {
+      // Para de gravar antes de apagar: o que ainda estava esperando não pode voltar depois.
+      if (pendente) clearTimeout(pendente);
+      pendente = null;
+      aberto = false;
+      await fila;
+      await fecharDados();
+      chave = null;
+      bruta = null;
+      await apagarTudoGuardado();
+      cofre = null;
     },
 
     // ── Backup e exportação (baixar arquivos) ──
