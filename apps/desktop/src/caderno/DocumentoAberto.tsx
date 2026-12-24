@@ -31,6 +31,7 @@ import { JanelaFormatar } from "./normas/JanelaFormatar";
 import { cm, configPaginas, lerConfigDocumento, medidaDocumento, varsDoDocumento, type ConfigDocumento } from "./editor/estilos";
 import { estadoDasPaginas, numerosDasPaginas, Paginas } from "./editor/paginas";
 import { extensoesBase } from "./editor/extensoes";
+import { mostrarAchado, useAchado } from "./achar";
 import { gravarOnde, lerOnde, type OndeParou } from "./onde";
 import { useCorDoPapel, useTemaCaderno } from "./temaCaderno";
 import { markdown, medirDocumento, textoSimples } from "../exportar/documento";
@@ -268,6 +269,12 @@ export function DocumentoAberto({ caderno, abas, aoTrocar, aoFecharAba, aoFechar
     const fim = setTimeout(() => setPosta(true), 750);
     return () => { ids.forEach(clearTimeout); clearTimeout(fim); };
   }, [editor, parou]);
+  // O que a procura achou: vai até lá e marca as palavras por uns segundos.
+  useAchado(caderno.id, !!editor, (a) => {
+    if (a.onde !== "texto") return;
+    mexeu.current = true;
+    void mostrarAchado(() => rolagem.current, () => (editor && !editor.isDestroyed ? editor.view.dom : null), a);
+  });
   useEffect(() => {
     if (!pagina || !posta) return;
     const id = setTimeout(() => void gravarOnde(caderno.id, { pagina: pagina.id, n: onde.pagina, total: onde.total, quando: Date.now(), pos: onde.pos }).catch(() => {}), 900);

@@ -9,7 +9,7 @@ import { useSyncExternalStore } from "react";
 import { api, noApp } from "../../api";
 import { avisarMudanca } from "../../dados";
 import { bytesParaBase64, escolherMimeAudio, extensaoDoMime, motivoErroMic } from "../../hobbies/midia";
-import { chaveAulas, chaveFalas, duracao, lerAulas, type Aula, type TipoMarca } from "./aulas";
+import { chaveAulas, duracao, lerAulas, type Aula, type TipoMarca } from "./aulas";
 
 export const PEDACO_MS = 3 * 60_000;
 /** Voz de aula fica clara com isto, e uma hora ocupa cerca de 14 MB. */
@@ -69,17 +69,6 @@ export function mudarAulas(cadernoId: string, mudar: (l: Aula[]) => Aula[]): Pro
 }
 export const guardarAula = (cadernoId: string, aula: Aula) =>
   mudarAulas(cadernoId, (l) => (l.some((a) => a.id === aula.id) ? l.map((a) => (a.id === aula.id ? { ...aula, nome: a.nome || aula.nome } : a)) : [...l, aula]));
-
-/** O caderno foi apagado: o som dele sai do cofre de vez (é o que mais ocupa espaço). */
-export async function apagarAulasDo(cadernoId: string): Promise<void> {
-  if (estado?.cadernoId === cadernoId) await pararAula();
-  const aulas = lerAulas(await api.lerValor(chaveAulas(cadernoId)));
-  for (const a of aulas) {
-    for (const p of a.pedacos) await api.excluirAnexo(p.anexoId).catch(() => {});
-    await api.apagarValor(chaveFalas(a.id)).catch(() => {});
-  }
-  if (aulas.length) await api.apagarValor(chaveAulas(cadernoId));
-}
 
 // ---------- O microfone ----------
 

@@ -11,6 +11,7 @@ import { useMudancas } from "../../dados";
 import { entregarArquivo, nomeDeArquivo, PrecisaDeToque } from "../../exportar/entregar";
 import type { DesenhoNanquim } from "../../icones/nanquim";
 import { textos } from "../../textos/pt-BR";
+import { achadoDe, achadoVisto, ouvirAchado } from "../achar";
 import { gravarPref, lerPref } from "../ferramentas";
 import { LinhaBalao } from "../Margem";
 import { chaveAulas, chaveFalas, duracao, falasEmHtml, lerAulas, posDe, relogio, tamanho, type Aula, type MarcaAula, type TextoAula } from "./aulas";
@@ -215,6 +216,19 @@ export function useAula(caderno: { id: string; nome: string }, opcoes: { documen
   const daqui = g?.cadernoId === caderno.id, acabou = guardada?.cadernoId === caderno.id ? guardada.aula : null;
   useEffect(() => cadernoAberto(caderno.id), [caderno.id]);
   useEffect(() => { let vivo = true; void api.lerValor(chaveAulas(caderno.id)).then((v) => { if (vivo) setAulas(lerAulas(v)); }, () => {}); return () => { vivo = false; }; }, [caderno.id, mudancas, acabou]);
+  // Achado numa gravação: abre nela, parada naquele momento (o som só toca quando a pessoa pede).
+  useEffect(() => {
+    const ver = () => {
+      const p = achadoDe(caderno.id), a = p?.aulaId ? aulas.find((x) => x.id === p.aulaId) : undefined;
+      if (!p || !a) return;
+      achadoVisto(p);
+      esquecerGuardada();
+      abrirAula(caderno.id, a, posDe(a, p.em) ?? 0);
+      setPainel(true);
+    };
+    ver();
+    return ouvirAchado(ver);
+  }, [aulas, caderno.id]);
   // Sair do caderno para de tocar (a gravação, não: ela continua com o aviso à vista).
   useEffect(() => () => { if (tocadorAgora()?.cadernoId === caderno.id) fecharAula(); }, [caderno.id]);
   useEffect(() => { if (!ouvindo) setPainel(false); }, [ouvindo]);

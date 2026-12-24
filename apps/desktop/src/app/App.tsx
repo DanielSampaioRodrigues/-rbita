@@ -3,7 +3,7 @@ import { pararAula } from "../caderno/aula/gravador";
 import { pedirAbrir } from "./abrirDepois";
 import { avisarMudanca } from "../dados";
 import { listen } from "@tauri-apps/api/event";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 import { Paleta } from "./Paleta";
 import { recarregarRecursos } from "../ditado/recursos";
 import { BloqueioAutomatico } from "./BloqueioAutomatico";
@@ -106,7 +106,8 @@ export function App() {
   const irPara = useCallback((s: Secao) => navegar({ secao: s, projeto: null }), [navegar]);
   const abrirProjeto = useCallback((id: string) => navegar({ secao: "projetos", projeto: id }), [navegar]);
   /** Vai até algo achado pelo nome (um espaço, um projeto, um caderno...). */
-  const abrirCoisa = useCallback((c: Coisa) => { c.antes?.(); if (c.projeto) abrirProjeto(c.projeto); else irPara(c.secao); }, [abrirProjeto, irPara]);
+  const [vezAberta, setVezAberta] = useState(0); // a tela recomeça, para abrir a coisa mesmo já estando no espaço dela
+  const abrirCoisa = useCallback((c: Coisa) => { c.antes?.(); if (c.antes) setVezAberta((v) => v + 1); if (c.projeto) abrirProjeto(c.projeto); else irPara(c.secao); }, [abrirProjeto, irPara]);
   // "Tudo" (todos os espaços) é uma tela à parte, fora da lista de espaços.
   const irParaMais = useCallback(() => navegar({ secao: "inicio", projeto: null, tela: "mais" }), [navegar]);
   const voltar = useCallback(() => setHistorico((h) => ({ ...h, posicao: Math.max(0, h.posicao - 1) })), []);
@@ -263,7 +264,7 @@ export function App() {
                 <AvisosDeTransicao config={prefs.avisos} aberto={aberto} />
                 <AvisoAtualizacao />
                 <InstalarCartao />
-                {pagina}
+                <Fragment key={vezAberta}>{pagina}</Fragment>
               </Moldura>
             )}
             <Paleta aberta={paleta} aoFechar={() => setPaleta(false)} aoAbrir={abrirCoisa} />

@@ -34,7 +34,10 @@ import { EditarImagem, type ModoEdicao } from "./EditarImagem";
 import { carregarImagem, transformar } from "./imagemEdicao";
 import { DocumentoAberto } from "./DocumentoAberto";
 import { AbasCadernos } from "./AbasCadernos";
+import { achadoDe, mostrarAchado, pedirAchado, useAchado } from "./achar";
 import { AdesivosPainel } from "./Adesivos";
+import { JanelaApagados } from "./Apagados";
+import { ProcurarNosCadernos } from "./Procurar";
 import { abasValidas, abrirAba, fecharAba } from "./abas";
 import { useMeusEstilos } from "./editor/meusEstilos";
 import { PainelLateral, type AbaPainel } from "./PainelLateral";
@@ -81,7 +84,7 @@ import { useAula } from "./aula/Aula";
 import { carimbar } from "./aula/aulas";
 import { CamadaFitas } from "./CamadaFitas";
 import { COR_FITA, ehFita, fitaDoArrasto, fitaLevantada, mostrarTodas, tocarFitaDoTexto } from "./fita";
-import { apagarAulasDo, horaDaAula } from "./aula/gravador";
+import { gravadorAgora, horaDaAula, pararAula } from "./aula/gravador";
 import { corteAgora, depoisDoCorte, ligarToque, ouvirEscrita, useDoTocador } from "./aula/tocador";
 import { Nanquim } from "../app/secoes";
 import { Balao, BotaoCad, EscolhasBalao, Gota, Grossuras, LADOS_MARGEM, LinhaBalao, nomeDaCor, Tintas, useBalao, useLadoMargem, type LadoMargem } from "./Margem";
@@ -113,6 +116,8 @@ export function PaginaCaderno() {
   });
   const guardarAbas = (novo: string[]) => { try { localStorage.setItem("caderno-abas", JSON.stringify(novo)); } catch { /* ignora */ } };
   const [erro, setErro] = useState<string | null>(null);
+  const recado = useRecado();
+  const [apagados, setApagados] = useState(false);
   const [ia, setIa] = useState<EstadoIa | null>(null);
   useEffect(() => { api.estadoIa().then(setIa, () => {}); }, []);
   const mudancas = useMudancas();
@@ -130,10 +135,12 @@ export function PaginaCaderno() {
 
   const excluir = async () => {
     if (!excluindo) return;
+    // Gravando nele: guarda a gravação antes (ela volta junto, se a pessoa recuperar o caderno).
+    if (gravadorAgora()?.cadernoId === excluindo.id) await pararAula().catch(() => null);
     await api.excluirCaderno(excluindo.id);
-    await apagarAulasDo(excluindo.id).catch(() => {});
     setExcluindo(null);
     avisarMudanca();
+    recado(t.apagados.foiPara);
   };
   const excluirPasta = async () => {
     if (!excluindoPasta) return;
@@ -184,10 +191,12 @@ export function PaginaCaderno() {
     <>
       <Estante cadernos={cadernos} pastas={pastas} Miniatura={MiniaturaPagina} medidaDe={medidaDe} papelDe={papelDaPagina}
         aoAbrir={abrir} aoNovo={(modo, pastaId) => setEditando(novo(modo, pastaId))} aoFoto={(pastaId) => { pastaDaFoto.current = pastaId; foto.escolher(); }} aoNovaPasta={() => setEditandoPasta({ id: "", nome: "", criadoEm: 0 })}
+        aoAchado={(a) => { const c = cadernos.find((x) => x.id === a.cadernoId); if (c) { pedirAchado(a); abrir(c); } }} aoApagados={() => setApagados(true)}
         aoEditar={setEditando} aoExcluir={setExcluindo} aoEditarPasta={setEditandoPasta} aoExcluirPasta={setExcluindoPasta} aoMover={(c, id) => void moverParaPasta(c, id)} />
 
       <Aviso>{erro}</Aviso>
       {foto.tela}
+      <JanelaApagados aberta={apagados} Miniatura={MiniaturaPagina} aoFechar={() => setApagados(false)} />
 
       <Janela titulo={!editando ? "" : editando.id ? t.form.editarTitulos[editando.modo] : t.form.novoTitulos[editando.modo]} aberta={editando !== null} aoFechar={() => setEditando(null)}>
         {editando && <FormCaderno key={editando.id || "novo"} inicial={editando} pastas={pastas} ia={ia} aoMudarIa={setIa} aoFechar={() => setEditando(null)} aoCriar={abrir} />}
@@ -1000,7 +1009,7 @@ function CadernoAberto({ caderno, abas, aoTrocar, aoFecharAba, aoFechar }: { cad
   // As ferramentas ficam na margem da folha. A pessoa escolhe o lado; no celular, sempre no pé.
   const { lado, escolhido: ladoEscolhido, mudar: mudarLado, estreita } = useLadoMargem();
   // Um balão por vez, ao lado do que foi tocado.
-  const { aberto: balao, abrir: abrirBalao, fechar: fecharBalao } = useBalao<QualBalao>();
+  const { aberto: balao, abrir: abrirBalao, abrirEm: abrirBalaoEm, trocar: trocarBalao, fechar: fecharBalao } = useBalao<QualBalao>();
   // Dica da primeira vez, lembrada depois do "Entendi" (ou de abrir o primeiro balão).
   const [dicaMargem, setDicaMargem] = useState(() => lerPref("caderno-dica-margem") !== "1");
   const fecharDica = () => { setDicaMargem(false); gravarPref("caderno-dica-margem", "1"); };
@@ -1056,7 +1065,7 @@ function CadernoAberto({ caderno, abas, aoTrocar, aoFecharAba, aoFechar }: { cad
       const primeira = !selIdRef.current;
       const [pgs, onde] = await Promise.all([api.listarPaginasCaderno(caderno.id), primeira ? lerOnde() : Promise.resolve({} as Record<string, OndeParou>)]);
       // Abre onde a pessoa parou; caderno novo abre na folha de escrever, não na capa.
-      const parou = pgs.find((p) => p.id === onde[caderno.id]?.pagina) ?? pgs.find((p) => !capaDaPagina(p)) ?? pgs[0];
+      const parou = pgs.find((p) => p.id === achadoDe(caderno.id)?.paginaId) ?? pgs.find((p) => p.id === onde[caderno.id]?.pagina) ?? pgs.find((p) => !capaDaPagina(p)) ?? pgs[0];
       if (primeira && parou && parou !== pgs[0]) rolarPara.current = parou.id;
       if (primeira) vistaInicial.current = onde[caderno.id]?.vista ?? null;
       setPaginas(pgs);
@@ -1935,6 +1944,7 @@ function CadernoAberto({ caderno, abas, aoTrocar, aoFecharAba, aoFechar }: { cad
       await api.salvarPaginaCaderno({ ...pg, titulo });
       primeira ||= pg.id;
       feitas += 1;
+      return anexo.id;
     };
     try {
       for (const f of fontes) {
@@ -1946,7 +1956,10 @@ function CadernoAberto({ caderno, abas, aoTrocar, aoFecharAba, aoFechar }: { cad
               const blob = await new Promise<Blob | null>((ok) => canvas.toBlob(ok, "image/jpeg", 0.85));
               canvas.width = 0; canvas.height = 0;
               if (!blob) continue;
-              await criar(await blobParaBase64(blob), "image/jpeg", `${f.nome} p${n}.jpg`, largura, altura, f.paginas > 1 ? ti.tituloPagina(f.nome, n) : f.nome);
+              const anexoId = await criar(await blobParaBase64(blob), "image/jpeg", `${f.nome} p${n}.jpg`, largura, altura, f.paginas > 1 ? ti.tituloPagina(f.nome, n) : f.nome);
+              // O que está escrito na página, para a procura achar.
+              const letras = await f.pdf.texto(n).catch(() => "");
+              if (letras) await api.gravarValor(`caderno.texto-anexo.${anexoId}`, letras.slice(0, 30_000)).catch(() => {});
             }
           } finally {
             await f.pdf.fechar();
@@ -2243,6 +2256,25 @@ function CadernoAberto({ caderno, abas, aoTrocar, aoFecharAba, aoFechar }: { cad
     if (!el || !b) return;
     rolarAte(Math.max(0, lateral ? b.offsetLeft : b.offsetTop), suave);
   };
+  // O que a procura achou: vai até lá e marca as palavras por uns segundos.
+  const [apagados, setApagados] = useState(false);
+  useAchado(caderno.id, paginas.length > 0, (a) => {
+    setVisaoPaginas(false);
+    if (!infinito) irPara(a.paginaId);
+    if (a.onde !== "folha" && a.onde !== "texto") return;
+    let chegou = !infinito;
+    void mostrarAchado(() => area.current, () => {
+      // Quadro: primeiro traz a caixa inteira para a tela.
+      if (!chegou) {
+        const el = cenasRef.current[a.paginaId]?.elementos.find((x) => x.id === a.elementoId), l = el && limitesDoElemento(el, MEDIDA);
+        if (!l || !quadroCentrado.current) return null;
+        chegou = true;
+        irParaArea({ x: l.x - 120, y: l.y - 120, w: l.largura + 240, h: l.altura + 240 }, 1);
+        return null;
+      }
+      return document.getElementById(`pg-${a.paginaId}`);
+    }, a, () => montado.current);
+  });
   const irParaRef = useRef(irPara);
   irParaRef.current = irPara;
   // Com a folha travada, troca de página pelos botões (ou pelo índice).
@@ -2313,6 +2345,7 @@ function CadernoAberto({ caderno, abas, aoTrocar, aoFecharAba, aoFechar }: { cad
     if (apresentando && !ctrl && !e.altKey && (e.key === "ArrowRight" || e.key === "ArrowDown" || e.key === " " || e.key === "ArrowLeft" || e.key === "ArrowUp")) {
       e.preventDefault(); irRelativo(e.key === "ArrowLeft" || e.key === "ArrowUp" ? -1 : 1); return;
     }
+    if (ctrl && k === "f" && !e.shiftKey && !e.altKey) { const de = document.querySelector<HTMLElement>(".cad-onde"); if (de) { e.preventDefault(); e.stopPropagation(); abrirBalaoEm("procurar", de); } return; }
     if (ctrl && k === "z" && !e.shiftKey) { e.preventDefault(); andar(-1); return; }
     if (ctrl && (k === "y" || (k === "z" && e.shiftKey))) { e.preventDefault(); andar(1); return; }
     const el = area.current;
@@ -3384,13 +3417,22 @@ function CadernoAberto({ caderno, abas, aoTrocar, aoFecharAba, aoFechar }: { cad
             <LinhaBalao desenho="mais" nome={tm.nova} aoTocar={() => { fecharBalao(); setAdicionando(true); }} />
             <LinhaBalao desenho="paginas" nome={tm.todas} ajuda={tm.todasAjuda} aoTocar={() => { fecharBalao(); setVisaoPaginas(true); }} />
             <LinhaBalao desenho="duas" nome={tm.aoLado} ligado={painel === "paginas"} aoTocar={() => { fecharBalao(); setPainel(painel === "paginas" ? null : "paginas"); }} />
+            <LinhaBalao desenho="lupa" nome={t.procurar.aqui} aoTocar={() => trocarBalao("procurar")} />
             {sel && <LinhaBalao desenho="marcador" nome={sel.marcado ? tm.desmarcar : tm.marcar} aoTocar={() => { fecharBalao(); void salvar({ ...sel, marcado: !sel.marcado }); }} />}
           </div>
+          <div className="cad-lista"><LinhaBalao desenho="lixeira" nome={t.apagados.tituloPaginas} ajuda={t.apagados.ajudaPaginas} aoTocar={() => { fecharBalao(); setApagados(true); }} /></div>
           <h2>{tm.comoVer}</h2>
           <EscolhasBalao rotulo={tm.comoVer} valor={lateral ? "lado" : encaixe} aoMudar={(v) => { if (v === "lado") mudarLateral(true); else { mudarLateral(false); mudarEncaixe(v); } }}
             opcoes={[{ valor: "largura", nome: tm.verLargura, desenho: "largura" }, { valor: "pagina", nome: tm.verInteira, desenho: "inteira" }, { valor: "lado", nome: tm.verLado, desenho: "duas" }]} />
         </Balao>
       )}
+      {balao && balao.qual === "procurar" && (
+        <Balao aberto={balao} lado="cima" rotulo={infinito ? t.procurar.quadro : t.procurar.aqui} aoFechar={fecharBalao}>
+          <h2>{infinito ? t.procurar.quadro : t.procurar.aqui}</h2>
+          <ProcurarNosCadernos cadernoId={caderno.id} aoIr={(a) => { fecharBalao(); pedirAchado(a); }} />
+        </Balao>
+      )}
+      <JanelaApagados aberta={apagados} cadernoId={caderno.id} Miniatura={MiniaturaPagina} aoFechar={() => setApagados(false)} aoVoltou={() => void carregar()} />
       {balao && balao.qual === "lugares" && quadro && (
         <Balao aberto={balao} lado="cima" rotulo={tm.lugares.titulo} aoFechar={fecharBalao}>
           <Lugares lugares={lugares} atual={lugarAqui} pagina={quadro} cena={cenas[quadro.id]} imagemUrl={imagemUrl} medida={MEDIDA} largura={medidaDe(quadro.tamanho).largura} zoom={zoom} Miniatura={MiniaturaPagina}
@@ -3399,6 +3441,7 @@ function CadernoAberto({ caderno, abas, aoTrocar, aoFecharAba, aoFechar }: { cad
             aoGuardar={(nome) => { if (vista) guardarLugares([...lugares, { id: crypto.randomUUID(), nome, ...vista }]); }}
             aoNome={(id, nome) => guardarLugares(lugares.map((l) => (l.id === id ? { ...l, nome } : l)))} aoTirar={(id) => guardarLugares(lugares.filter((l) => l.id !== id))}
             aoZoom={(f) => { const el = area.current; if (el) aplicarZoom(zoomRef.current * f, el.clientWidth / 2, el.clientHeight / 2); }} />
+          <div className="cad-lista"><LinhaBalao desenho="lupa" nome={t.procurar.quadro} aoTocar={() => trocarBalao("procurar")} /></div>
         </Balao>
       )}
       {balao && balao.qual === "menu" && (

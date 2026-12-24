@@ -4,7 +4,7 @@
 import { lerCena, limitesDe, type Cena } from "@orbita/caderno";
 import { useCallback, useEffect, useMemo, useRef, useState, type ComponentType } from "react";
 import { Button, Header, Menu, MenuItem, MenuSection, MenuTrigger, Popover, Separator, Text } from "react-aria-components";
-import { api, type Caderno, type PaginaCaderno, type PastaCaderno } from "../api";
+import { api, type AchadoCaderno, type Caderno, type PaginaCaderno, type PastaCaderno } from "../api";
 import { Cabeca } from "../app/Cabeca";
 import { Nanquim } from "../app/secoes";
 import { corDaPasta } from "../componentes/coresPasta";
@@ -15,6 +15,7 @@ import { capaIntocada, capaNaPagina, lerCenaCapa, temCapaCena } from "./capa";
 import { RenderCapaCena } from "./CapaEditor";
 import { estiloCapa, letraDaEtiqueta, motivoDe, PanoCapa, type CapaPintada } from "./capasProntas";
 import { gravarPref, lerPref } from "./ferramentas";
+import { ProcurarNosCadernos } from "./Procurar";
 import { aPartirDe, lerOnde, quandoFoi, ultimoCaderno, type OndeParou } from "./onde";
 
 const t = textos.caderno;
@@ -26,12 +27,14 @@ type Ordem = "criacao" | "nome" | "recente";
 const ORDENS: Ordem[] = ["criacao", "recente", "nome"];
 const medidaLarga = (pg: PaginaCaderno, medidaDe: (t: string) => { largura: number; altura: number }) => medidaDe(pg.tamanho);
 
-export function Estante({ cadernos, pastas, Miniatura, medidaDe, papelDe, aoAbrir, aoNovo, aoFoto, aoNovaPasta, aoEditar, aoExcluir, aoEditarPasta, aoExcluirPasta, aoMover }: {
+export function Estante({ cadernos, pastas, Miniatura, medidaDe, papelDe, aoAbrir, aoNovo, aoFoto, aoNovaPasta, aoEditar, aoExcluir, aoEditarPasta, aoExcluirPasta, aoMover, aoAchado, aoApagados }: {
   cadernos: Caderno[]; pastas: PastaCaderno[]; Miniatura: Miniatura; medidaDe: (tamanho: string) => { largura: number; altura: number }; papelDe: (pg: PaginaCaderno) => string;
   aoAbrir: (c: Caderno) => void; aoNovo: (modo: Caderno["modo"], pastaId: string) => void; aoFoto: (pastaId: string) => void; aoNovaPasta: () => void;
   aoEditar: (c: Caderno) => void; aoExcluir: (c: Caderno) => void; aoEditarPasta: (p: PastaCaderno) => void; aoExcluirPasta: (p: PastaCaderno) => void;
   aoMover: (c: Caderno, pastaId: string) => void;
+  aoAchado: (a: AchadoCaderno) => void; aoApagados: () => void;
 }) {
+  const [procurando, setProcurando] = useState(false);
   const [onde, setOnde] = useState<Record<string, OndeParou>>({});
   const mudancas = useMudancas();
   useEffect(() => { let vivo = true; void lerOnde().then((o) => { if (vivo) setOnde(o); }); return () => { vivo = false; }; }, [mudancas]);
@@ -68,9 +71,9 @@ export function Estante({ cadernos, pastas, Miniatura, medidaDe, papelDe, aoAbri
         </MenuTrigger>
       </Cabeca>
 
-      {parou && <ParouAqui caderno={parou} onde={onde[parou.id]} Miniatura={Miniatura} medidaDe={medidaDe} papelDe={papelDe} aoAbrir={() => aoAbrir(parou)} />}
+      {parou && !procurando && <ParouAqui caderno={parou} onde={onde[parou.id]} Miniatura={Miniatura} medidaDe={medidaDe} papelDe={papelDe} aoAbrir={() => aoAbrir(parou)} />}
 
-      {cadernos.length === 0 && pastas.length === 0 ? <p className="estante-vazia">{te.vazia}</p> : (
+      {cadernos.length === 0 && pastas.length === 0 ? <><p className="estante-vazia">{te.vazia}</p><button type="button" className="estante-apagados" onClick={aoApagados}>{t.apagados.ver}</button></> : (
         <section className="estante-corpo" aria-label={te.titulo}>
           <div className="estante-abas">
             <div className="estante-abas-rolo" role="group" aria-label={te.pastas}>
@@ -79,12 +82,14 @@ export function Estante({ cadernos, pastas, Miniatura, medidaDe, papelDe, aoAbri
                 <button key={p.id} type="button" className="estante-aba" aria-pressed={pasta?.id === p.id} style={{ "--cor-pasta": corDaPasta(p.cor) } as React.CSSProperties} onClick={() => setPastaId(p.id)}>{p.nome}</button>
               ))}
             </div>
+            <button type="button" className={procurando ? "cad-b ativo" : "cad-b"} aria-label={t.procurar.todos} title={t.procurar.todos} aria-expanded={procurando} onClick={() => setProcurando(!procurando)}><Nanquim desenho="lupa" className="cad-ic" /></button>
             <MenuTrigger>
               <Button className="cad-b" aria-label={pasta ? te.opcoesPasta(pasta.nome) : te.opcoes}><Nanquim desenho="pontos" className="cad-ic" /></Button>
               <Popover className="menu-popover cad-menu" placement="bottom end">
                 <Menu aria-label={pasta ? te.opcoesPasta(pasta.nome) : te.opcoes} onAction={(k) => {
                   if (k === "editar" && pasta) aoEditarPasta(pasta);
                   else if (k === "excluir" && pasta) aoExcluirPasta(pasta);
+                  else if (k === "apagados") aoApagados();
                   else if (String(k).startsWith("o:")) setOrdem(String(k).slice(2) as Ordem);
                 }}>
                   {pasta && <ItemMenu id="editar" desenho="lapis" nome={te.editarPasta} />}
@@ -93,11 +98,14 @@ export function Estante({ cadernos, pastas, Miniatura, medidaDe, papelDe, aoAbri
                     <Header className="cad-menu-titulo">{te.ordem}</Header>
                     {ORDENS.map((o) => <ItemMenu key={o} id={`o:${o}`} nome={te.ordens[o]} ligado={ordem === o} />)}
                   </MenuSection>
+                  <ItemMenu id="apagados" desenho="lixeira" nome={t.apagados.titulo} ajuda={t.apagados.ajuda} />
                 </Menu>
               </Popover>
             </MenuTrigger>
           </div>
-          {mostrados.length === 0 ? <p className="estante-vazia">{te.pastaVazia}</p> : (
+          {procurando ? (
+            <div onKeyDown={(e) => { if (e.key === "Escape") { e.stopPropagation(); setProcurando(false); } }}><ProcurarNosCadernos cadernos={cadernos} aoIr={aoAchado} aoAbrir={aoAbrir} /></div>
+          ) : mostrados.length === 0 ? <p className="estante-vazia">{te.pastaVazia}</p> : (
             <ul className="estante-capas">
               {mostrados.map((c) => (
                 <li key={c.id}>

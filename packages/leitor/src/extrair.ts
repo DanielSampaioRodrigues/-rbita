@@ -88,7 +88,7 @@ export async function desenharPaginaPdf(bytes: ArrayBuffer, n: number, largura: 
 }
 
 /** Abre o PDF uma vez para desenhar várias páginas (importar no caderno). */
-export async function abrirPdf(bytes: ArrayBuffer): Promise<{ total: number; desenhar: (n: number, larguraPx: number) => Promise<{ canvas: HTMLCanvasElement; largura: number; altura: number }>; fechar: () => Promise<void> }> {
+export async function abrirPdf(bytes: ArrayBuffer): Promise<{ total: number; desenhar: (n: number, larguraPx: number) => Promise<{ canvas: HTMLCanvasElement; largura: number; altura: number }>; texto: (n: number) => Promise<string>; fechar: () => Promise<void> }> {
   const pdf = await pdfjs.getDocument({ data: new Uint8Array(bytes.slice(0)) }).promise;
   return {
     total: pdf.numPages,
@@ -106,6 +106,11 @@ export async function abrirPdf(bytes: ArrayBuffer): Promise<{ total: number; des
       await pg.render({ canvasContext: ctx, viewport: vista, canvas } as any).promise;
       pg.cleanup();
       return { canvas, largura: base.width, altura: base.height };
+    },
+    /** O que está escrito na página (vazio se ela for só imagem). */
+    async texto(n) {
+      const c = await (await pdf.getPage(n)).getTextContent();
+      return c.items.map((i) => ("str" in i ? i.str + (i.hasEOL ? " " : "") : "")).join("").replace(/\s+/g, " ").trim();
     },
     fechar: () => pdf.destroy(),
   };

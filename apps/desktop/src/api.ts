@@ -575,6 +575,19 @@ export interface PastaCaderno {
   criadoEm: number;
 }
 
+/** O que foi achado dentro dos cadernos: o trecho vem partido em volta do que se procurou. */
+export interface AchadoCaderno {
+  cadernoId: string; cadernoNome: string; modo: Caderno["modo"];
+  /** Vazio (e número 0) quando está numa gravação de aula. */
+  paginaId: string; numero: number; titulo: string;
+  onde: "folha" | "texto" | "titulo" | "pdf" | "aula";
+  antes: string; achado: string; depois: string;
+  elementoId: string; aulaId: string; em: number;
+}
+export interface ApagadoCaderno {
+  id: string; tipo: "caderno" | "pagina"; nome: string; modo: Caderno["modo"]; cadernoId: string; cadernoNome: string;
+  quando: number; paginas: number; pagina: PaginaCaderno | null;
+}
 /** Uma página de um caderno. `papel` é o objeto Papel do pacote (ou null). */
 export interface PaginaCaderno {
   id: string;
@@ -1065,6 +1078,14 @@ export interface Api {
   excluirPaginaCaderno(id: string): Promise<void>;
   carregarCenaCaderno(paginaId: string): Promise<string>;
   salvarCenaCaderno(paginaId: string, cena: string): Promise<void>;
+  /** Procura no que está digitado nos cadernos (em um só, se vier o id). Um achado por página. */
+  procurarNoCaderno(texto: string, cadernoId?: string, maximo?: number): Promise<AchadoCaderno[]>;
+  /** Cadernos e páginas apagados, que ainda dá para recuperar (com o id, só as páginas dele). */
+  listarApagadosCaderno(cadernoId?: string): Promise<ApagadoCaderno[]>;
+  cenaApagadaCaderno(id: string): Promise<string>;
+  recuperarApagadoCaderno(id: string): Promise<void>;
+  /** Sem volta: apaga o escrito, as gravações e as imagens que mais nada usa. */
+  apagarDeVezCaderno(id: string): Promise<void>;
   listarLivros(): Promise<Livro[]>;
   salvarLivro(livro: Livro): Promise<Livro>;
   mudarStatusLivro(id: string, status: string): Promise<void>;
@@ -1384,6 +1405,11 @@ export function criarApiDeComandos(chamar: Chamar): Api {
   listarPaginasCaderno: (cadernoId) => chamar("listar_paginas_caderno", { cadernoId }),
   salvarPaginaCaderno: (pagina) => chamar("salvar_pagina_caderno", { pagina }),
   excluirPaginaCaderno: (id) => chamar("excluir_pagina_caderno", { id }),
+  procurarNoCaderno: (texto, cadernoId = "", maximo = 60) => chamar("procurar_no_caderno", { texto, cadernoId, maximo }),
+  listarApagadosCaderno: (cadernoId = "") => chamar("listar_apagados_caderno", { cadernoId }),
+  cenaApagadaCaderno: (id) => chamar("cena_apagada_caderno", { id }),
+  recuperarApagadoCaderno: (id) => chamar("recuperar_apagado_caderno", { id }),
+  apagarDeVezCaderno: (id) => chamar("apagar_de_vez_caderno", { id }),
   carregarCenaCaderno: (paginaId) => chamar("carregar_cena_caderno", { paginaId }),
   salvarCenaCaderno: (paginaId, cena) => chamar("salvar_cena_caderno", { paginaId, cena }),
   listarLivros: () => chamar("listar_livros"),
@@ -2582,6 +2608,8 @@ function simularCaderno() {
   const cadernos: Caderno[] = [];
   const paginas: PaginaCaderno[] = [];
   const cenas = new Map<string, string>();
+  const fora: { quando: number; caderno?: Caderno; pagina?: PaginaCaderno }[] = [];
+  guardarLista("caderno.fora", fora);
   guardarLista("caderno.pastas", pastas);
   guardarLista("caderno.cadernos", cadernos);
   guardarLista("caderno.paginas", paginas);
@@ -2621,9 +2649,48 @@ function simularCaderno() {
       return { ...novo };
     },
     excluirCaderno: async (id: string) => {
-      for (let i = paginas.length - 1; i >= 0; i--) if (paginas[i].cadernoId === id) paginas.splice(i, 1);
+      const quando = Date.now();
+      for (let i = paginas.length - 1; i >= 0; i--) if (paginas[i].cadernoId === id) fora.push({ quando, pagina: paginas.splice(i, 1)[0] });
       const i = cadernos.findIndex((c) => c.id === id);
-      if (i >= 0) cadernos.splice(i, 1);
+      if (i >= 0) fora.push({ quando, caderno: cadernos.splice(i, 1)[0] });
+    },
+    procurarNoCaderno: async (texto: string, cadernoId = "", maximo = 60): Promise<AchadoCaderno[]> => {
+      const liso = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+      const q = liso(texto.trim());
+      if (q.length < 2) return [];
+      const semMarcas = (h: string) => { const d = new DOMParser().parseFromString(h.replace(/<\/(p|h\d|li|div)>/g, " $&"), "text/html"); return (d.body.textContent ?? "").replace(/\s+/g, " ").trim(); };
+      const saida: AchadoCaderno[] = [];
+      for (const c of cadernos.filter((x) => !cadernoId || x.id === cadernoId)) {
+        const pgs = paginas.filter((p) => p.cadernoId === c.id).sort((a, b) => a.ordem - b.ordem);
+        pgs.forEach((p, n) => {
+          const cena = JSON.parse(cenas.get(p.id) || "{}") as { documento?: string; elementos?: { tipo: string; id: string; texto?: string }[] };
+          const onde: [AchadoCaderno["onde"], string, string][] = [["texto", "", semMarcas(cena.documento ?? "")], ...(cena.elementos ?? []).filter((e) => e.tipo === "texto" && !((p.papel as { capa?: unknown } | null)?.capa && semMarcas(e.texto ?? "") === c.nome)).map((e): [AchadoCaderno["onde"], string, string] => ["folha", e.id, semMarcas(e.texto ?? "")]), ["titulo", "", p.titulo]];
+          const a = onde.find(([, , t]) => liso(t).includes(q));
+          if (!a) return;
+          const i = liso(a[2]).indexOf(q), de = Math.max(0, i - 40), ate = i + q.length + 90;
+          saida.push({ cadernoId: c.id, cadernoNome: c.nome, modo: c.modo, paginaId: p.id, numero: n + 1, titulo: p.titulo, onde: a[0], antes: (de ? "…" : "") + a[2].slice(de, i), achado: a[2].slice(i, i + q.length), depois: a[2].slice(i + q.length, ate) + (ate < a[2].length ? "…" : ""), elementoId: a[1], aulaId: "", em: 0 });
+        });
+      }
+      return saida.slice(0, maximo);
+    },
+    listarApagadosCaderno: async (cadernoId = ""): Promise<ApagadoCaderno[]> => fora
+      .filter((f) => (f.caderno ? !cadernoId : cadernos.some((c) => c.id === f.pagina!.cadernoId && (!cadernoId || c.id === cadernoId)) && /"tipo"|"documento"/.test(cenas.get(f.pagina!.id) ?? "")))
+      .map((f): ApagadoCaderno => {
+        const c = f.caderno ?? cadernos.find((x) => x.id === f.pagina!.cadernoId)!;
+        const juntas = fora.filter((x) => x.pagina?.cadernoId === c.id && x.quando === f.quando).map((x) => x.pagina!).sort((a, b) => a.ordem - b.ordem);
+        return { id: (f.caderno ?? f.pagina)!.id, tipo: f.caderno ? "caderno" : "pagina", nome: f.caderno?.nome ?? f.pagina!.titulo, modo: c.modo, cadernoId: c.id, cadernoNome: c.nome, quando: f.quando, paginas: f.caderno ? juntas.length : 1, pagina: f.pagina ?? juntas[0] ?? null };
+      }).sort((a, b) => b.quando - a.quando),
+    cenaApagadaCaderno: async (id: string) => cenas.get(id) ?? "",
+    recuperarApagadoCaderno: async (id: string) => {
+      const f = fora.find((x) => (x.caderno ?? x.pagina)!.id === id);
+      if (!f) throw new ErroOrbita("nao_encontrado", "Não encontrado.");
+      for (const x of fora.filter((y) => y === f || (f.caderno && y.pagina?.cadernoId === id && y.quando === f.quando))) {
+        fora.splice(fora.indexOf(x), 1);
+        if (x.caderno) cadernos.push(x.caderno); else paginas.push(x.pagina!);
+      }
+    },
+    apagarDeVezCaderno: async (id: string) => {
+      for (let i = fora.length - 1; i >= 0; i--) if (fora[i].caderno?.id === id || fora[i].pagina?.id === id || fora[i].pagina?.cadernoId === id) fora.splice(i, 1);
     },
     listarPaginasCaderno: async (cadernoId: string) => paginas.filter((p) => p.cadernoId === cadernoId).map((p) => ({ ...p })).sort((a, b) => a.ordem - b.ordem),
     salvarPaginaCaderno: async (p: PaginaCaderno) => {
@@ -2641,8 +2708,7 @@ function simularCaderno() {
     },
     excluirPaginaCaderno: async (id: string) => {
       const i = paginas.findIndex((p) => p.id === id);
-      if (i >= 0) paginas.splice(i, 1);
-      cenas.delete(id);
+      if (i >= 0) fora.push({ quando: Date.now(), pagina: paginas.splice(i, 1)[0] });
     },
     carregarCenaCaderno: async (paginaId: string) => cenas.get(paginaId) ?? "",
     salvarCenaCaderno: async (paginaId: string, cena: string) => { cenas.set(paginaId, cena); },

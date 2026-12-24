@@ -1819,7 +1819,7 @@ export const textos = {
       estaAqui: "está aqui",
     },
     excluir: "Apagar caderno",
-    confirmarExcluir: (nome: string) => `Apagar o caderno “${nome}” e todas as suas páginas? Não dá para desfazer.`,
+    confirmarExcluir: (nome: string) => `Apagar o caderno “${nome}” e todas as suas páginas? Ele vai para Apagados, e de lá dá para recuperar.`,
     voltar: "Voltar para a estante",
     modos: { caderno: "Caderno", infinito: "Quadro infinito", documento: "Documento de texto" },
     form: {
@@ -1961,6 +1961,31 @@ export const textos = {
       ver: "Ver", desfazer: "Desfazer", bom: "Ficou bom", porNoTexto: "Pôr no texto",
       vazio: "Ainda não há texto para rever.",
       parouNoMeio: (e: string) => `${e} O que já tinha mudado continua sublinhado no texto.`,
+    },
+    /** Procurar dentro dos cadernos. */
+    procurar: {
+      todos: "Procurar nos cadernos", aqui: "Procurar neste caderno", quadro: "Procurar neste quadro",
+      pagina: (n: number, titulo: string) => (titulo ? `página ${n}, ${titulo}` : `página ${n}`),
+      gravacao: (nome: string) => `gravação ${nome}`,
+      nada: "Nada com essas palavras.",
+      ajuda: "Procura no que foi digitado, nos PDFs e nas gravações passadas para texto. A letra à mão entra depois de virar texto.",
+      quantos: (n: number) => (n === 0 ? "Nada encontrado" : n === 1 ? "1 lugar encontrado" : `${n} lugares encontrados`),
+      noCaderno: (nome: string, n: number) => (n > 0 ? `${nome}, página ${n}` : nome),
+    },
+    /** O que foi apagado e ainda dá para recuperar. */
+    apagados: {
+      titulo: "Apagados", ajuda: "recuperar cadernos e páginas", ver: "Ver os apagados",
+      tituloPaginas: "Páginas apagadas", ajudaPaginas: "recuperar o que saiu deste caderno",
+      explica: "Ficam aqui até você apagar de vez.",
+      vazio: "Nada apagado.",
+      pagina: "Página sem nome",
+      deCaderno: (modo: string, paginas: number, quando: string) => `${modo}${paginas > 0 ? `, ${paginas === 1 ? "1 página" : `${paginas} páginas`}` : ""}. Apagado: ${quando}`,
+      dePagina: (caderno: string, quando: string) => `${caderno ? `Do caderno ${caderno}. ` : ""}Apagada: ${quando}`,
+      recuperar: "Recuperar", deVez: "Apagar de vez", tudoDeVez: "Apagar todos de vez",
+      confirmar: (nome: string) => `“${nome}” sai do Órbita com tudo o que tem dentro, e das cópias nos seus outros aparelhos. Não dá para desfazer.`,
+      confirmarTudo: (n: number) => `Os ${n} itens desta lista saem do Órbita com tudo o que têm dentro, e das cópias nos seus outros aparelhos. Não dá para desfazer.`,
+      voltouCaderno: "O caderno voltou para a estante.", voltouPagina: (caderno: string) => `A página voltou para o caderno ${caderno}.`,
+      foi: "Apagado de vez.", foiPara: "Apagado. Para recuperar, abra Apagados nos três pontinhos da estante.",
     },
     /** Fita de estudo: cobre a resposta; um toque mostra. */
     fita: {
@@ -3064,7 +3089,7 @@ export const textos = {
       paraDepois: "Passar para depois",
       nomeTitulo: "Nome da página",
       nomeAjuda: "O nome aparece aqui nas páginas e ajuda a achar depois. Deixe vazio para tirar.",
-      confirmarApagar: (n: number) => `Apagar a página ${n} com tudo o que tem nela? Não dá para desfazer.`,
+      confirmarApagar: (n: number) => `Apagar a página ${n} com tudo o que tem nela? Ela vai para Páginas apagadas, e de lá dá para recuperar.`,
     },
     adicionar: {
       abrir: "Adicionar página",

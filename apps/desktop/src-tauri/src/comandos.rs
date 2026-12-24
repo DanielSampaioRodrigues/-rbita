@@ -10,7 +10,7 @@ use serde_json::{json, Value};
 use tauri::{State, WebviewWindow};
 
 use crate::backup;
-use crate::banco::{self, academico, anexos, anotacoes, caderno, cuidado, dinheiro, energia, etiquetas, eventos, fichas, hobbies, itens, leitura, organizacao, pastas_projeto, quadro, rotinas, saude, sincronia};
+use crate::banco::{self, academico, anexos, anotacoes, caderno, caderno_achar, cuidado, dinheiro, energia, etiquetas, eventos, fichas, hobbies, itens, leitura, organizacao, pastas_projeto, quadro, rotinas, saude, sincronia};
 use crate::cofre::cripto::Chave;
 use crate::cofre::{palavras, Cofre, ModoAbrir, Situacao};
 use crate::erro::Erro;
@@ -1888,6 +1888,32 @@ pub async fn carregar_cena_caderno(estado: State<'_, Estado>, pagina_id: String)
 #[tauri::command]
 pub async fn salvar_cena_caderno(estado: State<'_, Estado>, pagina_id: String, cena: String) -> Result<(), Erro> {
     estado.com_sessao(|s| caderno::salvar_cena(&s.conn, &pagina_id, &cena))
+}
+
+/// Procura no que está digitado nos cadernos (em um só, se vier o id).
+#[tauri::command]
+pub async fn procurar_no_caderno(estado: State<'_, Estado>, texto: String, caderno_id: String, maximo: usize) -> Result<Vec<caderno_achar::AchadoCaderno>, Erro> {
+    estado.com_sessao(|s| caderno_achar::procurar(&s.conn, &texto, &caderno_id, maximo.min(200)))
+}
+
+#[tauri::command]
+pub async fn listar_apagados_caderno(estado: State<'_, Estado>, caderno_id: String) -> Result<Vec<caderno_achar::Apagado>, Erro> {
+    estado.com_sessao(|s| caderno_achar::listar_apagados(&s.conn, &caderno_id))
+}
+
+#[tauri::command]
+pub async fn cena_apagada_caderno(estado: State<'_, Estado>, id: String) -> Result<String, Erro> {
+    estado.com_sessao(|s| caderno_achar::cena_apagada(&s.conn, &id))
+}
+
+#[tauri::command]
+pub async fn recuperar_apagado_caderno(estado: State<'_, Estado>, id: String) -> Result<(), Erro> {
+    estado.com_sessao(|s| caderno_achar::recuperar(&s.conn, &id))
+}
+
+#[tauri::command]
+pub async fn apagar_de_vez_caderno(estado: State<'_, Estado>, id: String) -> Result<(), Erro> {
+    estado.com_sessao(|s| caderno_achar::apagar_de_vez(&s.conn, &id))
 }
 
 // ---------- Sincronização entre aparelhos (motor; ver docs/decisoes/0012-sincronizacao.md) ----------

@@ -215,11 +215,12 @@ pub fn salvar_caderno(conn: &Connection, mut c: Caderno) -> Result<Caderno, Erro
     Ok(c)
 }
 
-/// Apaga o caderno e todas as suas páginas.
+/// Apaga o caderno e todas as suas páginas (com o mesmo carimbo, para poderem voltar juntos;
+/// a página que já estava apagada fica como estava).
 pub fn excluir_caderno(conn: &Connection, id: &str) -> Result<(), Erro> {
     let agora = agora_ms();
-    conn.execute("UPDATE item SET excluido_em = ?2, alterado_em = ?2 WHERE tipo = 'caderno_pagina' AND pai_id = ?1", params![id, agora])?;
-    conn.execute("UPDATE item SET excluido_em = ?2, alterado_em = ?2 WHERE id = ?1 AND tipo = 'caderno'", params![id, agora])?;
+    conn.execute("UPDATE item SET excluido_em = ?2, alterado_em = ?2 WHERE tipo = 'caderno_pagina' AND pai_id = ?1 AND excluido_em IS NULL", params![id, agora])?;
+    conn.execute("UPDATE item SET excluido_em = ?2, alterado_em = ?2 WHERE id = ?1 AND tipo = 'caderno' AND excluido_em IS NULL", params![id, agora])?;
     Ok(())
 }
 
@@ -236,15 +237,18 @@ fn criar_pagina_interna(conn: &Connection, caderno_id: &str, tamanho: &str, pape
     Ok(Pagina { id, caderno_id: caderno_id.to_string(), ordem, tamanho: tamanho.to_string(), papel: papel.clone(), titulo: String::new(), marcado: false, criado_em: agora })
 }
 
+/// De uma linha com id, pai_id, ordem, dados e criado_em, nesta ordem.
+pub(super) fn ler_pagina(r: &rusqlite::Row<'_>) -> rusqlite::Result<Pagina> {
+    let d: DadosPagina = serde_json::from_str(&r.get::<_, String>(3)?).unwrap_or_default();
+    Ok(Pagina { id: r.get(0)?, caderno_id: r.get(1)?, ordem: r.get(2)?, tamanho: d.tamanho, papel: d.papel, titulo: d.titulo, marcado: d.marcado, criado_em: r.get(4)? })
+}
+
 pub fn listar_paginas(conn: &Connection, caderno_id: &str) -> Result<Vec<Pagina>, Erro> {
     let mut c = conn.prepare(
         "SELECT id, pai_id, ordem, dados, criado_em FROM item WHERE tipo = 'caderno_pagina' AND pai_id = ?1 AND excluido_em IS NULL ORDER BY ordem, criado_em",
     )?;
     let lista = c
-        .query_map([caderno_id], |r| {
-            let d: DadosPagina = serde_json::from_str(&r.get::<_, String>(3)?).unwrap_or_default();
-            Ok(Pagina { id: r.get(0)?, caderno_id: r.get(1)?, ordem: r.get(2)?, tamanho: d.tamanho, papel: d.papel, titulo: d.titulo, marcado: d.marcado, criado_em: r.get(4)? })
-        })?
+        .query_map([caderno_id], ler_pagina)?
         .collect::<Result<Vec<_>, _>>()?;
     Ok(lista)
 }
@@ -275,7 +279,7 @@ pub fn salvar_pagina(conn: &Connection, mut p: Pagina) -> Result<Pagina, Erro> {
 }
 
 pub fn excluir_pagina(conn: &Connection, id: &str) -> Result<(), Erro> {
-    conn.execute("UPDATE item SET excluido_em = ?2, alterado_em = ?2 WHERE id = ?1 AND tipo = 'caderno_pagina'", params![id, agora_ms()])?;
+    conn.execute("UPDATE item SET excluido_em = ?2, alterado_em = ?2 WHERE id = ?1 AND tipo = 'caderno_pagina' AND excluido_em IS NULL", params![id, agora_ms()])?;
     Ok(())
 }
 

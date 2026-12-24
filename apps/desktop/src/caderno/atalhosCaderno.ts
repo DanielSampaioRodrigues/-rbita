@@ -59,6 +59,7 @@ export const ATALHOS_CADERNO: { teclas: string[][]; descricao: string }[] = [
   { teclas: [["L"]], descricao: "Laço" },
   { teclas: [["K"]], descricao: "Apontador laser" },
   { teclas: [["F"]], descricao: "Fita de estudo" },
+  { teclas: [["Ctrl", "F"]], descricao: "Procurar neste caderno" },
   { teclas: [["Ctrl", "Z"]], descricao: "Desfazer" },
   { teclas: [["Ctrl", "Y"], ["Ctrl", "Shift", "Z"]], descricao: "Refazer" },
   { teclas: [["Ctrl", "C"], ["Ctrl", "X"], ["Ctrl", "V"]], descricao: "Copiar, recortar e colar o que está selecionado (também imagens)" },

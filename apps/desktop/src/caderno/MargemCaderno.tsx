@@ -10,7 +10,7 @@ const t = textos.caderno;
 const tm = t.margem;
 
 /** Os balões da folha e do quadro. */
-export type QualBalao = "escrita" | "borracha" | "selecionar" | "texto" | "por" | "estojo" | "paginas" | "lugares" | "menu";
+export type QualBalao = "escrita" | "borracha" | "selecionar" | "texto" | "por" | "estojo" | "paginas" | "lugares" | "procurar" | "menu";
 
 export const DESENHO_ESCRITA: Record<Escrita, DesenhoNanquim> = { caneta: "caneta", lapis: "lapis", pincel: "pincel", marcatexto: "marcatexto" };
 const A_VISTA: { grupo: GrupoFerramenta; balao: QualBalao; desenho: DesenhoNanquim }[] = [

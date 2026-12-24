@@ -6,6 +6,8 @@ import { usePreferencias } from "../estado";
 import { semAcento } from "../fichas";
 import { Mic } from "../icones";
 import { textos } from "../textos/pt-BR";
+import { pedirAchado } from "../caderno/achar";
+import { pedirAbrir } from "./abrirDepois";
 import { certeiros, useCoisas, useLugares, type Coisa } from "./coisas";
 import { guardarEm, lugaresVisiveis, palpite, type LugarDeGuardar } from "./lugares";
 import { useRecado } from "./Recado";
@@ -42,9 +44,24 @@ export function CampoUnico({ aoAbrir, aoCapturar }: { aoAbrir: (c: Coisa) => voi
     return () => window.removeEventListener("pointerdown", fora);
   }, [mostra]);
 
-  const achados = useMemo(() => [...certeiros(espacos, escrito, 2), ...certeiros(coisas, escrito, 3)], [espacos, coisas, escrito]);
+  // Dentro dos cadernos: no máximo dois, e só com três letras ou mais.
+  const [dentro, setDentro] = useState<Coisa[]>([]);
+  const comCaderno = espacos.some((e) => e.secao === "caderno");
+  useEffect(() => {
+    if (!mostra || !comCaderno || escrito.length < 3) { setDentro([]); return; }
+    let vivo = true;
+    const id = setTimeout(() => void api.procurarNoCaderno(escrito, "", 2).then((l) => {
+      if (vivo) setDentro(l.map((a) => ({
+        id: `d${a.paginaId}${a.aulaId}`, nome: `${a.antes.slice(-24)}${a.achado}${a.depois.slice(0, 40)}`, tipo: textos.caderno.procurar.noCaderno(a.cadernoNome, a.modo === "caderno" ? a.numero : 0), secao: "caderno",
+        antes: () => { pedirAchado(a); pedirAbrir("caderno", a.cadernoId); },
+      })));
+    }, () => {}), 250);
+    return () => { vivo = false; clearTimeout(id); };
+  }, [mostra, comCaderno, escrito]);
+  const pelosNomes = useMemo(() => [...certeiros(espacos, escrito, 2), ...certeiros(coisas, escrito, 3)], [espacos, coisas, escrito]);
+  const achados = [...pelosNomes, ...dentro];
   // O nome inteiro de algo que existe: Enter abre em vez de guardar.
-  const igual = achados.find((a) => semAcento(a.nome) === semAcento(escrito));
+  const igual = pelosNomes.find((a) => semAcento(a.nome) === semAcento(escrito));
   const onde = lugaresVisiveis(prefs.menu.ocultos);
   const sugerido = useMemo(() => {
     const p = palpite(escrito, new Date(), comprados);
