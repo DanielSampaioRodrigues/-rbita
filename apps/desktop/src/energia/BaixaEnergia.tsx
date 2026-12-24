@@ -9,6 +9,8 @@ import { Marca } from "../app/Marca";
 import { Interruptor } from "../componentes/Interruptor";
 import { avisarMudanca, useMudancas } from "../dados";
 import { usePreferencias } from "../estado";
+import { useFichas } from "../fichas";
+import { abertas, feita, type DadosFazer, type Fazer } from "../hoje/listaFazer";
 import { textos } from "../textos/pt-BR";
 import { SugestaoReposicao } from "./Contas";
 import { KitSensorial } from "./Kit";
@@ -37,6 +39,7 @@ export function BaixaEnergia({ aoSair, aoCapturar }: { aoSair: () => void; aoCap
   const [materias, setMaterias] = useState<Materia[]>([]);
   const [indice, setIndice] = useState(0);
   const [hoje, setHoje] = useState<Ocorrencia[]>([]);
+  const fazer = useFichas<DadosFazer>("fazer");
   const mudancas = useMudancas();
   const { prefs, mudar } = usePreferencias();
   const dia = chaveDia(new Date());
@@ -53,10 +56,11 @@ export function BaixaEnergia({ aoSair, aoCapturar }: { aoSair: () => void; aoCap
     api.listarEventos(de.getTime(), ate.getTime()).then((es) => setHoje(expandir(es, de, ate)), () => {});
   }, [dia, mudancas]);
 
-  // Uma lista só, revezando: tarefas de projetos primeiro, depois os estudos leves.
-  type Opcao = { tipo: "tarefa"; t: TarefaSugerida } | { tipo: "estudo"; a: Atividade };
-  const opcoes: Opcao[] = [...tarefas.map((t): Opcao => ({ tipo: "tarefa", t })), ...estudos.map((a): Opcao => ({ tipo: "estudo", a }))];
+  // Uma lista só, revezando: primeiro a lista do Hoje, que a pessoa mesma escreveu, depois projetos e estudos leves.
+  type Opcao = { tipo: "fazer"; f: Fazer } | { tipo: "tarefa"; t: TarefaSugerida } | { tipo: "estudo"; a: Atividade };
+  const opcoes: Opcao[] = [...abertas(fazer ?? []).map((f): Opcao => ({ tipo: "fazer", f })), ...tarefas.map((t): Opcao => ({ tipo: "tarefa", t })), ...estudos.map((a): Opcao => ({ tipo: "estudo", a }))];
   const opcao = opcoes.length ? opcoes[indice % opcoes.length] : null;
+  const solta = opcao?.tipo === "fazer" ? opcao.f : null;
   const tarefa = opcao?.tipo === "tarefa" ? opcao.t : null;
   const estudo = opcao?.tipo === "estudo" ? opcao.a : null;
 
@@ -115,7 +119,9 @@ export function BaixaEnergia({ aoSair, aoCapturar }: { aoSair: () => void; aoCap
           {opcao ? (
             <>
               <div className="tarefa-linha">
-                {tarefa ? (
+                {solta ? (
+                  <Caixa key={solta.id} marcada={false} rotulo={solta.titulo} aoMudar={async () => { await api.salvarFicha(feita(solta)); avisarMudanca(); }} />
+                ) : tarefa ? (
                   <Caixa
                     marcada={false}
                     rotulo={tarefa.titulo}
@@ -136,7 +142,7 @@ export function BaixaEnergia({ aoSair, aoCapturar }: { aoSair: () => void; aoCap
                   />
                 )}
               </div>
-              <p className="texto-suave pequeno">{tarefa ? t.deProjeto(tarefa.projeto) : estudo ? t.deEstudos(materias.find((m) => m.id === estudo.materiaId)?.nome ?? "", estudo.data) : ""}</p>
+              <p className="texto-suave pequeno">{solta ? textos.fazer.daLista : tarefa ? t.deProjeto(tarefa.projeto) : estudo ? t.deEstudos(materias.find((m) => m.id === estudo.materiaId)?.nome ?? "", estudo.data) : ""}</p>
               {opcoes.length > 1 && (
                 <div className="botoes">
                   <Button className="botao" onPress={() => setIndice((i) => i + 1)}>{t.outra}</Button>

@@ -7,9 +7,11 @@ import { Aviso } from "../componentes/Campo";
 import { CampoData } from "../componentes/CampoData";
 import { Escolha } from "../componentes/Escolha";
 import { Segmentado } from "../componentes/Segmentado";
+import { porParaFazer } from "../hoje/listaFazer";
 import { textos } from "../textos/pt-BR";
 
 const t = textos.ia;
+const SEM_PROJETO = "nenhum";
 const TIPOS: TipoItemProposto[] = ["ideia", "tarefa", "compromisso"];
 
 export interface Linha extends ItemProposto {
@@ -22,7 +24,6 @@ export const comoLinhas = (itens: ItemProposto[]): Linha[] => itens.map((i, chav
 /** O que falta para guardar as linhas marcadas (null = pode guardar). */
 export function faltando(linhas: Linha[]): string | null {
   const marcadas = linhas.filter((l) => l.incluir && l.texto.trim());
-  if (marcadas.some((l) => l.tipo === "tarefa" && !l.projetoId)) return t.faltaProjeto;
   if (marcadas.some((l) => l.tipo === "compromisso" && !l.data)) return t.faltaDia;
   return null;
 }
@@ -33,7 +34,8 @@ export async function guardarLinhas(linhas: Linha[]): Promise<number> {
   for (const l of marcadas) {
     const texto = l.texto.trim();
     if (l.tipo === "ideia") await api.criarIdeia(texto);
-    else if (l.tipo === "tarefa") await api.criarTarefa(l.projetoId!, texto);
+    // Tarefa sem projeto é uma coisa solta: vai para a lista do Hoje.
+    else if (l.tipo === "tarefa") await (l.projetoId ? api.criarTarefa(l.projetoId, texto) : porParaFazer(texto));
     else {
       const [a, m, d] = l.data!.split("-").map(Number);
       const base = novoEvento(new Date(a, m - 1, d));
@@ -91,10 +93,9 @@ export function ConferirItens({ linhas, aoMudar }: { linhas: Linha[]; aoMudar: (
                 {l.tipo === "tarefa" && (
                   <Escolha
                     rotulo={t.projetoDe}
-                    valor={l.projetoId}
-                    vazio={t.escolhaProjeto}
-                    opcoes={projetos.map((p) => ({ valor: p.id, nome: p.titulo }))}
-                    aoMudar={(projetoId) => mudar(l.chave, { projetoId })}
+                    valor={l.projetoId || SEM_PROJETO}
+                    opcoes={[{ valor: SEM_PROJETO, nome: textos.fazer.semProjeto }, ...projetos.map((p) => ({ valor: p.id, nome: p.titulo }))]}
+                    aoMudar={(p) => mudar(l.chave, { projetoId: p === SEM_PROJETO ? null : p })}
                   />
                 )}
                 {l.tipo === "compromisso" && (

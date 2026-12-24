@@ -8,7 +8,7 @@ import { textos } from "../textos/pt-BR";
 import { lerValoresParaExportar } from "../valores";
 
 const t = textos.exportar;
-const ESPECIES_DE_FICHA: EspecieFicha[] = ["compra", "exame", "vacina", "ciclo", "pet", "pet_vem", "pet_cuidado", "obra"];
+const ESPECIES_DE_FICHA: EspecieFicha[] = ["compra", "exame", "vacina", "ciclo", "pet", "pet_vem", "pet_cuidado", "obra", "fazer"];
 const hoje = () => new Date().toISOString().slice(0, 10);
 const INICIO = 0;
 const FIM = Date.now() + 10 * 365 * 86_400_000; // bem à frente, para pegar tudo

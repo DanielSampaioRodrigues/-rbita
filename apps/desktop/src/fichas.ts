@@ -1,4 +1,4 @@
-// Fichas: os registros simples de Compras, Saúde (exames, vacinas, ciclo), Pets e Lazer.
+// Fichas: os registros simples de Compras, Saúde (exames, vacinas, ciclo), Pets, Lazer e da lista do Hoje.
 // Cada espaço diz o que guarda em `dados`; o banco só conhece o tipo, o nome e o estado.
 import { useEffect, useState } from "react";
 import { api, type Ficha, type EspecieFicha } from "./api";

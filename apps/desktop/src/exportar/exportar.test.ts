@@ -114,6 +114,9 @@ describe("exportar (puro)", () => {
   it("as fichas de compras, saúde, pets e lazer saem legíveis", () => {
     const f = (tipo: EspecieFicha, titulo: string, dados: Record<string, unknown>, x: Partial<Ficha> = {}): Ficha => ({ id: titulo, tipo, titulo, notas: "", estado: "", paiId: null, criadoEm: 0, alteradoEm: 0, ...x, dados });
     const md = paraMarkdown({ fichas: [
+      f("fazer", "Regar", { ordem: 1, vezes: 0, feitaEm: 0 }, { estado: "aberta" }),
+      f("fazer", "Varrer", { ordem: 2, vezes: 1, feitaEm: new Date(2026, 11, 24, 10).getTime() }, { estado: "feita" }),
+      f("fazer", "Pintar", { ordem: 3, vezes: 0, feitaEm: 0 }, { estado: "depois" }),
       f("compra", "Leite", { secao: "Mercado" }, { estado: "pegar" }),
       f("exame", "Hemograma", { data: "2027-01-08", hora: "07:30", preparo: "jejum" }, { estado: "marcado" }),
       f("vacina", "Tétano", { tomada: "2021-02-10", data: "2031-02-10", hora: "" }),
@@ -124,7 +127,7 @@ describe("exportar (puro)", () => {
       f("obra", "Bacurau", { especie: "filme", quem: "", indicou: "Bia", parei: "", cor: 0 }, { estado: "quero" }),
     ] });
     for (const linha of [
-      "- **Leite** · Mercado", "- **Hemograma** · marcado · 08/01/2027, 07:30 · preparo: jejum", "- **Tétano** · tomada em 10/02/2021 · próxima dose em 10/02/2031",
+      "- **Regar**", "- **Varrer** · feita em 24/12/2026", "- **Pintar** · para depois", "- **Leite** · Mercado", "- **Hemograma** · marcado · 08/01/2027, 07:30 · preparo: jejum", "- **Tétano** · tomada em 10/02/2021 · próxima dose em 10/02/2031",
       "- começou em 13/12/2026, terminou em 17/12/2026", "- **Mel** · nasceu em 10/06/2022 · Ração / 60 g", "- **Colírio** · Mel · 01/12/2026, 19:00 · todo dia",
       "- **Vermífugo** · Mel · feito em 11/10/2026", "- **Bacurau** · filme · quero conhecer · indicação de Bia",
     ]) expect(md).toContain(`${linha}\n`);

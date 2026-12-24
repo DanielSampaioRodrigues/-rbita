@@ -30,7 +30,7 @@ export function Ajuda({ aoIr, aoTudo, aoVerAtalhos, aoPlanoDeCrise }: Props) {
   const [aba, setAba] = useState<Aba>(() => { const p = pegarPedido("abaAjuda"); return (ABAS as readonly string[]).includes(p ?? "") ? (p as Aba) : "passos"; });
   const [copiando, setCopiando] = useState(false);
   const abrir: Record<keyof typeof t.passos, (() => void) | undefined> = {
-    anotar: undefined, achar: undefined, roda: undefined,
+    anotar: undefined, achar: undefined, roda: undefined, fazer: () => aoIr("inicio"),
     barra: aoTudo, aparencia: () => aoIr("aparencia"), baixo: undefined, essencial: () => aoIr("energia"),
     crise: aoPlanoDeCrise, copia: () => setCopiando(true), teclado: aoVerAtalhos,
   };

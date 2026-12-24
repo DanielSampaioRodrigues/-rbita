@@ -1,6 +1,22 @@
-Esta versão conserta o que falhava no Windows e deixa os primeiros passos mais simples. Os seus dados continuam onde estão.
+Esta versão traz a lista do que fazer hoje. Os seus dados continuam onde estão.
 
-**No Windows**
+**A lista do Hoje**
+
+- **Para fazer**: na tela Hoje, escreva uma coisa e aperte Enter. Um toque risca o que você fez.
+
+- **O que não deu, continua**: amanhã a coisa ainda está lá, sem aviso de atraso. O que você fez sai da lista quando o dia vira.
+
+- **Trazer de novo**: tudo o que você já escreveu fica guardado e volta com um toque. Não precisa escrever outra vez.
+
+- **Colar uma lista pronta**: várias linhas viram várias coisas.
+
+- **Do seu jeito**: segure e arraste para mudar a ordem. O lápis muda o texto ou deixa a coisa para depois.
+
+- **De qualquer tela**: escreva "ligar para a vó" no campo do alto, e ele já sugere guardar em Hoje.
+
+- **Num dia de pouca energia**, o modo baixa energia mostra uma coisa só da sua lista.
+
+**Da versão 0.61.0, no Windows**
 
 - **PDF**: enviar um documento do caderno em PDF não funcionava no Windows. Agora funciona.
 
@@ -14,7 +30,7 @@ Esta versão conserta o que falhava no Windows e deixa os primeiros passos mais 
 
 - **Computador novo**: em alguns, o Órbita nem abria, porque faltava uma peça que não vem com o Windows. Ele não precisa mais dela.
 
-**Em todos os aparelhos**
+**Da versão 0.61.0, em todos os aparelhos**
 
 - **Fotos dentro do texto**: copie uma foto e cole no documento, na página de texto ou numa caixa. Arrastar também serve. O que você copia de um site vem com as imagens.
 

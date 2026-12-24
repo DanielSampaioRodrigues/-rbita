@@ -5,8 +5,9 @@
 //   pnpm motor && rm -rf dist-web && VITE_ORBITA_WEB=1 pnpm exec vite build
 //   node scripts/teste-web.cjs            (opções: --porta 8780, --mostrar para abrir a janela)
 //
-// São cinco roteiros independentes, que rodam ao mesmo tempo (uns 40 segundos):
+// São seis roteiros independentes, que rodam ao mesmo tempo (uns 40 segundos):
 //   dia a dia    primeira vez sem PIN, um dado em cada espaço, recarregar, fechar logo depois de escrever, duas abas
+//   lista        "Para fazer" no Hoje: escrever, colar, riscar, mudar a ordem, guardar, trazer de novo e virar o dia
 //   telas        abre todas as telas, abas e ajustes, de dia, de noite e no celular, e junta os erros
 //   proteção     PIN, bloquear, PIN errado, as 6 palavras, senha, cópia, restaurar num navegador limpo e por cima
 //   de fora      livro com código escondido, foto, figurinha, texto colado e PDF: funcionam, e nada de fora roda nem é chamado
@@ -242,6 +243,70 @@ async function diaADia(r) {
   const g = await guardado(p2, "Escrito na primeira aba");
   r.confere(!g.legivel, "há texto aberto no que fica guardado no aparelho");
   r.confere(g.chaves.some((k) => k.startsWith("banco/")), "o banco não está guardado em pedaços");
+  await ctx.close();
+}
+
+// ── A lista "Para fazer" do Hoje ─────────────────────────────────────────────
+async function listaDoHoje(r) {
+  const ctx = await r.contexto();
+  const dia = (d, h) => new Date(2027, 0, d, h);
+  await ctx.clock.setSystemTime(dia(12, 22));
+  const p = await r.pagina(ctx);
+  await primeiraVez(p);
+  const campo = p.getByLabel("Uma coisa para fazer hoje");
+  const abertas = async () => (await p.locator(".fazer-abertas .risco").allTextContents()).join(" | ");
+  const feitas = async () => (await p.locator(".fazer.feito .risco").allTextContents()).join(" | ");
+  const igual = async (ler, certo, frase) => {
+    for (let i = 0; i < 20 && (await ler()) !== certo; i++) await p.waitForTimeout(100);
+    r.confere((await ler()) === certo, `${frase}: ${await ler()}`);
+  };
+  r.passo("escrever, colar e não repetir");
+  await campo.fill("Lavar a louça");
+  await campo.press("Enter");
+  await igual(abertas, "Lavar a louça", "não entrou");
+  await campo.fill("- Regar as plantas\n- Varrer\n[ ] Pagar a luz");
+  await campo.press("Enter");
+  await igual(abertas, "Lavar a louça | Regar as plantas | Varrer | Pagar a luz", "colar várias linhas");
+  await campo.fill("lavar a louca");
+  await campo.press("Enter");
+  await p.getByText("Lavar a louça já está na lista.").first().waitFor();
+  r.passo("mudar a ordem pelo teclado e pela janela");
+  await p.getByRole("button", { name: "Varrer: marcar que já fiz" }).focus();
+  await p.keyboard.press("Alt+ArrowUp");
+  await igual(abertas, "Lavar a louça | Varrer | Regar as plantas | Pagar a luz", "Alt e seta");
+  await p.getByRole("button", { name: "Mudar Pagar a luz" }).click();
+  await janela(p).getByRole("button", { name: "Subir" }).click();
+  await janela(p).getByText("Lugar na lista: 3 de 4").waitFor();
+  await janela(p).getByRole("button", { name: "Deixar para depois" }).click();
+  await igual(abertas, "Lavar a louça | Varrer | Regar as plantas", "deixar para depois");
+  r.passo("riscar e desfazer");
+  await p.getByRole("button", { name: "Varrer: marcar que já fiz" }).click();
+  await p.getByRole("button", { name: "Lavar a louça: marcar que já fiz" }).click();
+  await igual(feitas, "Varrer | Lavar a louça", "riscar");
+  await p.getByRole("button", { name: "Lavar a louça: devolver para a lista" }).click();
+  await igual(abertas, "Lavar a louça | Regar as plantas", "desfazer o risco");
+  r.passo("guardar no Hoje pelo campo do alto");
+  await anotar(p, "ligar para a vó hoje");
+  await igual(abertas, "Lavar a louça | Regar as plantas | Ligar para a vó", "campo do alto");
+  r.passo("virar o dia");
+  await p.waitForTimeout(1200);
+  await ctx.clock.setSystemTime(dia(13, 9));
+  await p.reload();
+  await hoje(p).waitFor();
+  await igual(abertas, "Lavar a louça | Regar as plantas | Ligar para a vó", "o que não deu tinha que continuar");
+  await igual(feitas, "", "o que foi feito ontem tinha que sair");
+  r.passo("trazer de novo");
+  await p.getByRole("button", { name: "Trazer de novo" }).click();
+  await janela(p).getByRole("button", { name: /^Varrer/ }).click();
+  await janela(p).getByRole("button", { name: /^Varrer.*na lista/ }).waitFor();
+  await janela(p).getByRole("button", { name: "Pronto" }).click();
+  await campo.fill("pag");
+  await p.getByRole("button", { name: /^Pagar a luz/ }).click();
+  await igual(abertas, "Lavar a louça | Regar as plantas | Ligar para a vó | Varrer | Pagar a luz", "trazer de novo");
+  r.passo("uma coisa só na baixa energia");
+  await p.keyboard.press("Control+Shift+E");
+  await p.getByText("Da sua lista do Hoje").waitFor();
+  r.confere(await p.locator(".baixa-energia").getByText("Lavar a louça").isVisible(), "a lista não chegou ao modo baixa energia");
   await ctx.close();
 }
 
@@ -620,6 +685,12 @@ async function atualizacao(r, trocar) {
   r.confere((await tracos(p)) >= antes, "sumiu o traço do caderno");
   await sairDoCaderno(p);
 
+  r.passo("a lista do Hoje num banco antigo");
+  await hoje(p).click();
+  await p.getByLabel("Uma coisa para fazer hoje").fill("Regar na versão nova");
+  await p.keyboard.press("Enter");
+  await p.getByRole("button", { name: "Regar na versão nova: marcar que já fiz" }).waitFor();
+
   r.passo("escrever e abrir de novo");
   await anotar(p, "Ideia da versão nova");
   await p.waitForTimeout(1200);
@@ -640,6 +711,7 @@ async function atualizacao(r, trocar) {
   const b = await playwright.chromium.launch({ headless: !MOSTRAR });
   const roteiros = [
     ["dia a dia", diaADia],
+    ["lista", listaDoHoje],
     ["telas", telas],
     ["proteção", protecao],
     ["de fora", deFora],

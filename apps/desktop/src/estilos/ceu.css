@@ -306,7 +306,7 @@ button.linha { cursor: pointer; }
 @keyframes riscar { from { clip-path: inset(0 100% 0 0); } }
 @media (prefers-reduced-motion: reduce) { .riscando .linha-nome::after, .riscando .marca-visto { animation: none; } }
 
-.linha.compra { padding: 0; gap: 0.3rem; }
+.linha:is(.compra, .fazer) { padding: 0; gap: 0.3rem; }
 .bloco.folgado { gap: 0.8rem; }
 .bloco-topo .texto-botao { min-height: 2.2rem; margin-block: -0.3rem; }
 @media (max-width: 860px) { .recado-area { left: 1rem; right: 1rem; bottom: calc(4.9rem + env(safe-area-inset-bottom, 0px)); transform: none; width: auto; max-width: none; } .recado { margin-inline: auto; } }
@@ -316,6 +316,30 @@ button.linha { cursor: pointer; }
 .compras-novo { align-self: stretch; display: flex; gap: 0.6rem; max-width: 34rem; }
 .compras-novo .entrada-texto { flex: 1; min-width: 0; }
 .compras-novo .botao { flex: none; }
+
+/* ---------- Para fazer, no Hoje ---------- */
+/* O texto pode ter várias linhas: a tinta passa por todas, na ordem de quem lê. */
+.fazer.feito .linha-nome::after { content: none; }
+.fazer.feito .abre:hover .linha-nome { text-decoration: none; }
+.fazer.feito .risco { background: linear-gradient(currentColor, currentColor) 0 58% / 100% 0.13rem no-repeat; }
+.fazer.riscando .risco { animation: riscar-texto 0.4s ease-out 0.1s both; }
+@keyframes riscar-texto { from { background-size: 0 0.13rem; } }
+@media (prefers-reduced-motion: reduce) { .fazer.riscando .risco { animation: none; } }
+.fazer { touch-action: manipulation; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.fazer.arrastando { position: relative; z-index: 2; background: var(--cor-superficie-alternativa); border-radius: var(--canto-botao); }
+.fazer-abertas .linha:last-child { border-bottom-color: var(--cor-borda); }
+.fazer-nova { position: relative; display: flex; align-items: flex-start; gap: 0.95rem; border-bottom: 1.5px solid var(--cor-borda); }
+.fazer-nova:focus-within { border-color: var(--cor-texto); box-shadow: 0 1.5px 0 var(--cor-texto); }
+.fazer-nova > .astro { flex: none; width: 1.55rem; height: 1.55rem; margin-top: 0.9rem; color: var(--cor-texto-suave); }
+.fazer-campo { flex: 1; scroll-margin-block: 6rem 9rem; min-width: 0; min-height: 3.4rem; max-height: 14rem; padding: 0.95rem 0; border: none; background: none; color: var(--cor-texto); font: inherit; line-height: 1.5rem; letter-spacing: inherit; resize: none; overflow-y: auto; }
+.fazer-campo:focus { outline: none; }
+.fazer-campo::placeholder { color: var(--cor-texto-suave); opacity: 1; }
+.fazer-nova .botao-icone { margin-top: 0.3rem; }
+.fazer-nova .destinos { position: absolute; inset: calc(100% + 0.3rem) 0 auto; margin: 0; padding: 0.3rem 0.6rem; gap: 0; list-style: none; }
+.fazer-trazer { display: grid; gap: var(--espaco-4); }
+.fazer-trazer .linha { background: none; color: inherit; font: inherit; text-align: left; }
+.fazer-trazer .astro { flex: none; width: 1.4rem; height: 1.4rem; }
+.fazer-depois { align-self: start; justify-self: start; }
 
 /* ---------- Foco: o anel que esvazia ---------- */
 .foco-anel-base { fill: none; stroke: var(--cor-borda); stroke-width: 1.4; }

@@ -611,8 +611,8 @@ export interface GrupoLivro {
   criadoEm: number;
 }
 
-/** Os tipos de ficha (ver `banco/fichas.rs`): registros simples de Compras, Saúde, Pets e Lazer. */
-export type EspecieFicha = "compra" | "exame" | "vacina" | "ciclo" | "pet" | "pet_vem" | "pet_cuidado" | "obra";
+/** Os tipos de ficha (ver `banco/fichas.rs`): registros simples de Compras, Saúde, Pets, Lazer e da lista do Hoje. */
+export type EspecieFicha = "compra" | "exame" | "vacina" | "ciclo" | "pet" | "pet_vem" | "pet_cuidado" | "obra" | "fazer";
 
 /** Uma ficha. O que é próprio de cada tipo vai em `dados`; PDFs e fotos usam os anexos do item. */
 export interface Ficha<D extends object = Record<string, unknown>> {

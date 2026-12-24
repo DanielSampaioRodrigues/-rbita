@@ -11,8 +11,11 @@ import { formatarMoeda } from "../dinheiro/moeda";
 import { contasAVencer, type ContaAVencer } from "../dinheiro/visao";
 import { EnergiaAgora } from "../energia/EnergiaAgora";
 import { usePreferencias } from "../estado";
+import { useFichas } from "../fichas";
 import { faixasDoDia, horaDecimal, horaTexto } from "../hoje/anel";
 import { costume, formaDaEnergia, separarMarcas } from "../hoje/roda";
+import { abertas, type DadosFazer } from "../hoje/listaFazer";
+import { ParaFazer } from "../hoje/ParaFazer";
 import { Roda } from "../hoje/RodaDoDia";
 import { marcados, type DadosExame, type Exame } from "../saude/listaExames";
 import { textos } from "../textos/pt-BR";
@@ -60,6 +63,7 @@ export function Hoje({ aoAbrirProjeto, aoIr, aoLigarBaixa, aoAjuda }: Props) {
   const [paraPegar, setParaPegar] = useState(0);
   const [preparos, setPreparos] = useState<Exame[]>([]);
   const [energia, setEnergia] = useState<RegistroEnergia[]>([]);
+  const fazer = useFichas<DadosFazer>("fazer");
   const [viva, setViva] = useState<string | null>(null);
   const [copiando, setCopiando] = useState(false);
   const copia = useLembrarCopia();
@@ -169,8 +173,10 @@ export function Hoje({ aoAbrirProjeto, aoIr, aoLigarBaixa, aoAjuda }: Props) {
                 <span className="linha-txt"><span className="linha-nome">{e.titulo}</span><small>{[e.dados.hora && textos.saude.exames.as(e.dados.hora), e.dados.preparo].filter(Boolean).join(", ")}</small></span>
               </Button>
             ))}
-            {aindaVem.length + diaInteiro.length + aVencer.length + preparos.length === 0 && <p className="linha vazia">{faixas.length ? t.acabou : t.nada}</p>}
+            {aindaVem.length + diaInteiro.length + aVencer.length + preparos.length === 0 && <p className="linha vazia">{!faixas.length ? t.nada : fazer && abertas(fazer).length ? t.nadaMarcado : t.acabou}</p>}
           </section>
+
+          {fazer && <ParaFazer lista={fazer} agora={agora} />}
 
           <section aria-labelledby="hoje-continuar">
             <h2 id="hoje-continuar">{t.continuar}</h2>

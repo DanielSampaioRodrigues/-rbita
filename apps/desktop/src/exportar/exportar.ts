@@ -157,7 +157,7 @@ export interface DadosResumo {
   hobbies?: Hobby[];
   quadros?: Quadro[];
   livros?: Livro[];
-  /** Compras, exames, vacinas, ciclo, pets e obras (ver `fichas.ts`). */
+  /** Compras, exames, vacinas, ciclo, pets, obras e a lista do Hoje (ver `fichas.ts`). */
   fichas?: Ficha[];
 }
 
@@ -190,7 +190,9 @@ function secoesDasFichas(fichas: Ficha[]): string[] {
   const EXAME: Record<string, string> = { marcado: "marcado", esperando: "esperando resultado", pronto: "com o resultado" };
   const OBRA: Record<string, string> = { quero: "quero conhecer", indo: "no meio", feito: "já conheci", gostei: "gostei", favorito: "favorito" };
   const ESPECIE: Record<string, string> = { filme: "filme", serie: "série", disco: "disco", livro: "livro" };
+  const feitaEm = (f: Ficha) => (f.estado === "feita" && typeof f.dados.feitaEm === "number" && f.dados.feitaEm > 0 ? `feita em ${new Date(f.dados.feitaEm).toLocaleDateString("pt-BR")}` : "");
   return [
+    secao("Para fazer", de("fazer"), (f) => juntar(f.titulo, f.estado === "depois" && "para depois", feitaEm(f))),
     secao("Compras", de("compra"), (f) => juntar(f.titulo, campo(f, "secao"), f.estado === "peguei" && "já peguei", notas(f))),
     secao("Exames", de("exame"), (f) => juntar(f.titulo, EXAME[f.estado] ?? "", quando(f), campo(f, "preparo") && `preparo: ${campo(f, "preparo")}`, notas(f))),
     secao("Vacinas", de("vacina"), (f) => juntar(f.titulo, campo(f, "tomada") && `tomada em ${dataBR(campo(f, "tomada"))}`, quando(f) && `próxima dose em ${quando(f)}`, notas(f))),

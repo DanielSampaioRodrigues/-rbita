@@ -125,6 +125,7 @@ O código é aberto, com a licença GPL-3.0.
 <!-- inicio:recursos -->
 O dia numa roda: o tempo por dentro, a energia por fora
 Um campo só para anotar ou procurar, em qualquer tela
+Uma lista do dia que não precisa ser escrita de novo amanhã
 Cadernos para escrever à mão, digitar e colar imagens
 Gravar a aula junto com o que você escreve
 Trabalhos nas regras da ABNT ou da APA, prontos para o Word e em PDF

@@ -1,5 +1,5 @@
 //! Fichas: registros simples dos espaços Compras, Saúde (exames, vacinas, ciclo),
-//! Pets e Lazer. Todas moram na tabela comum `item`, cada uma com o seu `tipo`, e o
+//! Pets, Lazer e a lista "Para fazer" do Hoje. Todas moram na tabela comum `item`, cada uma com o seu `tipo`, e o
 //! que é próprio de cada uma vai em `dados` (JSON), lido e escrito pela tela. Assim um
 //! espaço novo não pede mudança no banco. PDFs e fotos usam os anexos do item.
 
@@ -12,7 +12,7 @@ use crate::erro::Erro;
 
 /// Os tipos que podem ser lidos e gravados por aqui. Os outros itens (projetos, notas,
 /// cadernos...) têm módulo próprio e nunca são tocados por estes comandos.
-const TIPOS: &[&str] = &["compra", "exame", "vacina", "ciclo", "pet", "pet_vem", "pet_cuidado", "obra"];
+const TIPOS: &[&str] = &["compra", "exame", "vacina", "ciclo", "pet", "pet_vem", "pet_cuidado", "obra", "fazer"];
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 #[serde(rename_all = "camelCase")]

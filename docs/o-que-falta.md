@@ -1,6 +1,6 @@
 # O que falta implementar
 
-24/12/2026 · versão 0.61.0 (publicada). A lista foi **conferida no código** em 12/11/2026 (0.51.1) e atualizada a cada versão desde então (não só nas anotações): cada item abaixo foi procurado nos arquivos do app. A lista anterior (25/10, versão 0.29.2) tinha ficado desatualizada e levou a erro: dizia que faltavam coisas que já existiam. Ao terminar um item, riscar aqui no mesmo commit.
+24/12/2026 · versão 0.62.0 (publicada). A lista foi **conferida no código** em 12/11/2026 (0.51.1) e atualizada a cada versão desde então (não só nas anotações): cada item abaixo foi procurado nos arquivos do app. A lista anterior (25/10, versão 0.29.2) tinha ficado desatualizada e levou a erro: dizia que faltavam coisas que já existiam. Ao terminar um item, riscar aqui no mesmo commit.
 
 O histórico do que já foi feito está na especificação (`docs/especificacao.md`) e nas notas de cada versão (`apps/desktop/notas-da-versao.md`).
 
@@ -60,6 +60,10 @@ Já existem: estante em prateleiras, leitor de EPUB e PDF com fontes e cores, su
   - Exame com foto do resultado; "Levar para a consulta" em PDF, no iPad e no Windows.
   - Cartão do pet em PDF, com foto tirada pelo iPad.
 - [ ] **Antes de lançar**: o teste curto de `docs/lancamento.md`, parte 2 (cerca de meia hora, no Windows e no iPad). Ele junta o que mais importa das listas abaixo; as listas ficam para quem quiser conferir tudo.
+- [ ] **Testes da 0.62.0 (lista "Para fazer" no Hoje; 24/12/2026)**. Aqui passou em simulação, no banco de verdade do navegador, com mouse, dedo e teclado simulados, e na virada do dia:
+  - No iPad: escrever três coisas seguidas com o teclado na tela. A linha de escrever continua à vista?
+  - Segurar e arrastar com o dedo muda a ordem sem brigar com a rolagem?
+  - No dia seguinte: o que não deu continua lá, e "Trazer de novo" tem o que foi feito?
 - [ ] **Testes da 0.61.0 (Windows consertado, fotos no texto, primeiros passos; publicada em 24/12/2026)**. Aqui passou em simulação, no banco de verdade do navegador e num Windows de verdade do GitHub:
   - No Windows: PDF de um documento sai com o texto? "Contar um problema" e um link do caderno abrem no navegador? A janela cabe na tela?
   - No iPad: colar uma foto dentro de um documento; copiar um trecho de site com imagem e colar.

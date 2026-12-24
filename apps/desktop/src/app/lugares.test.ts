@@ -46,14 +46,22 @@ describe("palpite de onde guardar", () => {
     expect(p("filme Aquarius")).toBe("hobbies");
     expect(p("ver o filme com a Bia sábado 20h")).toBe("agenda");
     expect(p("capa azul com um farol")).toBe("ideias");
+    expect(p("lavar a louça")).toBe("inicio");
+    expect(p("não esquecer de regar as plantas")).toBe("inicio");
+    expect(p("Pagar a luz hoje")).toBe("inicio");
+    expect(p("pagar a luz amanhã")).toBe("agenda");
+    expect(p("ligar para a Bia às 15h")).toBe("agenda");
+    expect(p("preciso comprar café")).toBe("compras");
+    expect(p("levantamento de fontes")).toBe("ideias");
   });
   it("aprende com o que já foi comprado e deixa texto comprido em Ideias", () => {
     expect(p("tofu")).toBe("ideias");
     expect(p("Tofu", ["tofu"])).toBe("compras");
+    expect(palpite("Yoga da manhã", AGORA, [], ["yoga da manha"])).toBe("inicio");
     expect(p("amanhã eu queria começar a pensar com calma em como organizar as fotos da viagem, uma pasta por cidade")).toBe("ideias");
   });
   it("lugar escondido não é oferecido, mas Ideias sempre é", () => {
-    expect(lugaresVisiveis(["compras", "ideias"])).toEqual(["ideias", "agenda", "saude", "hobbies"]);
+    expect(lugaresVisiveis(["compras", "ideias"])).toEqual(["ideias", "inicio", "agenda", "saude", "hobbies"]);
   });
   it("guarda no lugar certo e diz onde ficou", async () => {
     expect(await guardarEm("agenda", "dentista amanhã às 15h", AGORA)).toContain("sexta-feira, 25 de dezembro, às 15:00");
@@ -63,6 +71,8 @@ describe("palpite de onde guardar", () => {
     expect((await api.listarFichas<{ especie: string }>("obra")).find((o) => o.titulo === "Transa")?.dados.especie).toBe("disco");
     await guardarEm("saude", "dormi mal");
     expect((await api.listarRegistrosSaude(0, Date.now() + 1000)).some((r) => r.tipo === "sono" && r.nota === "dormi mal")).toBe(true);
+    expect(await guardarEm("inicio", "Pagar a luz hoje", AGORA)).toBe("Pagar a luz: na lista do Hoje.");
+    expect((await api.listarFichas("fazer")).map((f) => [f.titulo, f.estado])).toEqual([["Pagar a luz", "aberta"]]);
     await guardarEm("compras", "comprar leite");
     expect((await api.listarFichas("compra")).some((c) => c.titulo === "Leite")).toBe(true);
   });

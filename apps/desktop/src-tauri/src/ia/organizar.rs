@@ -17,8 +17,8 @@ const DIAS: [&str; 7] = ["segunda-feira", "terça-feira", "quarta-feira", "quint
 pub const SISTEMA: &str = "Você organiza o que uma pessoa neurodivergente escreveu do jeito que veio à cabeça. \
 Separe o texto em itens. Cada item é de um destes tipos:\n\
 - \"compromisso\": algo com dia marcado (consulta, aula, reunião, aniversário). Precisa de \"data\" (AAAA-MM-DD); \"hora\" (HH:MM, 24 h) só se a pessoa disse; \"duracaoMin\" só se a pessoa disse.\n\
-- \"tarefa\": algo a fazer que pertence a um dos projetos ativos da lista. Use em \"projeto\" o nome exatamente como está na lista.\n\
-- \"ideia\": todo o resto (coisas a fazer sem projeto, ideias, lembretes sem data).\n\
+- \"tarefa\": algo a fazer, sem dia marcado. Se pertence a um dos projetos ativos da lista, use em \"projeto\" o nome exatamente como está nela; se não, deixe sem \"projeto\".\n\
+- \"ideia\": todo o resto (ideias, pensamentos, coisas para lembrar).\n\
 Calcule datas relativas (\"quinta\", \"amanhã\", \"dia 3\") a partir da data de hoje informada; \"quinta\" é a próxima quinta-feira a partir de hoje. \
 Não invente nada que a pessoa não disse. Escreva cada item em português do Brasil, curto e literal, começando com letra maiúscula. \
 Responda só com JSON, sem nenhum texto antes ou depois, neste formato: \
@@ -30,7 +30,7 @@ pub struct ItemProposto {
     /// ideia, tarefa ou compromisso.
     pub tipo: &'static str,
     pub texto: String,
-    /// Só tarefa: o projeto reconhecido (None se a IA citou um que não existe).
+    /// Só tarefa: o projeto reconhecido. Sem projeto (ou com um que não existe), vai para a lista do Hoje.
     pub projeto_id: Option<String>,
     /// Só compromisso.
     pub data: Option<String>,
@@ -61,7 +61,7 @@ pub fn montar_pedido(hoje: NaiveDate, agora: NaiveTime, projetos: &[ProjetoAtivo
         agora.format("%H:%M")
     );
     if projetos.is_empty() {
-        m.push_str("A pessoa não tem projetos ativos: não use o tipo \"tarefa\".\n");
+        m.push_str("A pessoa não tem projetos ativos: deixe as tarefas sem \"projeto\".\n");
     } else {
         m.push_str("Projetos ativos:\n");
         for p in projetos {
@@ -147,7 +147,7 @@ mod testes {
         let m = montar_pedido(hoje, NaiveTime::from_hms_opt(14, 30, 0).unwrap(), &projetos(), "pagar a luz");
         assert!(m.starts_with("Hoje é domingo, 2026-10-25 (horário atual 14:30)."));
         assert!(m.contains("- TCC: atenção") && m.ends_with("pagar a luz"));
-        assert!(montar_pedido(hoje, NaiveTime::MIN, &[], "x").contains("não use o tipo \"tarefa\""));
+        assert!(montar_pedido(hoje, NaiveTime::MIN, &[], "x").contains("deixe as tarefas sem \"projeto\""));
     }
 
     #[test]
