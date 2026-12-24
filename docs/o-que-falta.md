@@ -58,7 +58,8 @@ Já existem: estante em prateleiras, leitor de EPUB e PDF com fontes e cores, su
   - Campo do alto: "dentista amanhã 15h", "comprar leite, pão", "dormi mal". Ele acerta o lugar? O teclado do iPad cobre as opções?
   - Exame com foto do resultado; "Levar para a consulta" em PDF, no iPad e no Windows.
   - Cartão do pet em PDF, com foto tirada pelo iPad.
-- [ ] **Ficou de fora da 0.58.0:** a janela de captura (microfone e atalho) ainda guarda só em Ideias; o caderno aberto ainda usa abas em pílula.
+- [ ] **Ficou de fora da 0.58.0:** a janela de captura (microfone e atalho) ainda guarda só em Ideias e, no iPad, não tem microfone (a versão de navegador não tem ditado próprio); o caderno aberto ainda usa abas em pílula. Dan pediu para remodelar o caderno (24/12/2026): estante e caderno aberto, começando por protótipo.
+- [ ] **Publicar a correção da estante de cadernos** (os cadernos caíam numa coluna só; corrigido no código em 24/12/2026, depois da 0.58.0).
 - [ ] **Testes da 0.57.0 (desenho leve em todas as telas, 17/12/2026)**, no iPad e no Windows. Só foi testado em simulação (claro, escuro, celular e baixo estímulo), com mouse: olhar cada espaço com os dados de verdade; arrastar (tarefas no quadro, cartões da Organização, capas entre prateleiras) com dedo e caneta; os gráficos de Dinheiro > Entender; o quadro de um hobby.
 - [ ] **Desenho leve, o que ficou de fora da 0.57.0:** arrastar para ordenar a barra; leitor de livro e conversa com a IA não foram revistos.
 - [ ] **Testes da 0.55.0 (publicada em 24/11/2026)**, no iPad e no Windows:

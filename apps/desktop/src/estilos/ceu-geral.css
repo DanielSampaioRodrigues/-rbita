@@ -111,3 +111,6 @@
 /* Anexos em linhas, como o resto. */
 .lista-anexos { gap: 0; }
 .anexo { padding: var(--espaco-2) 0; border: none; border-bottom: 1px solid var(--cor-borda); border-radius: 0; }
+
+/* A estante de cadernos usa a largura toda: sem isto, os cadernos caem numa coluna só. */
+.pagina > .caderno-grupo { align-self: stretch; }
