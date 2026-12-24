@@ -1,4 +1,3 @@
-import { Cabeca } from "../app/Cabeca";
 import { memo, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal, flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
@@ -16,7 +15,7 @@ import { lerAssuntos, ligarAssunto } from "../academico/assuntos";
 import { EscolherMateria } from "../academico/EscolherMateria";
 import { pegarPedido } from "../app/abrirDepois";
 import { ICONES_FORMA, IconeAlca, IconeLaser, IconeSeta } from "./iconesCaderno";
-import { api, CORES_ETIQUETA, type Capa, type Caderno, type EstadoIa, type PaginaCaderno, type PastaCaderno } from "../api";
+import { api, CORES_ETIQUETA, type Caderno, type EstadoIa, type PaginaCaderno, type PastaCaderno } from "../api";
 import { reduzirImagem } from "../fundo";
 import { useReescrever } from "../ia/Reescrever";
 import { useDitar } from "../ditado/Ditar";
@@ -25,8 +24,8 @@ import { Aviso, Campo } from "../componentes/Campo";
 import { Interruptor } from "../componentes/Interruptor";
 import { Confirmar, Janela } from "../componentes/Janela";
 import { Segmentado } from "../componentes/Segmentado";
-import { Bold, Bookmark, FileText, FileUp, GripVertical, MoreHorizontal, ChevronLeft, ChevronRight, FolderPlus, ImagePlus, LayoutGrid, Pencil, PenLine, Plus, Ruler, Sparkles, Trash2 } from "../icones";
-import { ADESIVOS, CAPAS_ARTE, urlAdesivo, urlCapaArte } from "./galeria";
+import { Bold, Bookmark, FileUp, GripVertical, MoreHorizontal, ChevronLeft, ChevronRight, ImagePlus, PenLine, Plus, Ruler, Sparkles, Trash2 } from "../icones";
+import { ADESIVOS, urlAdesivo, urlCapaArte } from "./galeria";
 import { RenderCapaCena } from "./CapaEditor";
 import { CORES_LINHA, CORES_PAPEL, SeletorCor } from "./SeletorCor";
 import { CamadaDocumento, DocumentoEstatico } from "./Documento";
@@ -61,11 +60,14 @@ import { acaoDoGesto, criarDetectorDeToques, type AcaoGesto } from "./gestos";
 import { comPasso, paginaDoPasso, type Historia } from "./historia";
 import { gravarOnde, lerOnde, type OndeParou } from "./onde";
 import { ENCAIXE_PADRAO, larguraDaPagina, paginaAoSoltar, paginaNaPosicao, type Encaixe } from "./visor";
-import { CAPA_NA_PAGINA, capaJaDecidida, capaNaPagina, SEM_CAPA, cenaDaCapaAntiga, lerCenaCapa, temCapaCena, tituloDaCapa } from "./capa";
+import { Estante } from "./Estante";
+import { CAPAS_ARTE, CAPAS_GALERIA, estiloCapa, letraDaEtiqueta, motivoDe, PanoCapa, type CapaPintada } from "./capasProntas";
+import { NOMES_DESENHO_CAPA } from "./desenhosCapa";
+import { CAPA_NA_PAGINA, capaIntocada, capaJaDecidida, capaNaPagina, SEM_CAPA, cenaDaCapaAntiga, lerCenaCapa, temCapaCena, tituloDaCapa } from "./capa";
 import { FONTES } from "../preferencias";
 import { avisarMudanca, useMudancas } from "../dados";
 import { contraste } from "@orbita/temas";
-import { CORES_PASTA, IconePasta, NOMES_COR_PASTA } from "../componentes/Pasta3D";
+import { CORES_PASTA, NOMES_COR_PASTA } from "../componentes/coresPasta";
 import { ABRIR_MENU, useEntrarImersivo } from "../app/Imersivo";
 import { useRecado } from "../app/Recado";
 import { Nanquim } from "../app/secoes";
@@ -78,36 +80,8 @@ const t = textos.caderno;
 const tm = t.margem;
 const mensagem = (e: unknown) => (e instanceof Error ? e.message : String(e));
 
-/** Capas prontas da galeria (gradientes). Ids guardados no dado do caderno. */
-const CAPAS_GALERIA: { id: string; nome: string; css: string }[] = [
-  { id: "noite", nome: "Noite", css: "linear-gradient(135deg, #2b3a55, #44709f)" },
-  { id: "bosque", nome: "Bosque", css: "linear-gradient(135deg, #3f5e34, #5b7a4c)" },
-  { id: "poente", nome: "Poente", css: "linear-gradient(135deg, #a95b7f, #94603d)" },
-  { id: "areia", nome: "Areia", css: "linear-gradient(135deg, #8f7738, #dcc48c)" },
-  { id: "lavanda", nome: "Lavanda", css: "linear-gradient(135deg, #7c68a8, #b9a6e0)" },
-  { id: "carvao", nome: "Carvão", css: "linear-gradient(135deg, #2a2d33, #4a4f58)" },
-  { id: "oceano", nome: "Oceano", css: "linear-gradient(135deg, #1b4a5a, #2e8a99)" },
-  { id: "cereja", nome: "Cereja", css: "linear-gradient(135deg, #7a2746, #c05d7e)" },
-  { id: "menta", nome: "Menta", css: "linear-gradient(135deg, #2f6b57, #7fc4a8)" },
-  { id: "grafite", nome: "Grafite", css: "linear-gradient(135deg, #3a3f47, #6f747c)" },
-  { id: "amanhecer", nome: "Amanhecer", css: "linear-gradient(135deg, #b2533e, #e0a56a)" },
-  { id: "indigo", nome: "Índigo", css: "linear-gradient(135deg, #3a3a7a, #6f68c0)" },
-  { id: "floresta", nome: "Floresta", css: "linear-gradient(160deg, #22402e, #4a7a52 70%, #86b06a)" },
-  { id: "uva", nome: "Uva", css: "linear-gradient(135deg, #4a2a63, #8a5fa8)" },
-];
-
-function estiloCapa(capa: Capa): React.CSSProperties {
-  if (capa.tipo === "imagem") {
-    return capa.valor ? { backgroundImage: `url("${capa.valor}")`, backgroundSize: "cover", backgroundPosition: "center" } : { background: "var(--cor-superficie-alternativa)" };
-  }
-  if (capa.tipo === "galeria") {
-    return { background: CAPAS_GALERIA.find((x) => x.id === capa.valor)?.css ?? "var(--cor-superficie-alternativa)" };
-  }
-  if (capa.tipo === "arte") {
-    return { backgroundImage: `url("${urlCapaArte(capa.valor)}")`, backgroundSize: "cover", backgroundPosition: "center" };
-  }
-  return { background: `var(--etq-${capa.valor || "mar"})` };
-}
+/** Cada caderno novo já vem com uma cor diferente do anterior, para se achar pela cor. */
+const CORES_DA_VEZ = ["ceu", "terra", "musgo", "mar", "areia", "rosa", "cinza", "lavanda"] as const;
 
 export function PaginaCaderno() {
   // Os estilos da pessoa (o CSS deles) valem na estante, nas miniaturas e nas páginas.
@@ -118,7 +92,6 @@ export function PaginaCaderno() {
   const [excluindo, setExcluindo] = useState<Caderno | null>(null);
   const [editandoPasta, setEditandoPasta] = useState<PastaCaderno | null>(null);
   const [excluindoPasta, setExcluindoPasta] = useState<PastaCaderno | null>(null);
-  const [pastaAberta, setPastaAberta] = useState<PastaCaderno | null>(null);
   const [aberto, setAberto] = useState<Caderno | null>(null);
   // Abas dos cadernos abertos: ficam na ordem em que foram abertas e só saem quando a pessoa fecha.
   const [abertas, setAbertas] = useState<string[]>(() => {
@@ -173,12 +146,7 @@ export function PaginaCaderno() {
     return <CadernoAberto key={atual.id} caderno={atual} abas={abas} aoTrocar={abrir} aoFecharAba={fecharAbaDe} aoFechar={() => setAberto(null)} />;
   }
 
-  const porPasta = (pastaId: string) => cadernos.filter((c) => c.pastaId === pastaId);
-  const semPasta = cadernos.filter((c) => !c.pastaId || !pastas.some((p) => p.id === c.pastaId));
-  const novo = (pastaId: string): Caderno => ({ id: "", nome: "", modo: "caderno", capa: { tipo: "cor", valor: "mar" }, pastaId, criadoEm: 0 });
-
-  // Mantém a pasta aberta em dia (some se for apagada).
-  const dentro = pastaAberta ? pastas.find((p) => p.id === pastaAberta.id) ?? null : null;
+  const novo = (modo: Caderno["modo"], pastaId: string): Caderno => ({ id: "", nome: "", modo, capa: { tipo: "cor", valor: CORES_DA_VEZ[cadernos.length % CORES_DA_VEZ.length] }, pastaId, criadoEm: 0 });
   const moverParaPasta = async (c: Caderno, pastaId: string) => {
     try {
       await api.salvarCaderno({ ...c, pastaId });
@@ -189,117 +157,26 @@ export function PaginaCaderno() {
   };
 
   return (
-    <div className="pagina">
-      {dentro ? (
-        <>
-          <div className="linha-ajuste">
-            <Button className="botao com-icone" onPress={() => setPastaAberta(null)}><ChevronLeft aria-hidden="true" size="1.1em" /> {t.voltarEstante}</Button>
-            <span className="linha-ajuste">
-              <Button className="botao-icone" onPress={() => setEditandoPasta(dentro)} aria-label={`${t.pasta.editar}: ${dentro.nome}`}><Pencil aria-hidden="true" size="1.1em" /></Button>
-              <Button className="botao-icone" onPress={() => setExcluindoPasta(dentro)} aria-label={`${t.pasta.excluir}: ${dentro.nome}`}><Trash2 aria-hidden="true" size="1.1em" /></Button>
-            </span>
-          </div>
-          <Cabeca titulo={dentro.nome}>
-            <Button className="botao principal" onPress={() => setEditando(novo(dentro.id))}><Plus aria-hidden="true" size="1.1em" /> {t.novo}</Button>
-          </Cabeca>
-          <GradeCadernos cadernos={porPasta(dentro.id)} aoAbrir={abrir} aoEditar={setEditando} aoExcluir={setExcluindo} pastas={pastas} aoMover={moverParaPasta} />
-        </>
-      ) : (
-        <>
-          <Cabeca titulo={t.titulo} intro={t.intro}>
-            <Button className="botao principal" onPress={() => setEditando(novo(""))}><Plus aria-hidden="true" size="1.1em" /> {t.novo}</Button>
-            <Button className="botao" onPress={() => setEditandoPasta({ id: "", nome: "", criadoEm: 0 })}><Plus aria-hidden="true" size="1.1em" /> {t.novaPasta}</Button>
-          </Cabeca>
-
-          {pastas.length > 0 && (
-            <ul className="caderno-pastas">
-              {pastas.map((p) => (
-                <li key={p.id}>
-                  <CartaoPasta pasta={p} quantidade={porPasta(p.id).length} aoAbrir={() => setPastaAberta(p)} aoEditar={() => setEditandoPasta(p)} aoExcluir={() => setExcluindoPasta(p)} />
-                </li>
-              ))}
-            </ul>
-          )}
-
-          {cadernos.length === 0 ? (
-            <section className="cartao largura-leitura esticado"><p className="texto-suave">{t.vazio}</p></section>
-          ) : (
-            <section className="caderno-grupo">
-              {pastas.length > 0 && <h2 className="caderno-grupo-titulo">{t.semPasta} <span className="texto-suave">({semPasta.length})</span></h2>}
-              <GradeCadernos cadernos={semPasta} aoAbrir={abrir} aoEditar={setEditando} aoExcluir={setExcluindo} pastas={pastas} aoMover={moverParaPasta} />
-            </section>
-          )}
-        </>
-      )}
+    <>
+      <Estante cadernos={cadernos} pastas={pastas} Miniatura={MiniaturaPagina} medidaDe={medidaDe} papelDe={papelDaPagina}
+        aoAbrir={abrir} aoNovo={(modo, pastaId) => setEditando(novo(modo, pastaId))} aoNovaPasta={() => setEditandoPasta({ id: "", nome: "", criadoEm: 0 })}
+        aoEditar={setEditando} aoExcluir={setExcluindo} aoEditarPasta={setEditandoPasta} aoExcluirPasta={setExcluindoPasta} aoMover={(c, id) => void moverParaPasta(c, id)} />
 
       <Aviso>{erro}</Aviso>
 
-      <Janela titulo={editando && editando.id ? t.form.editarTitulo : t.form.novoTitulo} aberta={editando !== null} aoFechar={() => setEditando(null)}>
-        {editando && <FormCaderno key={editando.id || "novo"} inicial={editando} pastas={pastas} ia={ia} aoMudarIa={setIa} aoFechar={() => setEditando(null)} />}
+      <Janela titulo={!editando ? "" : editando.id ? t.form.editarTitulos[editando.modo] : t.form.novoTitulos[editando.modo]} aberta={editando !== null} aoFechar={() => setEditando(null)}>
+        {editando && <FormCaderno key={editando.id || "novo"} inicial={editando} pastas={pastas} ia={ia} aoMudarIa={setIa} aoFechar={() => setEditando(null)} aoCriar={abrir} />}
       </Janela>
       <Janela titulo={editandoPasta && editandoPasta.id ? t.pasta.editar : t.pasta.nova} aberta={editandoPasta !== null} aoFechar={() => setEditandoPasta(null)}>
         {editandoPasta && <FormPasta key={editandoPasta.id || "novo"} inicial={editandoPasta} aoFechar={() => setEditandoPasta(null)} />}
       </Janela>
       <Confirmar titulo={t.excluir} texto={excluindo ? t.confirmarExcluir(excluindo.nome) : ""} confirmar={t.excluir} aberta={excluindo !== null} aoCancelar={() => setExcluindo(null)} aoConfirmar={() => void excluir()} />
       <Confirmar titulo={t.pasta.excluir} texto={excluindoPasta ? t.pasta.confirmarExcluir(excluindoPasta.nome) : ""} confirmar={t.pasta.excluir} aberta={excluindoPasta !== null} aoCancelar={() => setExcluindoPasta(null)} aoConfirmar={() => void excluirPasta()} />
-    </div>
+    </>
   );
 }
 
-function CartaoPasta({ pasta, quantidade, aoAbrir, aoEditar, aoExcluir }: { pasta: PastaCaderno; quantidade: number; aoAbrir: () => void; aoEditar: () => void; aoExcluir: () => void }) {
-  return (
-    <div className="caderno-pasta">
-      <button className="caderno-pasta-fig" onClick={aoAbrir} aria-label={`${t.abrir}: ${pasta.nome} (${t.pasta.quantos(quantidade)})`}>
-        <IconePasta cor={pasta.cor} quantidade={quantidade} />
-      </button>
-      <div className="caderno-item-pe">
-        <strong className="quebra">{pasta.nome}</strong>
-        <span className="linha-ajuste">
-          <Button className="botao-icone pequeno" onPress={aoEditar} aria-label={`${t.pasta.editar}: ${pasta.nome}`}><Pencil aria-hidden="true" size="1em" /></Button>
-          <Button className="botao-icone pequeno" onPress={aoExcluir} aria-label={`${t.pasta.excluir}: ${pasta.nome}`}><Trash2 aria-hidden="true" size="1em" /></Button>
-        </span>
-      </div>
-    </div>
-  );
-}
-
-function GradeCadernos({ cadernos, aoAbrir, aoEditar, aoExcluir, pastas, aoMover }: { cadernos: Caderno[]; aoAbrir: (c: Caderno) => void; aoEditar: (c: Caderno) => void; aoExcluir: (c: Caderno) => void; pastas: PastaCaderno[]; aoMover: (c: Caderno, pastaId: string) => void }) {
-  if (cadernos.length === 0) return <p className="texto-suave pequeno">{t.vazio}</p>;
-  return (
-    <ul className="caderno-grade">
-      {cadernos.map((c) => (
-        <li key={c.id} className="caderno-item">
-          {capaNaPagina(c.capaCena) ? (
-            <button className="caderno-capa caderno-capa-com-pagina" onClick={() => aoAbrir(c)} aria-label={`${t.abrir}: ${c.nome}`}>
-              <CapaDaEstante caderno={c} />
-            </button>
-          ) : (
-            <button className="caderno-capa" style={estiloCapa(c.capa)} onClick={() => aoAbrir(c)} aria-label={`${t.abrir}: ${c.nome}`}>
-              <span className="caderno-capa-modo">{c.modo === "infinito" ? <LayoutGrid aria-hidden="true" size="1em" /> : c.modo === "documento" ? <FileText aria-hidden="true" size="1em" /> : <PenLine aria-hidden="true" size="1em" />}</span>
-              {temCapaCena(c.capaCena) ? <RenderCapaCena cena={lerCenaCapa(c.capaCena)} /> : <span className="caderno-capa-nome">{c.nome}</span>}
-            </button>
-          )}
-          <div className="caderno-item-pe">
-            <strong className="caderno-item-nome quebra">{c.nome}</strong>
-            <span className="linha-ajuste">
-              <Button className="botao-icone pequeno" onPress={() => aoEditar(c)} aria-label={`${t.editar}: ${c.nome}`}><Pencil aria-hidden="true" size="1em" /></Button>
-              <Button className="botao-icone pequeno" onPress={() => aoExcluir(c)} aria-label={`${t.excluir}: ${c.nome}`}><Trash2 aria-hidden="true" size="1em" /></Button>
-            </span>
-          </div>
-          <label className="caderno-mover">
-            <FolderPlus aria-hidden="true" size="0.95em" />
-            <select className="caderno-mover-select" value={c.pastaId} onChange={(e) => aoMover(c, e.target.value)} aria-label={`${t.moverPara}: ${c.nome}`}>
-              <option value="">{t.semPasta}</option>
-              {pastas.map((p) => <option key={p.id} value={p.id}>{p.nome}</option>)}
-            </select>
-          </label>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-function EscolherCapa({ capa, aoMudar, ia, aoMudarIa }: { capa: Capa; aoMudar: (c: Capa) => void; ia: EstadoIa | null; aoMudarIa: (e: EstadoIa) => void }) {
+function EscolherCapa({ capa, aoMudar, ia, aoMudarIa }: { capa: CapaPintada; aoMudar: (c: CapaPintada) => void; ia: EstadoIa | null; aoMudarIa: (e: EstadoIa) => void }) {
   const [modo, setModo] = useState<"cor" | "galeria" | "imagem">(capa.tipo === "arte" ? "galeria" : capa.tipo);
   const [iaAberta, setIaAberta] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -323,12 +200,13 @@ function EscolherCapa({ capa, aoMudar, ia, aoMudarIa }: { capa: Capa; aoMudar: (
       <Segmentado<"cor" | "galeria" | "imagem"> rotulo={t.capas.tipo} rotuloOculto valor={modo} aoMudar={setModo}
         opcoes={[{ valor: "cor", nome: t.capas.cores }, { valor: "galeria", nome: t.capas.galeria }, { valor: "imagem", nome: t.capas.imagem }]} />
 
-      {modo === "cor" && (
-        <RadioGroup className="campo" value={capa.tipo === "cor" ? capa.valor : ""} onChange={(v) => aoMudar({ tipo: "cor", valor: v })} orientation="horizontal" aria-label={t.capas.cores}>
-          <div className="cores-etiqueta">
-            {CORES_ETIQUETA.map((c) => (
-              <Radio key={c} value={c} className="cor-opcao" aria-label={textos.ideias.cores[c]}>
-                <span className={`etiqueta-cor grande cor-${c}`} aria-hidden="true" />
+      {modo === "cor" && <CoresCapa valor={capa.tipo === "cor" ? capa.valor : ""} aoMudar={(v) => aoMudar({ tipo: "cor", valor: v, ...(capa.desenho !== undefined ? { desenho: capa.desenho } : {}) })} />}
+      {modo === "cor" && capa.tipo === "cor" && (
+        <RadioGroup className="campo" value={capa.desenho ?? ""} onChange={(v) => aoMudar({ ...capa, desenho: v as CapaPintada["desenho"] })} orientation="horizontal" aria-label={t.capas.motivo}>
+          <div className="capa-motivos">
+            {(["", ...NOMES_DESENHO_CAPA] as const).map((d) => (
+              <Radio key={d || "liso"} value={d} className="capa-motivo" aria-label={d ? t.capas.motivos[d] : t.capas.motivoSem}>
+                <span style={estiloCapa(capa)}><PanoCapa desenho={d} /></span>
               </Radio>
             ))}
           </div>
@@ -376,84 +254,114 @@ function EscolherCapa({ capa, aoMudar, ia, aoMudarIa }: { capa: Capa; aoMudar: (
   );
 }
 
-function FormCaderno({ inicial, pastas, ia, aoMudarIa, aoFechar }: { inicial: Caderno; pastas: PastaCaderno[]; ia: EstadoIa | null; aoMudarIa: (e: EstadoIa) => void; aoFechar: () => void }) {
+/** As cores de capa (a mesma cor vai na tira do nome, em quadros e documentos). */
+function CoresCapa({ valor, aoMudar }: { valor: string; aoMudar: (v: string) => void }) {
+  return (
+    <RadioGroup className="campo" value={valor} onChange={aoMudar} orientation="horizontal" aria-label={t.capas.cores}>
+      <div className="cores-etiqueta">
+        {CORES_ETIQUETA.map((c) => (
+          <Radio key={c} value={c} className="cor-opcao" aria-label={textos.ideias.cores[c]}>
+            <span className="etiqueta-cor grande" style={{ background: `var(--capa-${c})` }} aria-hidden="true" />
+          </Radio>
+        ))}
+      </div>
+    </RadioGroup>
+  );
+}
+
+function FormCaderno({ inicial, pastas, ia, aoMudarIa, aoFechar, aoCriar }: { inicial: Caderno; pastas: PastaCaderno[]; ia: EstadoIa | null; aoMudarIa: (e: EstadoIa) => void; aoFechar: () => void; aoCriar: (c: Caderno) => void }) {
   const [nome, setNome] = useState(inicial.nome);
-  const [modo, setModo] = useState<Caderno["modo"]>(inicial.modo);
-  const [capa, setCapa] = useState<Capa>(inicial.capa);
+  const modo = inicial.modo;
+  const editando = inicial.id !== "";
+  const naPagina = capaNaPagina(inicial.capaCena);
+  const [capa, setCapa] = useState<CapaPintada>(() => (editando ? inicial.capa : { ...inicial.capa, desenho: motivoDe(crypto.randomUUID()) }));
   const [comCapa, setComCapa] = useState(true);
   const [folha, setFolha] = useState<FolhaNovo>("pautado");
   const [creme, setCreme] = useState(true);
   const [pastaId, setPastaId] = useState(inicial.pastaId);
   const [materiaId, setMateriaId] = useState("");
   useEffect(() => { if (inicial.id) void lerAssuntos().then((a) => setMateriaId(a.cadernos[inicial.id] ?? "")); }, [inicial.id]);
+  // A página-capa guarda o motivo (o caderno só guarda a cor).
+  useEffect(() => {
+    if (!editando || !naPagina || modo !== "caderno") return;
+    void api.listarPaginasCaderno(inicial.id).then((pgs) => { const c = capaDaPagina(pgs.find((p) => capaDaPagina(p))); if (c) setCapa(c); }, () => {});
+  }, [editando, naPagina, modo, inicial.id]);
   const [erro, setErro] = useState<string | null>(null);
-  const editando = inicial.id !== "";
-  const naPagina = capaNaPagina(inicial.capaCena);
-  const mostrarCapa = editando ? inicial.modo === "caderno" : comCapa && modo === "caderno";
+  const [ocupado, setOcupado] = useState(false);
+  const mostrarCapa = modo === "caderno" && (editando || comCapa);
+  // Sem nome também vale: a pessoa só quer começar a escrever.
+  const nomeFinal = nome.trim() || (editando ? inicial.nome : t.form.nomeDeHoje[modo](new Date().toLocaleDateString("pt-BR", { day: "numeric", month: "long" })));
 
   const enviar = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (ocupado) return;
     setErro(null);
+    setOcupado(true);
     try {
       if (!editando) {
         // A capa é a primeira página: entra antes da página que o caderno já traz.
-        const cad = await api.salvarCaderno({ ...inicial, nome, modo, capa, capaCena: modo === "infinito" ? "" : modo === "documento" ? CAPA_NA_PAGINA : comCapa ? CAPA_NA_PAGINA : SEM_CAPA, pastaId });
+        const cad = await api.salvarCaderno({ ...inicial, nome: nomeFinal, modo, capa: { tipo: capa.tipo, valor: capa.valor }, capaCena: modo === "infinito" ? "" : modo === "documento" ? CAPA_NA_PAGINA : comCapa ? CAPA_NA_PAGINA : SEM_CAPA, pastaId });
         if (materiaId) await ligarAssunto("cadernos", cad.id, materiaId).catch(() => {});
         // A primeira página já nasce com a folha escolhida; as próximas copiam dela.
         if (modo === "caderno") {
           const [pg] = await api.listarPaginasCaderno(cad.id);
           if (pg) await api.salvarPaginaCaderno({ ...pg, papel: { ...papelPadrao(), modelo: folha, corPapel: creme ? PAPEL_CREME : "" } });
         }
-        if (comCapa && modo === "caderno") await criarPaginaCapa(cad, capa, nome, 0.5);
+        if (comCapa && modo === "caderno") await criarPaginaCapa(cad, capa, nomeFinal, 0.5);
         // Documento de texto: a primeira página já é de texto.
         if (modo === "documento") {
           const [pg] = await api.listarPaginasCaderno(cad.id);
           if (pg) await api.salvarPaginaCaderno({ ...pg, papel: { ...papelPadrao(), texto: true } });
         }
+        aoFechar();
+        aoCriar(cad); // criou, já abre para escrever
       } else {
-        await api.salvarCaderno({ ...inicial, nome, capa, pastaId });
+        await api.salvarCaderno({ ...inicial, nome: nomeFinal, capa: { tipo: capa.tipo, valor: capa.valor }, pastaId });
         await ligarAssunto("cadernos", inicial.id, materiaId).catch(() => {});
-        // Capa já na página: troca o modelo da capa lá também.
+        // Capa já na página: troca o modelo da capa lá também, e o nome, se a pessoa não mexeu nela.
         if (naPagina) {
-          const pgs = await api.listarPaginasCaderno(inicial.id);
-          const pg = pgs.find((p) => capaDaPagina(p));
-          if (pg) await api.salvarPaginaCaderno({ ...pg, papel: { ...(pg.papel as object), capa } });
+          const pg = (await api.listarPaginasCaderno(inicial.id)).find((p) => capaDaPagina(p));
+          if (pg) {
+            await api.salvarPaginaCaderno({ ...pg, papel: { ...(pg.papel as object), capa } });
+            const med = medidaDe(pg.tamanho);
+            if (nomeFinal !== inicial.nome) {
+              const cena = lerCena(await api.carregarCenaCaderno(pg.id));
+              if (cena.elementos.length && capaIntocada(cena, inicial.nome, med.largura, med.altura)) await api.salvarCenaCaderno(pg.id, serializarCena({ ...cena, elementos: [tituloDaCapa(nomeFinal, med.largura, med.altura)] }));
+            }
+          }
         }
+        aoFechar();
       }
       avisarMudanca();
-      aoFechar();
     } catch (err) {
       setErro(mensagem(err));
+      setOcupado(false);
     }
   };
 
   return (
     <Form className="formulario" onSubmit={enviar}>
-      <Campo rotulo={t.form.nome} valor={nome} aoMudar={setNome} autoFocus maximo={80} semDitado />
-      <EscolherMateria valor={materiaId} aoMudar={setMateriaId} />
-      {!editando && (
+      <Campo rotulo={t.form.nome} valor={nome} aoMudar={setNome} autoFocus maximo={80} semDitado descricao={editando ? undefined : t.form.nomeAjuda} />
+      {!editando && modo === "caderno" && (
         <>
-          <Segmentado rotulo={t.form.modo} valor={modo} aoMudar={(v) => setModo(v as Caderno["modo"])} opcoes={[{ valor: "caderno", nome: t.modos.caderno }, { valor: "documento", nome: t.modos.documento }, { valor: "infinito", nome: t.modos.infinito }]} />
-          <p className="campo-ajuda">{t.modoAjuda[modo]}</p>
-          {modo === "caderno" && (
-            <>
-              <Segmentado rotulo={t.form.folha} valor={folha} aoMudar={(v) => setFolha(v as FolhaNovo)} opcoes={FOLHAS_NOVO.map((f) => ({ valor: f, nome: t.folha.modelos[f] }))} />
-              <Segmentado rotulo={t.form.corPapel} valor={creme ? "creme" : "branco"} aoMudar={(v) => setCreme(v === "creme")} opcoes={[{ valor: "creme", nome: t.form.papelCreme }, { valor: "branco", nome: t.form.papelBranco }]} />
-              <p className="campo-ajuda">{t.form.folhaAjuda}</p>
-            </>
-          )}
-          {modo === "caderno" && <Interruptor rotulo={t.form.comCapa} ligado={comCapa} aoMudar={setComCapa} />}
+          <Segmentado rotulo={t.form.folha} valor={folha} aoMudar={(v) => setFolha(v as FolhaNovo)} opcoes={FOLHAS_NOVO.map((f) => ({ valor: f, nome: t.folha.modelos[f] }))} />
+          <Segmentado rotulo={t.form.corPapel} valor={creme ? "creme" : "branco"} aoMudar={(v) => setCreme(v === "creme")} opcoes={[{ valor: "creme", nome: t.form.papelCreme }, { valor: "branco", nome: t.form.papelBranco }]} />
+          <Interruptor rotulo={t.form.comCapa} ligado={comCapa} aoMudar={setComCapa} />
         </>
       )}
       {mostrarCapa && (
-        <>
+        <div className="capa-escolha">
+          <span className="estante-capa" aria-hidden="true">
+            <span className="estante-miolo" />
+            <span className="estante-pano" style={estiloCapa(capa)}>
+              {editando && !naPagina && temCapaCena(inicial.capaCena) ? <RenderCapaCena cena={lerCenaCapa(inicial.capaCena)} /> : <><PanoCapa desenho={capa.tipo !== "cor" ? "" : capa.desenho ?? motivoDe(inicial.id)} /><b style={letraDaEtiqueta(nomeFinal)}>{nomeFinal}</b></>}
+            </span>
+          </span>
           <EscolherCapa capa={capa} aoMudar={setCapa} ia={ia} aoMudarIa={aoMudarIa} />
-          <div className="caderno-capa-previa-nova" style={estiloCapa(capa)} aria-hidden="true">
-            {editando && !naPagina && temCapaCena(inicial.capaCena) ? <RenderCapaCena cena={lerCenaCapa(inicial.capaCena)} /> : <span>{nome.trim() || t.form.nome}</span>}
-          </div>
-          <p className="campo-ajuda">{editando && naPagina ? t.form.capaEditarAjuda : t.form.capaAjuda}</p>
-        </>
+        </div>
       )}
+      {modo !== "caderno" && <div className="campo"><span className="campo-rotulo">{t.form.corNome}</span><CoresCapa valor={capa.valor} aoMudar={(valor) => setCapa({ tipo: "cor", valor })} /></div>}
+      <EscolherMateria valor={materiaId} aoMudar={setMateriaId} />
       {pastas.length > 0 && (
         <div className="campo">
           <label className="campo-rotulo" htmlFor="caderno-pasta">{t.form.pasta}</label>
@@ -466,55 +374,18 @@ function FormCaderno({ inicial, pastas, ia, aoMudarIa, aoFechar }: { inicial: Ca
       <Aviso>{erro}</Aviso>
       <div className="janela-acoes">
         <Button className="botao" onPress={aoFechar}>{textos.comum.cancelar}</Button>
-        <Button className="botao principal" type="submit">{editando ? t.form.salvarMudancas : t.form.salvar}</Button>
+        <Button className="botao principal" type="submit" isDisabled={ocupado}>{editando ? t.form.salvarMudancas : t.form.salvar}</Button>
       </div>
     </Form>
   );
 }
 
 /** Cria a página-capa (folha com o modelo da capa e o nome escrito nela). */
-async function criarPaginaCapa(cad: Caderno, capa: Capa, nome: string, ordem: number, cena?: Cena): Promise<PaginaCaderno> {
+async function criarPaginaCapa(cad: Caderno, capa: CapaPintada, nome: string, ordem: number, cena?: Cena): Promise<PaginaCaderno> {
   const med = TAMANHOS.a4;
   const pg = await api.salvarPaginaCaderno({ id: "", cadernoId: cad.id, ordem, tamanho: "a4", papel: { ...papelPadrao(), capa }, titulo: "", marcado: false, criadoEm: 0 });
   await api.salvarCenaCaderno(pg.id, serializarCena(cena ?? { elementos: [tituloDaCapa(nome, med.largura, med.altura)] }));
   return pg;
-}
-
-/** Na estante, o caderno com a capa na página mostra a própria página 1. */
-function CapaDaEstante({ caderno }: { caderno: Caderno }) {
-  const [pg, setPg] = useState<PaginaCaderno | null>(null);
-  const [cena, setCena] = useState<Cena | undefined>(undefined);
-  const [urls, setUrls] = useState<Record<string, string>>({});
-  const mudancas = useMudancas();
-  const caixa = useRef<HTMLDivElement>(null);
-  const [largura, setLargura] = useState(0);
-  useEffect(() => {
-    let vivo = true;
-    api.listarPaginasCaderno(caderno.id).then(async (pgs) => {
-      const p = pgs[0];
-      if (!vivo || !p) return;
-      setPg(p);
-      const c = lerCena(await api.carregarCenaCaderno(p.id));
-      if (!vivo) return;
-      setCena(c);
-      for (const el of c.elementos) if (el.tipo === "imagem") api.imagemAnexo(el.anexoId).then((u) => vivo && setUrls((m) => ({ ...m, [el.anexoId]: u })), () => {});
-    }, () => {});
-    return () => { vivo = false; };
-  }, [caderno.id, mudancas]);
-  useEffect(() => {
-    const el = caixa.current;
-    if (!el || typeof ResizeObserver === "undefined") return;
-    const ro = new ResizeObserver(() => setLargura(el.clientWidth));
-    ro.observe(el);
-    setLargura(el.clientWidth);
-    return () => ro.disconnect();
-  }, []);
-  const imagemUrl = useCallback((id: string) => urls[id], [urls]);
-  return (
-    <div ref={caixa} className="caderno-capa-pagina">
-      {pg && largura > 0 ? <MiniaturaPagina pagina={pg} cena={cena} imagemUrl={imagemUrl} largura={largura} /> : <div className="caderno-capa-pagina-vazia" style={estiloCapa(caderno.capa)} />}
-    </div>
-  );
 }
 
 function FormPasta({ inicial, aoFechar }: { inicial: PastaCaderno; aoFechar: () => void }) {
@@ -546,7 +417,6 @@ function FormPasta({ inicial, aoFechar }: { inicial: PastaCaderno; aoFechar: () 
           ))}
         </div>
       </RadioGroup>
-      <div className="caderno-pasta-previa"><IconePasta cor={cor} quantidade={0} /><span className="quebra">{nome || t.pasta.nova}</span></div>
       <Aviso>{erro}</Aviso>
       <div className="janela-acoes">
         <Button className="botao" onPress={aoFechar}>{textos.comum.cancelar}</Button>
@@ -800,10 +670,12 @@ function lerAjustes(): Record<Ferramenta, AjusteTraco> {
 
 /** Desenha a folha (o papel) num tamanho dado, pela SVG do pacote. */
 /** A folha de uma página; a página-capa guarda o modelo da capa em `capa`. */
-type PapelPagina = Papel & { capa?: Capa; texto?: boolean };
+type PapelPagina = Papel & { capa?: CapaPintada; texto?: boolean };
+/** A cor do papel de uma página (na capa, a cor não importa: ela cobre a folha toda). */
+const papelDaPagina = (pg: PaginaCaderno) => resolverCorFolha(folhaDe(pg).corPapel, "#ffffff");
 /** Página de texto (editor no estilo do Pages/Word, com o desenho por cima). */
 const ehPaginaTexto = (pg: PaginaCaderno | undefined) => !!(pg?.papel as PapelPagina | null | undefined)?.texto;
-const capaDaPagina = (pg: PaginaCaderno | undefined): Capa | undefined => (pg?.papel as PapelPagina | null | undefined)?.capa;
+const capaDaPagina = (pg: PaginaCaderno | undefined): CapaPintada | undefined => (pg?.papel as PapelPagina | null | undefined)?.capa;
 /** A página que serve de modelo de folha para uma nova: a de referência; se ela for a capa, a primeira página comum. */
 const modeloDeFolha = (ref: PaginaCaderno | undefined, todas: PaginaCaderno[]): PaginaCaderno | undefined =>
   (ref && capaDaPagina(ref) ? todas.find((p) => !capaDaPagina(p)) ?? ref : ref);
@@ -866,7 +738,7 @@ function Folha({ papel, tamanho, className, imagemUrl }: { papel: Papel; tamanho
     return { uri: papelDataUri(papel, m.largura, m.altura, cores), fundo: cores.fundo, med: m };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [chave]);
-  if (capa) return <div className={className} style={{ aspectRatio: `${med.largura} / ${med.altura}`, ...estiloCapa(capa) }} />;
+  if (capa) return <div className={className} style={{ aspectRatio: `${med.largura} / ${med.altura}`, ...estiloCapa(capa) }}>{capa.desenho !== undefined && <PanoCapa desenho={capa.desenho} />}</div>;
   return <div className={className} style={{ aspectRatio: `${med.largura} / ${med.altura}`, backgroundImage: `url("${uri}")`, backgroundSize: "100% 100%", backgroundColor: fundo }} />;
 }
 

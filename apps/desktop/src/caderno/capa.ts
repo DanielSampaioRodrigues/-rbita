@@ -75,14 +75,25 @@ export function capaNaPagina(json?: string): boolean {
   return !!json && json.includes('"naPagina":true');
 }
 
-/** O nome do caderno como caixa de texto da capa: grande, branco, centralizado. */
+const escapar = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+/** O nome escrito na página-capa: uma etiqueta clara, como a dos cadernos de verdade. */
 export function tituloDaCapa(nome: string, largura: number, altura: number): Texto {
-  const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-  const l = largura * 0.84;
+  const l = Math.round(largura * 0.66);
   return {
-    tipo: "texto", id: crypto.randomUUID(), x: (largura - l) / 2, y: altura * 0.32, largura: l,
-    texto: `<p><strong>${esc(nome.trim() || "Meu caderno")}</strong></p>`, cor: "#ffffff", tamanho: Math.round(altura * 0.055), alinhamento: "centro",
+    tipo: "texto", id: crypto.randomUUID(), x: Math.round(largura * 0.19), y: Math.round(altura * 0.13), largura: l,
+    texto: `<p><strong>${escapar(nome.trim() || "Meu caderno")}</strong></p>`, cor: "#1c2948", tamanho: Math.round(altura * 0.045), alinhamento: "centro", fundo: "#fffdf6",
   };
+}
+
+/** Até a 0.58.0 o nome ia em branco, solto no meio da capa. */
+const tituloAntigo = (nome: string, largura: number, altura: number) => ({ x: (largura - largura * 0.84) / 2, y: altura * 0.32, texto: `<p><strong>${escapar(nome.trim() || "Meu caderno")}</strong></p>` });
+
+/** A capa está como nasceu, só com o nome do caderno? (Então a estante pode desenhá-la do seu jeito.) */
+export function capaIntocada(cena: Cena, nome: string, largura = 794, altura = 1123): boolean {
+  if (cena.elementos.length !== 1 || cena.elementos[0].tipo !== "texto") return cena.elementos.length === 0;
+  const e = cena.elementos[0];
+  return [tituloDaCapa(nome, largura, altura), tituloAntigo(nome, largura, altura)].some((m) => Math.abs(m.x - e.x) < 2 && Math.abs(m.y - e.y) < 2 && m.texto === e.texto);
 }
 
 /** Converte a capa antiga (título e traços numa capa 3:4) na cena da página-capa. */

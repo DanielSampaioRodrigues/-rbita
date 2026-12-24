@@ -83,11 +83,6 @@
 }
 
 /* ---------- Pastas: chapadas, sem relevo, brilho nem sombra ---------- */
-.pasta3d-frente { fill: var(--pasta-cor); }
-.pasta3d-fundo { fill: var(--pasta-escura); }
-.pasta3d-sombra, .pasta3d-brilho { display: none; }
-.pasta3d-papel { stroke: none; }
-.caderno-pasta-fig:hover .pasta3d, .pasta-projeto[data-hovered] .pasta3d { filter: none; opacity: 0.88; }
 
 /* ---------- Rótulos pequenos: sem caixa alta em lugar nenhum ---------- */
 .org-det-subtitulo, .fita-fontes-titulo, .sinc-topo-passo, .sinc-etapa-agora { text-transform: none; letter-spacing: 0; }

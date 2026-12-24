@@ -35,3 +35,14 @@ export function ultimoCaderno(onde: Record<string, OndeParou>, existem: string[]
   for (const id of existem) if (onde[id] && (!melhor || onde[id].quando > onde[melhor].quando)) melhor = id;
   return melhor;
 }
+
+/** "hoje", "ontem", "segunda" (até seis dias atrás) ou "3 de nov.". */
+export function quandoFoi(ms: number, agora = new Date()): string {
+  const d = new Date(ms);
+  const zero = (x: Date) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+  const dias = Math.round((zero(agora) - zero(d)) / 86_400_000);
+  if (dias <= 0) return "hoje";
+  if (dias === 1) return "ontem";
+  if (dias < 7) return d.toLocaleDateString("pt-BR", { weekday: "long" }).replace("-feira", "");
+  return d.toLocaleDateString("pt-BR", { day: "numeric", month: "short", ...(d.getFullYear() !== agora.getFullYear() ? { year: "numeric" } : {}) });
+}

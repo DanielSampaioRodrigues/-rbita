@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { gravarOnde, lerOnde, ultimoCaderno } from "./onde";
+import { gravarOnde, lerOnde, quandoFoi, ultimoCaderno } from "./onde";
 
 describe("onde parei em cada caderno", () => {
   it("guarda um por caderno, mesmo com duas trocas ao mesmo tempo", async () => {
@@ -13,5 +13,18 @@ describe("onde parei em cada caderno", () => {
     expect(ultimoCaderno(o, ["a", "b", "c"])).toBe("b");
     expect(ultimoCaderno(o, ["a"])).toBe("a");
     expect(ultimoCaderno(o, ["c"])).toBeNull();
+  });
+});
+
+describe("quando foi, em palavras", () => {
+  const agora = new Date(2026, 11, 24, 9, 0);
+  const em = (ano: number, mes: number, dia: number, hora = 12) => quandoFoi(new Date(ano, mes - 1, dia, hora).getTime(), agora);
+  it("hoje, ontem, o dia da semana e depois a data", () => {
+    expect(em(2026, 12, 24, 1)).toBe("hoje");
+    expect(em(2026, 12, 23, 23)).toBe("ontem");
+    expect(em(2026, 12, 21)).toBe("segunda");
+    expect(em(2026, 12, 19)).toBe("sábado");
+    expect(em(2026, 11, 3)).toMatch(/^3 de nov/);
+    expect(em(2025, 11, 3)).toMatch(/2025/);
   });
 });

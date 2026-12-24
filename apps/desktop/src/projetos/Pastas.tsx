@@ -9,7 +9,7 @@ import { api, type PastaProjeto, type Projeto } from "../api";
 import { useRecado } from "../app/Recado";
 import { Aviso, Campo } from "../componentes/Campo";
 import { Janela } from "../componentes/Janela";
-import { CORES_PASTA, corDaPasta, NOMES_COR_PASTA } from "../componentes/Pasta3D";
+import { CORES_PASTA, corDaPasta, NOMES_COR_PASTA } from "../componentes/coresPasta";
 import { avisarMudanca, useMudancas } from "../dados";
 import { ArrowLeft, ArrowRight, FolderOpen, FolderPlus, Pencil, Plus, Trash2 } from "../icones";
 import { textos } from "../textos/pt-BR";
