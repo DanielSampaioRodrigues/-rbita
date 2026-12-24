@@ -56,6 +56,9 @@ export interface Ponto {
 
 export type Ferramenta = "caneta" | "lapis" | "pincel" | "marcatexto" | "borracha";
 
+/** Para onde um objeto da folha leva. O mesmo `id` nos objetos ligados juntos. */
+export interface Ligacao { id: string; tipo: "pagina" | "caderno" | "site"; /** Id da página ou do caderno, ou o endereço. */ alvo: string; nome: string }
+
 /** Modelos do pincel. "redondo" é o pincel de sempre (traços antigos). */
 export type ModeloPincel =
   | "redondo" | "giz" | "spray" | "seco" | "aquarela" | "caligrafica"
@@ -92,6 +95,8 @@ export interface Traco {
   semente?: number;
   /** Id do grupo (objetos agrupados se selecionam juntos). Ausente = solto. */
   grupo?: string;
+  /** Leva a outra página, a outro caderno ou a um site. */
+  ligacao?: Ligacao;
   pontos: Ponto[];
 }
 
@@ -119,6 +124,8 @@ export interface Texto {
   fundo?: string;
   /** Id do grupo (objetos agrupados se selecionam juntos). Ausente = solto. */
   grupo?: string;
+  /** Leva a outra página, a outro caderno ou a um site. */
+  ligacao?: Ligacao;
 }
 
 /** Formas que se desenham arrastando (traçadas de um canto a outro). */
@@ -147,6 +154,8 @@ export interface Forma {
   preenche?: string;
   /** Id do grupo (objetos agrupados se selecionam juntos). Ausente = solto. */
   grupo?: string;
+  /** Leva a outra página, a outro caderno ou a um site. */
+  ligacao?: Ligacao;
 }
 
 /** Uma imagem colada ou inserida na página. Os bytes ficam no cofre (anexo);
@@ -164,6 +173,8 @@ export interface Imagem {
   rot?: number;
   /** Id do grupo (objetos agrupados se selecionam juntos). Ausente = solto. */
   grupo?: string;
+  /** Leva a outra página, a outro caderno ou a um site. */
+  ligacao?: Ligacao;
 }
 
 /** `em`: a hora (ms) em que nasceu durante uma aula gravada. Ausente = fora de gravação. */

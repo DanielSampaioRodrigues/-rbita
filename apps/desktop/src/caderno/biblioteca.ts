@@ -57,6 +57,8 @@ export function copiarElementos(els: Elemento[], dx: number, dy: number, novoId:
   return els.map((e) => {
     const c = { ...transladar(e, dx, dy), id: ids.get(e.id)! } as Elemento & { grupo?: string; ligaInicio?: string; ligaFim?: string };
     if (c.grupo) c.grupo = grupo(c.grupo);
+    // Cópia de algo ligado: leva ao mesmo lugar, com o clipe dela.
+    if (c.ligacao) c.ligacao = { ...c.ligacao, id: grupo(c.ligacao.id)! };
     if (c.ligaInicio) { const n = ids.get(c.ligaInicio); if (n) c.ligaInicio = n; else delete c.ligaInicio; }
     if (c.ligaFim) { const n = ids.get(c.ligaFim); if (n) c.ligaFim = n; else delete c.ligaFim; }
     return c;

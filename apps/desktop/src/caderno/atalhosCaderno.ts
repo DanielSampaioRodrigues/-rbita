@@ -64,7 +64,7 @@ export const ATALHOS_CADERNO: { teclas: string[][]; descricao: string }[] = [
   { teclas: [["Ctrl", "Y"], ["Ctrl", "Shift", "Z"]], descricao: "Refazer" },
   { teclas: [["Ctrl", "C"], ["Ctrl", "X"], ["Ctrl", "V"]], descricao: "Copiar, recortar e colar o que está selecionado (também imagens)" },
   { teclas: [["Ctrl", "D"]], descricao: "Duplicar o que está selecionado" },
-  { teclas: [["Ctrl", "A"]], descricao: "Selecionar tudo da página (com Seleção ou Laço)" },
+  { teclas: [["Ctrl", "A"]], descricao: "Selecionar tudo da página" },
   { teclas: [["Delete"]], descricao: "Apagar o que está selecionado" },
   { teclas: [["Setas"]], descricao: "Mover o que está selecionado (Shift: passo maior)" },
   { teclas: [["Enter"]], descricao: "Escrever dentro da caixa selecionada" },

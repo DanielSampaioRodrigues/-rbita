@@ -1962,6 +1962,17 @@ export const textos = {
       vazio: "Ainda não há texto para rever.",
       parouNoMeio: (e: string) => `${e} O que já tinha mudado continua sublinhado no texto.`,
     },
+    /** Ligar um objeto da folha a uma página, a um caderno ou a um site. */
+    ligacao: {
+      abrir: "Ligar a…", ajuda: "uma página, um caderno ou um site", titulo: "Ligar a…",
+      hoje: (nome: string) => `hoje leva a ${nome}`, tirar: "Tirar a ligação",
+      site: "Um site", siteExemplo: "exemplo.com.br", siteRuim: "Isso não parece um endereço de site. Exemplo: exemplo.com.br", ligar: "Ligar",
+      pagina: "Uma página deste caderno", numero: (n: number) => `Página ${n}`,
+      caderno: "Outro caderno",
+      ir: (nome: string) => `Ir para ${nome}`, feito: (nome: string) => `Ligado a ${nome}. Toque no clipe para ir.`, tirada: "Ligação tirada.",
+      sumiuPagina: "Essa página não está neste caderno.", sumiuCaderno: "Esse caderno não está mais na estante.",
+      voltar: (n: number) => `Voltar à página ${n}`,
+    },
     /** Procurar dentro dos cadernos. */
     procurar: {
       todos: "Procurar nos cadernos", aqui: "Procurar neste caderno", quadro: "Procurar neste quadro",

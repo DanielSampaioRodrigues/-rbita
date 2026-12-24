@@ -6,7 +6,7 @@ import { rectSortingStrategy, SortableContext, sortableKeyboardCoordinates, useS
 import { CSS } from "@dnd-kit/utilities";
 import { Button, Form, Label, Menu, MenuItem, MenuTrigger, Popover, Radio, RadioGroup } from "react-aria-components";
 import { EditorContent, useEditor } from "@tiptap/react";
-import { apagarComRabisco, ehRabisco, caminhoDeForma, reconhecerForma, cenaVazia, desenhoDeTraco, MODELOS_PINCEL, novaSemente, elementoDentro, escalar, FERRAMENTAS, formaAtingida, fragmentosAoApagar, lerCena, limitesDe, MODELOS_PAPEL, papelDataUri, azulejoPapel, papelPadrao, rotacionar, serializarCena, TAMANHOS, TIPOS_FORMA, transladar, type AlinharTexto, type Cena, type CoresPapel, type Elemento, type Ferramenta, type Forma, type Imagem, type ModeloPapel, type ModeloPincel, type Papel, type Ponto, type Ponto2, type Texto, type TipoForma, type Traco } from "@orbita/caderno";
+import { apagarComRabisco, ehRabisco, caminhoDeForma, reconhecerForma, cenaVazia, desenhoDeTraco, MODELOS_PINCEL, novaSemente, elementoDentro, escalar, FERRAMENTAS, formaAtingida, fragmentosAoApagar, lerCena, limitesDe, MODELOS_PAPEL, papelDataUri, azulejoPapel, papelPadrao, rotacionar, serializarCena, TAMANHOS, TIPOS_FORMA, transladar, type AlinharTexto, type Cena, type CoresPapel, type Elemento, type Ferramenta, type Forma, type Imagem, type Ligacao, type ModeloPapel, type ModeloPincel, type Papel, type Ponto, type Ponto2, type Texto, type TipoForma, type Traco } from "@orbita/caderno";
 import { agrupar, ajustarConectores, desagrupar, elementoNoPonto, expandirGrupos, FECHADAS, idsNoRetangulo, imagemAtingida, juntarCenas, limitesDoElemento, moverUmNivel, objetoNoPonto, objetoParaPegar, ordenarTudo, soltarSetasMovidas, temGrupo, type MedidaTexto } from "./edicao";
 import { areaParaExportar, crescerAte, deslocamentoPara, ehInfinito, escalaDaImagem, medidaInfinito, tamanhoInfinito } from "./infinito";
 import { ensinarPalavra, lerMinhaLetra } from "./minhaLetra";
@@ -37,6 +37,7 @@ import { AbasCadernos } from "./AbasCadernos";
 import { achadoDe, mostrarAchado, pedirAchado, useAchado } from "./achar";
 import { AdesivosPainel } from "./Adesivos";
 import { JanelaApagados } from "./Apagados";
+import { CamadaLigacoes, endereco, JanelaLigar } from "./Ligacoes";
 import { ProcurarNosCadernos } from "./Procurar";
 import { abasValidas, abrirAba, fecharAba } from "./abas";
 import { useMeusEstilos } from "./editor/meusEstilos";
@@ -2345,7 +2346,14 @@ function CadernoAberto({ caderno, abas, aoTrocar, aoFecharAba, aoFechar }: { cad
     if (apresentando && !ctrl && !e.altKey && (e.key === "ArrowRight" || e.key === "ArrowDown" || e.key === " " || e.key === "ArrowLeft" || e.key === "ArrowUp")) {
       e.preventDefault(); irRelativo(e.key === "ArrowLeft" || e.key === "ArrowUp" ? -1 : 1); return;
     }
-    if (ctrl && k === "f" && !e.shiftKey && !e.altKey) { const de = document.querySelector<HTMLElement>(".cad-onde"); if (de) { e.preventDefault(); e.stopPropagation(); abrirBalaoEm("procurar", de); } return; }
+    if (ctrl && k === "f" && !e.shiftKey && !e.altKey) { const de = document.querySelector<HTMLElement>(".cad-onde[aria-haspopup]"); if (de) { e.preventDefault(); e.stopPropagation(); abrirBalaoEm("procurar", de); } return; }
+    // Tudo o que está na página, com qualquer ferramenta na mão (e nunca os botões da tela).
+    if (ctrl && k === "a" && !e.shiftKey && !e.altKey) {
+      e.preventDefault();
+      const ids = sel ? (cenas[sel.id]?.elementos ?? []).map((x) => x.id) : [];
+      if (sel && ids.length) { if (!ehSelecao) setFerramenta("selecao"); setSelPid(sel.id); setSelIds(ids); }
+      return;
+    }
     if (ctrl && k === "z" && !e.shiftKey) { e.preventDefault(); andar(-1); return; }
     if (ctrl && (k === "y" || (k === "z" && e.shiftKey))) { e.preventDefault(); andar(1); return; }
     const el = area.current;
@@ -2634,6 +2642,26 @@ function CadernoAberto({ caderno, abas, aoTrocar, aoFecharAba, aoFechar }: { cad
   const preencherSelecao = (c: string) => mudarCena(selPid, { elementos: (cenas[selPid]?.elementos ?? []).map((e) => (formasFechadas.some((f) => f.id === e.id) ? { ...e, preenche: c || undefined } : e)) });
   const corDaSelecao = ehSelecao ? (cenas[selPid]?.elementos ?? []).find((e) => selIds.includes(e.id) && e.tipo !== "imagem") as Traco | Forma | Texto | undefined : undefined;
   const [iaNaSelecao, setIaNaSelecao] = useState(0);
+  // Ligações: um objeto da folha que leva a uma página, a outro caderno ou a um site.
+  const [ligando, setLigando] = useState(false);
+  const ligacaoSel = ehSelecao ? (cenas[selPid]?.elementos ?? []).find((e) => selIds.includes(e.id) && e.ligacao)?.ligacao : undefined;
+  const ligarA = (l: Omit<Ligacao, "id"> | null) => {
+    const ligacao = l ? { ...l, id: crypto.randomUUID() } : undefined;
+    mudarCena(selPid, { elementos: (cenas[selPid]?.elementos ?? []).map((e) => (selIds.includes(e.id) ? { ...e, ligacao } : e)) });
+    recado(ligacao ? t.ligacao.feito(ligacao.nome) : t.ligacao.tirada);
+  };
+  const [veioDe, setVeioDe] = useState("");
+  const seguirRef = useRef<(l: Ligacao) => void>(() => {});
+  seguirRef.current = (l) => {
+    if (l.tipo === "pagina") {
+      if (!paginas.some((p) => p.id === l.alvo)) { recado(t.ligacao.sumiuPagina); return; }
+      setVeioDe(selId);
+      irPara(l.alvo);
+    } else if (l.tipo === "caderno") void api.listarCadernos().then((cs) => { const c = cs.find((x) => x.id === l.alvo); if (c) aoTrocar(c); else recado(t.ligacao.sumiuCaderno); }, (e) => recado(mensagem(e)));
+    else { const url = endereco(l.alvo); if (url) void api.abrirEndereco(url).catch((e) => recado(mensagem(e))); }
+  };
+  const aoSeguir = useCallback((l: Ligacao) => seguirRef.current(l), []);
+  const numeroDeOnde = veioDe && veioDe !== selId ? paginas.findIndex((p) => p.id === veioDe) + 1 : 0;
   const caixaSel = ehSelecao && selPid ? caixaDe(cenas[selPid]?.elementos ?? [], selIds) : null;
   const areaTransf: AcoesArea = {
     escrever: caixaSel ? () => escreverNaCaixa(selPid, caixaSel.texto?.id ?? caixaSel.base.id) : null,
@@ -2650,6 +2678,7 @@ function CadernoAberto({ caderno, abas, aoTrocar, aoFecharAba, aoFechar }: { cad
       espelhar: () => void transformarImagem("espelhar"),
       trocar: () => { alvoTroca.current = imagemSel; trocaRef.current?.click(); },
     } : null,
+    ligar: () => setLigando(true), ligado: ligacaoSel?.nome ?? "",
     copiar: () => copiarPorBotao(false), recortar: () => copiarPorBotao(true), duplicar: duplicarSelecao, colar: () => void colarPorBotao(),
     acrescentar: () => setAcrescentar((a) => !a),
   };
@@ -3154,6 +3183,7 @@ function CadernoAberto({ caderno, abas, aoTrocar, aoFecharAba, aoFechar }: { cad
         <div className="cad-alto">
           <BotaoCad desenho="voltar" nome={t.voltarEstante} className="cad-voltar" aoTocar={aoFechar} />
           <AbasCadernos abas={abas} atual={caderno} aoTrocar={aoTrocar} aoFecharAba={aoFecharAba} />
+          {numeroDeOnde > 0 && <button type="button" className="cad-onde voltar" onClick={() => { const de = veioDe; setVeioDe(""); irPara(de); }}>{t.ligacao.voltar(numeroDeOnde)}</button>}
           {zoom !== 1 && !infinito && <button type="button" className="cad-onde" onClick={voltarZoom} aria-label={t.zoom.voltar(Math.round(zoom * 100))}>{tm.zoom(Math.round(zoom * 100))}</button>}
           {infinito && quadro && (
             <button type="button" className="cad-onde" aria-haspopup="dialog" aria-expanded={balao?.qual === "lugares"} onClick={(e) => abrirBalao("lugares", e)}>
@@ -3219,7 +3249,7 @@ function CadernoAberto({ caderno, abas, aoTrocar, aoFecharAba, aoFechar }: { cad
           {(
             <>
               {paginas.map((p, i) => (
-                <PaginaView key={p.id} id={`pg-${p.id}`} pagina={p} numero={i + 1} selecionada={p.id === selId}
+                <PaginaView key={p.id} aoSeguir={aoSeguir} id={`pg-${p.id}`} pagina={p} numero={i + 1} selecionada={p.id === selId}
                   sobre={correcao?.pid === p.id && marcasVivas.length ? (esc) => (
                     <CamadaCorrecao marcas={marcasVivas} escala={esc} largura={medidaDe(p.tamanho).largura} altura={medidaDe(p.tamanho).altura}
                       aoEscolher={(m, palavra) => void corrigirPalavra(m, palavra)} aoIgnorar={(m) => setCorrecao((c) => (c ? { ...c, marcas: c.marcas.filter((x) => x.n !== m.n) } : c))}
@@ -3432,6 +3462,8 @@ function CadernoAberto({ caderno, abas, aoTrocar, aoFecharAba, aoFechar }: { cad
           <ProcurarNosCadernos cadernoId={caderno.id} aoIr={(a) => { fecharBalao(); pedirAchado(a); }} />
         </Balao>
       )}
+      <JanelaLigar aberta={ligando} atual={ligacaoSel} caderno={caderno} paginas={paginas} aqui={selPid} Miniatura={(p) => <MiniaturaPagina pagina={p} cena={cenas[p.id]} imagemUrl={imagemUrl} largura={92} />}
+        aoFechar={() => setLigando(false)} aoLigar={ligarA} />
       <JanelaApagados aberta={apagados} cadernoId={caderno.id} Miniatura={MiniaturaPagina} aoFechar={() => setApagados(false)} aoVoltou={() => void carregar()} />
       {balao && balao.qual === "lugares" && quadro && (
         <Balao aberto={balao} lado="cima" rotulo={tm.lugares.titulo} aoFechar={fecharBalao}>
@@ -3864,7 +3896,9 @@ function AdicionarPagina({ atual, total, aoAdicionar, aoImportar, aoCancelar }: 
   );
 }
 
-function PaginaView({ id, pagina, numero, selecionada, aoDocumento, aoContinuarTexto, fluir, cena, ferramenta, cor, ajuste, modeloPincel, forma, editandoTexto, selecionados, imagemUrl, soCaneta, multiToque, aoCaneta, opcoes, larguraTela, bloco, acrescentar, negritoTexto, slotTexto, aoTamTexto, regua, unidadeRegua, aoMudarRegua, aoUnidadeRegua, aoSelecionar, aoDesenhar, aoNovaForma, aoApagarParcial, aoApagarFim, aoNovoTexto, aoPatchTexto, aoFimTexto, aoApagarTexto, aoSelecionarTexto, aoSelecionarLaco, aoMoverSelecao, aoEscalarSelecao, aoRotacionarSelecao, aoOrdenarSelecao, aoNivelSelecao, aoAgrupar, aoDesagrupar, aoFimSelecao, aoApagarSelecao, aoEditarTexto, ligar, areaTransf, sobre }: {
+function PaginaView({ id, pagina, numero, selecionada, aoDocumento, aoContinuarTexto, fluir, cena, ferramenta, cor, ajuste, modeloPincel, forma, editandoTexto, selecionados, imagemUrl, soCaneta, multiToque, aoCaneta, opcoes, larguraTela, bloco, acrescentar, negritoTexto, slotTexto, aoTamTexto, regua, unidadeRegua, aoMudarRegua, aoUnidadeRegua, aoSelecionar, aoDesenhar, aoNovaForma, aoApagarParcial, aoApagarFim, aoNovoTexto, aoPatchTexto, aoFimTexto, aoApagarTexto, aoSelecionarTexto, aoSelecionarLaco, aoMoverSelecao, aoEscalarSelecao, aoRotacionarSelecao, aoOrdenarSelecao, aoNivelSelecao, aoAgrupar, aoDesagrupar, aoFimSelecao, aoApagarSelecao, aoEditarTexto, ligar, areaTransf, sobre, aoSeguir }: {
+  /** Tocar no clipe de um objeto ligado. */
+  aoSeguir: (l: Ligacao) => void;
   id: string; pagina: PaginaCaderno; numero?: number; selecionada?: boolean;
   /** Página de texto: o texto digitado mudou; e "continuar numa página nova". */
   aoDocumento: (html: string) => void; aoContinuarTexto: (resto: string) => void; fluir: boolean;
@@ -3932,6 +3966,7 @@ function PaginaView({ id, pagina, numero, selecionada, aoDocumento, aoContinuarT
         <CamadaSelecao elementos={cena.elementos} selecionados={selecionados} modo={modoSel} acrescentar={acrescentar} soCaneta={soCaneta} escala={escala} largura={med.largura} altura={med.altura}
           aoSelecionar={aoSelecionarLaco} aoMover={aoMoverSelecao} aoEscalar={aoEscalarSelecao} aoRotacionar={aoRotacionarSelecao} aoOrdenar={aoOrdenarSelecao} aoNivel={aoNivelSelecao}
           aoAgrupar={aoAgrupar} aoDesagrupar={aoDesagrupar} aoFim={aoFimSelecao} aoApagar={aoApagarSelecao} aoEditarTexto={aoEditarTexto} ligar={ligar} area={areaTransf} />
+        <CamadaLigacoes elementos={cena.elementos} medida={MEDIDA} escala={escala} ferramenta={ferramenta} largura={med.largura} aoIr={aoSeguir} />
         {regua && <CamadaRegua regua={regua} unidade={unidadeRegua} escala={escala} largura={med.largura} altura={med.altura} aoMudar={aoMudarRegua} aoUnidade={aoUnidadeRegua} />}
         {sobre && escala > 0 && sobre(escala)}
         {ehPaginaTexto(pagina) && <div ref={setSlotAviso} className="caderno-doc-aviso" />}

@@ -28,6 +28,8 @@ export interface AcoesArea {
   /** Só com formas fechadas na seleção: a cor de dentro ("" = vazada). */
   preencher: null | { atual: string; guardadas: string[]; mudar: (c: string) => void };
   guardar: () => void;
+  /** Ligar a uma página, a um caderno ou a um site (o nome de onde já leva, se houver). */
+  ligar: () => void; ligado: string;
 }
 
 export interface OrdemSelecao {
@@ -115,6 +117,7 @@ export function BarraSelecao({ ancora, area, ordem, somando, aoApagar }: {
           <LinhaBalao desenho="mais" nome={t.margem.somar} ajuda={t.margem.somarAjuda} ligado={somando} aoTocar={feito(area.acrescentar)} />
           {ordem.agrupar && <LinhaBalao desenho="juntar" nome={ts.agrupar} ajuda={ts.agruparAjuda} aoTocar={feito(ordem.agrupar)} />}
           {ordem.desagrupar && <LinhaBalao desenho="separar" nome={ts.desagrupar} aoTocar={feito(ordem.desagrupar)} />}
+          <LinhaBalao desenho="link" nome={t.ligacao.abrir} ajuda={area.ligado ? t.ligacao.hoje(area.ligado) : t.ligacao.ajuda} aoTocar={feito(area.ligar)} />
           <LinhaBalao desenho="adesivo" nome={ts.guardar} ajuda={ts.guardarAjuda} aoTocar={feito(area.guardar)} />
           <p className="cad-sel-titulo">{ts.ordem}</p>
           <div className="cad-sel-pares">
