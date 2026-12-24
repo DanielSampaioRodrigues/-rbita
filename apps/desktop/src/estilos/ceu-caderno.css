@@ -539,6 +539,9 @@ button.estante-capa { cursor: pointer; }
 .fita-texto { background: #d3b183; border-radius: 2px; cursor: pointer; user-select: none; -webkit-user-select: none; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
 .fita-texto.vista { background: color-mix(in srgb, #d3b183 26%, transparent); cursor: inherit; user-select: text; -webkit-user-select: text; }
 @media print { .fita-texto:not(.vista) { color: inherit; } .fita-texto { background: none; } }
+/* No arquivo que sai (PDF), o texto vai inteiro: sem fita e sem marca da IA. A palavra em dúvida continua amarela, no PDF e no Word, até alguém conferir. */
+.exportando .fita-texto, .exportando .fita-texto:not(.vista) { background: none; color: inherit; text-decoration-color: currentColor; }
+.exportando .ia-mudou { text-decoration: none; }
 /* Duas escolhas lado a lado dentro de um balão. */
 .cad-pares { display: flex; gap: 4px; padding: 2px 0 8px 38px; border-bottom: 1px solid var(--cor-borda); }
 .cad-pares button { min-height: 44px; padding: 0 10px; border: none; border-radius: 10px; background: none; color: inherit; font: inherit; font-weight: 700; cursor: pointer; }
