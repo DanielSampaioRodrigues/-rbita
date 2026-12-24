@@ -50,7 +50,7 @@
 .acesso-cartao h1 { font-size: 2rem; }
 .acesso-passo { font-family: var(--fonte-titulo); font-size: 0.95rem; font-weight: 700; text-transform: none; letter-spacing: 0; }
 /* Escolher os espaços: o escolhido ganha a mancha de cor e o visto. */
-.primeira-modulos { grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 0 var(--espaco-4); }
+.primeira-modulos { grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); gap: 0 var(--espaco-4); }
 .primeira-modulo { display: flex; align-items: center; gap: var(--espaco-3); min-height: 3.6rem; padding: var(--espaco-2) var(--espaco-1); border: none; border-top: 1px solid var(--cor-borda); border-radius: 0; background: none; }
 .primeira-modulo.ligado { background: none; }
 .primeira-modulo:hover { background: var(--cor-superficie-alternativa); }

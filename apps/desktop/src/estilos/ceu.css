@@ -93,7 +93,7 @@ h3 { font-size: 1.15rem; font-weight: 700; }
 .alto-fim { margin-left: auto; display: flex; align-items: center; gap: var(--espaco-1); }
 /* Um campo só: linha embaixo, sem caixa. */
 .anotar { position: relative; flex: 1; min-width: 0; max-width: 34rem; display: flex; align-items: center; gap: 0.1rem; border-bottom: 1.5px solid var(--cor-borda); }
-.anotar:focus-within { border-color: var(--cor-texto); }
+.anotar:focus-within { border-color: var(--cor-texto); box-shadow: 0 1.5px 0 var(--cor-texto); }
 .anotar-campo { flex: 1; width: 100%; min-width: 0; min-height: 2.6rem; padding: 0; border: none; background: none; color: var(--cor-texto); font: inherit; letter-spacing: inherit; }
 .anotar-campo:focus { outline: none; }
 .destinos { position: absolute; z-index: 40; top: calc(100% + 0.45rem); left: -1rem; right: -1rem; display: grid; gap: 0.35rem; padding: 0.7rem 1rem 0.8rem; border: 1.5px solid var(--cor-borda); border-radius: var(--canto-grande); background: var(--cor-superficie); }
@@ -108,7 +108,7 @@ h3 { font-size: 1.15rem; font-weight: 700; }
 .escolha.sug { background: var(--cor-destaque); border-color: var(--cor-destaque); color: var(--cor-texto-sobre-destaque); }
 @media (max-width: 600px) { .destinos { position: fixed; top: 3.6rem; left: 0.6rem; right: 0.6rem; } }
 .anotar-campo::placeholder { color: var(--cor-texto-suave); opacity: 1; }
-.foco-mini { flex: none; background: none; border-color: var(--cor-borda); color: var(--cor-texto); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.foco-mini { flex: none; min-width: 2.75rem; justify-content: center; background: none; border-color: var(--cor-borda); color: var(--cor-texto); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .conteudo { flex: 1; min-height: 0; display: flex; flex-direction: column; background: none; }
 .conteudo > * { flex: none; }
 
@@ -146,7 +146,8 @@ h3 { font-size: 1.15rem; font-weight: 700; }
   .trilha > .lugar:nth-of-type(n + 5) { display: none; }
   .moldura.imersivo.menu-aberto > .trilha > .lugar:nth-of-type(n + 5) { display: grid; }
   /* No celular fica só o relógio; o tempo continua dito pelo leitor de tela. */
-  .foco-mini { position: relative; }
+  .botao.foco-mini { position: relative; min-width: 0; width: 2.6rem; padding-inline: 0; border: none; }
+  .botao.foco-mini > svg { flex: none; width: 1.35rem; height: 1.35rem; }
   .foco-mini span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 }
 
@@ -264,10 +265,10 @@ button.linha { cursor: pointer; }
 @media (max-width: 480px) { .roda-hora { font-size: 3rem; } .roda-frase { font-size: 0.92rem; line-height: 1.35; } }
 
 /* A energia de agora: cinco pedaços da própria roda, do mais fino ao mais grosso. */
-.energia-agora { display: grid; justify-items: center; gap: 0.1rem; margin-top: 1.4rem; text-align: center; }
-.energia-niveis { display: flex; gap: 0.2rem; }
-.energia-nivel { display: grid; place-items: center; width: 3.2rem; height: 3.1rem; padding: 0; border: none; border-radius: var(--canto-botao); background: none; color: var(--cor-vida); cursor: pointer; }
-.energia-nivel > svg { width: 2.45rem; height: 2.45rem; overflow: visible; opacity: 0.5; }
+.energia-agora { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 0.1rem; margin-top: 1.4rem; text-align: center; }
+.energia-niveis { display: flex; gap: 0.2rem; max-width: 100%; }
+.energia-nivel { display: grid; place-items: center; flex: 0 1 auto; width: 3.2rem; min-width: 0; height: 3.1rem; padding: 0; border: none; border-radius: var(--canto-botao); background: none; color: var(--cor-vida); cursor: pointer; }
+.energia-nivel > svg { width: 2.45rem; max-width: 88%; height: 2.45rem; overflow: visible; opacity: 0.5; }
 .energia-nivel[data-hovered] > svg { opacity: 0.8; }
 .energia-nivel[data-selected] { background: var(--cor-superficie-alternativa); }
 .energia-nivel[data-selected] > svg { opacity: 1; }
@@ -279,7 +280,7 @@ button.linha { cursor: pointer; }
 .anel-mini path { fill: none; stroke-width: 5; }
 
 /* ---------- Tudo ---------- */
-.tudo-grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(12.2rem, 1fr)); gap: 0.2rem 2.2rem; }
+.tudo-grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 12.2rem), 1fr)); gap: 0.2rem 2.2rem; }
 .tudo-lugar { display: flex; align-items: center; gap: 0.9rem; min-height: 3.7rem; padding: 0.3rem 0; border: none; border-radius: var(--canto-botao); background: none; color: var(--cor-texto); font: inherit; text-align: left; cursor: pointer; }
 .tudo-lugar .linha-txt small { line-height: 1.35; }
 .tudo-lugar[data-hovered] .linha-nome { text-decoration: underline; text-underline-offset: 0.3em; }

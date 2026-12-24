@@ -7,6 +7,7 @@ import { textos } from "../textos/pt-BR";
 const t = textos.energia;
 const fmtHora = new Intl.DateTimeFormat("pt-BR", { hour: "2-digit", minute: "2-digit" });
 const fmtDia = new Intl.DateTimeFormat("pt-BR", { weekday: "short", day: "numeric" });
+const fmtSemana = new Intl.DateTimeFormat("pt-BR", { weekday: "short" });
 const fmtDiaLongo = new Intl.DateTimeFormat("pt-BR", { weekday: "long", day: "numeric", month: "long" });
 
 /** A energia dos últimos 14 dias; tocar num dia mostra os horários. Fica no Histórico da Saúde. */
@@ -48,7 +49,13 @@ export function HistoricoEnergia() {
                 <span className="grafico-coluna" aria-hidden="true">
                   {media != null && <span className="grafico-barra" style={{ height: `${(media / 5) * 100}%` }} />}
                 </span>
-                <span className="grafico-dia" aria-hidden="true">{fmtDia.format(d).replace(".", "")}</span>
+                <span className="grafico-dia" aria-hidden="true">
+                  <span className="grafico-semana">
+                    {fmtSemana.format(d).charAt(0)}
+                    <span>{fmtSemana.format(d).slice(1, 3)}</span>
+                  </span>
+                  {d.getDate()}
+                </span>
               </button>
             </li>
           );

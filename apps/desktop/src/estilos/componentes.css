@@ -239,6 +239,8 @@
 }
 
 .entrada-texto:focus { outline: none; }
+/* A largura natural do campo não empurra a tela em celular estreito com letra grande. */
+.entrada > .entrada-texto { width: 100%; min-width: 0; }
 
 .entrada-texto.sozinha {
   border: 1px solid var(--cor-borda-controle);
@@ -376,7 +378,7 @@
   margin: 0;
   padding: var(--espaco-4);
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 10rem), 1fr));
   gap: var(--espaco-2) var(--espaco-4);
   border: 1px dashed var(--cor-borda-controle);
   border-radius: var(--canto);
@@ -408,7 +410,7 @@
 /* Palavras da recuperação */
 .palavras-grade {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 11rem), 1fr));
   gap: var(--espaco-3) var(--espaco-4);
 }
 
@@ -419,7 +421,7 @@
 .formulario { display: flex; flex-direction: column; gap: var(--espaco-4); }
 
 .linha-campo { display: flex; gap: var(--espaco-3); align-items: flex-end; flex-wrap: wrap; }
-.linha-campo .campo { flex: 1; min-width: 14rem; }
+.linha-campo .campo { flex: 1; min-width: min(100%, 14rem); }
 
 .linha-ajuste {
   display: flex;
@@ -520,12 +522,12 @@
 button.segmentado-opcao { border: none; background: transparent; font: inherit; letter-spacing: inherit; }
 
 .linha-campos { display: flex; flex-wrap: wrap; gap: var(--espaco-3); }
-.linha-campos .campo { flex: 1; min-width: 9rem; }
+.linha-campos .campo { flex: 1; min-width: min(100%, 9rem); }
 .janela-acoes .separado { margin-right: auto; }
 input[type="date"].entrada-texto, input[type="time"].entrada-texto { color-scheme: inherit; }
 
 /* Escolha de tema e de fundo */
-.grade-temas, .grade-fundos { display: grid; grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); gap: var(--espaco-3); }
+.grade-temas, .grade-fundos { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 8.5rem), 1fr)); gap: var(--espaco-3); }
 
 .opcao-tema, .opcao-fundo {
   display: grid;
@@ -559,7 +561,7 @@ input[type="date"].entrada-texto, input[type="time"].entrada-texto { color-schem
 
 /* Escolha (lista que abre) */
 .escolha-botao { justify-content: space-between; width: 100%; max-width: 28rem; text-align: left; }
-.escolha-valor { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.escolha-valor { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .escolha-valor[data-placeholder] { color: var(--cor-texto-suave); }
 .escolha-popover { max-height: 18rem; overflow-y: auto; min-width: var(--trigger-width); }
 .menu-item[data-selected] { font-weight: 650; }
@@ -1112,7 +1114,7 @@ input[type="date"].entrada-texto, input[type="time"].entrada-texto { color-schem
 .org-etiqueta-linha { display: flex; align-items: center; gap: var(--espaco-2); flex-wrap: wrap; }
 .org-etiqueta-linha .org-etiqueta { min-width: 5rem; justify-content: center; }
 .org-etiqueta-linha input { flex: 1 1 8rem; border: 1px solid var(--cor-borda-controle); border-radius: var(--canto-pequeno); }
-.org-capas-imagens { display: grid; grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr)); gap: var(--espaco-2); }
+.org-capas-imagens { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 7rem), 1fr)); gap: var(--espaco-2); }
 .org-capa-opcao { padding: 3px; border: 2px solid transparent; border-radius: var(--canto); background: none; cursor: pointer; }
 .org-capa-opcao[aria-pressed="true"] { border-color: var(--cor-foco); }
 .org-capa-opcao[data-focus-visible] { outline: 3px solid var(--cor-foco); outline-offset: 1px; }
@@ -1185,7 +1187,7 @@ input[type="date"].entrada-texto, input[type="time"].entrada-texto { color-schem
 .dinheiro-aba h2 { margin: 0; }
 
 /* Navegação entre meses */
-.dinheiro-mes-nav { display: flex; align-items: center; gap: var(--espaco-3); }
+.dinheiro-mes-nav { display: flex; flex-wrap: wrap; align-items: center; gap: var(--espaco-3); }
 .dinheiro-mes-nav h2 { flex: 1; text-align: center; font-size: 1.35rem; }
 .dinheiro-mes-nav .botao-icone,
 .dinheiro-linha .botao-icone { width: max(44px, 2.75rem); height: max(44px, 2.75rem); }
@@ -1317,13 +1319,13 @@ input[type="date"].entrada-texto, input[type="time"].entrada-texto { color-schem
 .saude-remedio { display: flex; flex-direction: column; gap: var(--espaco-2); padding: var(--espaco-3) 0; }
 .saude-remedio + .saude-remedio { border-top: 1px solid var(--cor-borda); }
 .saude-remedio.esmaecido .saude-ficha { opacity: 0.75; }
-.saude-ficha { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: var(--espaco-2) var(--espaco-4); margin: 0; }
+.saude-ficha { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); gap: var(--espaco-2) var(--espaco-4); margin: 0; }
 .saude-ficha > div { display: flex; flex-direction: column; gap: 2px; }
 .saude-ficha dt { font-size: 0.8rem; color: var(--cor-texto-suave); }
 .saude-ficha dd { margin: 0; }
 
 /* Registro rápido ("Como estou agora") */
-.saude-chips-tipo { display: grid; grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr)); gap: var(--espaco-2); }
+.saude-chips-tipo { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr)); gap: var(--espaco-2); }
 .saude-chip-tipo { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--espaco-1); min-height: 4.5rem; padding: var(--espaco-2) var(--espaco-3); border: 1px solid var(--cor-borda-controle); border-radius: var(--canto); background: var(--cor-superficie); color: var(--cor-texto); font: inherit; font-weight: 600; text-align: center; cursor: pointer; transition: background var(--transicao), border-color var(--transicao); }
 .saude-chip-tipo > svg { color: var(--etq); }
 .saude-chip-tipo[data-hovered] { background: var(--cor-superficie-alternativa); }
@@ -1812,7 +1814,7 @@ input[type="date"].entrada-texto, input[type="time"].entrada-texto { color-schem
 
 /* Estilos da pessoa: janela de criar/editar e a lista. */
 .estilo-janela { display: grid; gap: var(--espaco-3); }
-.estilo-grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); gap: var(--espaco-3); }
+.estilo-grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr)); gap: var(--espaco-3); }
 .estilo-campo { margin: 0; }
 .estilo-campo .fita-fonte { width: 100%; max-width: none; min-height: 44px; }
 .estilo-letra { display: flex; flex-wrap: wrap; gap: var(--espaco-3); }

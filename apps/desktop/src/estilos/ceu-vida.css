@@ -17,6 +17,7 @@
 .saude-doses > li { min-height: 3.6rem; padding: var(--espaco-2) var(--espaco-1); gap: var(--espaco-2) var(--espaco-4); }
 .saude-doses > li:last-child, .saude-registros > li:last-child, .saude-remedios > li:last-child, .saude-consultas > li:last-child { border-bottom: 1px solid var(--cor-borda); }
 .saude-doses > li { flex-wrap: nowrap; }
+@media (max-width: 26em) { .saude-doses > li, .saude-doses .quebra { flex-wrap: wrap; } .saude-dose-nome .texto-suave { white-space: normal; } }
 .saude-dose-nome { min-width: 0; }
 .saude-dose-nome .texto-suave { white-space: nowrap; }
 .saude-doses .quebra { display: flex; align-items: center; gap: 0 var(--espaco-2); }
@@ -140,7 +141,7 @@
 .passo-linha { padding: var(--espaco-2) var(--espaco-1); border: none; border-top: 1px solid var(--cor-borda); border-radius: 0; background: none; }
 .passo-numero { font-family: var(--fonte-titulo); font-weight: 700; text-align: left; font-variant-numeric: tabular-nums; }
 /* Personalizar: cores e dias em botões pequenos. */
-.rotina-cores { grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); }
+.rotina-cores { grid-template-columns: repeat(auto-fill, minmax(min(100%, 8.5rem), 1fr)); }
 .rotina-cor-opcao { padding: 0.3rem 0.9rem 0.3rem 0.4rem; border: 1.5px solid transparent; border-radius: var(--canto-botao); }
 .rotina-cor-opcao[data-selected] { border-color: var(--cor-texto); box-shadow: none; background: var(--cor-superficie-alternativa); }
 .rotina-cor-amostra { border: none; }
@@ -166,6 +167,13 @@
 .agenda-lista-dia .ocorrencia { min-height: 3.6rem; gap: var(--espaco-1) var(--espaco-4); padding-block: var(--espaco-2); }
 .agenda-lista-dia .ocorrencia-hora { color: var(--cor-texto); font-family: var(--fonte-titulo); font-size: 1.05rem; font-weight: 700; }
 .agenda-lista-dia .ocorrencia-titulo { font-size: 1rem; font-weight: 600; }
+/* Pouco espaço para a letra escolhida: a hora fica em cima do nome. */
+.agenda-lista-dia { container-type: inline-size; }
+@container (max-width: 19rem) {
+  .agenda-lista-dia .ocorrencia { grid-template-columns: 0.75rem minmax(0, 1fr); gap: 0.1rem var(--espaco-3); }
+  .agenda-lista-dia .ocorrencia > * { grid-column: 2; }
+  .agenda-lista-dia .ocorrencia::before { grid-row: 1; }
+}
 /* Semana: sete colunas separadas por um fio; hoje só engrossa o traço do alto. */
 .semana { gap: 0; border-top: 1px solid var(--cor-borda); }
 .semana-dia, .semana-dia.hoje { gap: var(--espaco-2); padding: var(--espaco-3) var(--espaco-2) var(--espaco-4); border: none; border-radius: 0; background: none; }

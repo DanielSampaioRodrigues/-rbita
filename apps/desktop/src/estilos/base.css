@@ -192,3 +192,7 @@ svg.icone { filter: var(--filtro-icone, none); }
 
 /* A prévia do editor mostra o tema como ele é, sem o contorno do app. */
 :root[data-contorno="true"] :is(.previa-tema, .previa-tema *) { text-shadow: none; }
+
+/* Nada passa da largura da tela, nem com a letra no maior tamanho num celular estreito.
+   (Peso zero: qualquer regra própria da peça continua valendo.) */
+:where(.pagina, .bloco, .cartao, .formulario, .janela-dialogo, .grupo-campos, .secao-relacoes, .relacao, .ajuda-painel) > :where(*) { max-width: 100%; min-width: 0; }
