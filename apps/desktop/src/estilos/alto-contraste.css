@@ -1,0 +1,57 @@
+/* Alto contraste do Windows (Configurações, Acessibilidade, Temas de contraste).
+   Nesse modo o Windows troca todas as cores pelas que a pessoa escolheu, e tudo o que
+   era marcado só com cor de fundo some. Aqui cada marca volta, nas cores dela. */
+@media (forced-colors: active) {
+  /* O risco embaixo do que está escolhido. */
+  .lugar[aria-current="page"]::after,
+  .segmentado-opcao[data-selected]::after,
+  .aba[data-selected]::after,
+  .caderno-aba.atual .caderno-aba-nome::after,
+  .caderno-painel-aba.ativa::after,
+  .estante-aba[aria-pressed="true"]::after,
+  .estante-continuar::after,
+  .leitor-ligavel[aria-pressed="true"]::after,
+  .cad-estilo[aria-pressed="true"]::before,
+  .feito .linha-nome::after,
+  .semana-dia.hoje .agenda-dia-anel::after { background: Highlight; }
+
+  /* Botão ligado e opção escolhida, quando a marca era só um fundo. */
+  :is(.cad-b, .botao-icone, .caderno-fmt, .botao-texto-pequeno, .rico-botao).ativo,
+  :is(.escolha, .dinheiro-chip, .saude-chip-tipo, .saude-nivel, .saude-gatilho, .rotina-dia, .rotina-cor-opcao, .etiqueta-alternar, .energia-nivel, .rico-botao, .aparencia-saida-botao, .energia-corpo-coisa)[data-selected],
+  :is(.escolha, .cad-sel-b, .aula-b, .botao-icone, .hobby-amostra-botao)[aria-pressed="true"],
+  :is(.cad-escolhas, .cad-formas, .cad-grossuras, .cad-fileira) :is([aria-checked="true"], [aria-pressed="true"]),
+  .ajustes-nav .ajustes-entrada[aria-current="true"],
+  .aula-fala[aria-current="true"] { outline: 2px solid Highlight; outline-offset: -2px; }
+  .opcao-tema[data-selected] { outline: 3px solid Highlight; outline-offset: -3px; }
+  .mes-dia.hoje .mes-numero { outline: 2px solid Highlight; }
+
+  /* A chave de ligar e desligar: a bolinha à vista, e o trilho cheio quando ligada. */
+  .interruptor-trilho { border-color: ButtonText; }
+  .interruptor-bolinha { background: ButtonText; }
+  .interruptor[data-selected] .interruptor-trilho { background: Highlight; border-color: Highlight; }
+  .interruptor[data-selected] .interruptor-bolinha { background: HighlightText; }
+  :is(.caixa-quadrado, .rotina-caixa, .org-caixa-marca, .ia-chat-marca) { border-color: ButtonText; }
+  :is(.caixa, .menu-item-pasta, .rotina-passo, .org-caixa, .ia-chat-fonte)[data-selected] :is(.caixa-quadrado, .rotina-caixa, .org-caixa-marca, .ia-chat-marca) { background: Highlight; border-color: Highlight; color: HighlightText; }
+
+  /* O visto do que ainda não foi feito era só transparente: aqui apareceria como feito. */
+  :is(.caixa, .menu-item-pasta, .rotina-passo, .org-caixa, .ia-chat-fonte):not([data-selected]) :is(.caixa-quadrado, .rotina-caixa, .org-caixa-marca, .ia-chat-marca) > svg { visibility: hidden; }
+
+  /* Barras e gráficos feitos de fundo. */
+  .barra-progresso-preenchido, .org-progresso-barra > span, .saude-barra, .linha-tempo .linha-tempo-barra { background: Highlight; }
+  .org-progresso-barra { outline: 1px solid CanvasText; }
+
+  /* O foco do teclado não se confunde com o que está escolhido. */
+  :is(:focus-visible, [data-focus-visible]) { outline: 3px solid CanvasText; outline-offset: 2px; }
+
+  /* Onde a cor é o próprio conteúdo, ela fica: papel, capas e amostras. */
+  .caderno-folha-area, .caderno-mini, .caderno-capa, .estante-capa, .capa-arte, .capa-cor,
+  .etiqueta-cor, .pj-pasta-ponto, .hobby-amostra, .hobby-fundo-previa, .rotina-cor-amostra,
+  .caderno-cor, .caderno-cor-escolher, .amostra-cor, .estilo-cor, .caderno-galeria-amostra,
+  .caderno-fmt-fundo, .caderno-fita, .amostra-tema, .org-capa-cor { forced-color-adjust: none; }
+
+  /* Letra transparente de propósito: a resposta embaixo da fita e o texto por cima do PDF. */
+  .fita-texto:not(.vista), .textLayer { forced-color-adjust: none; }
+
+  /* Enfeite não ajuda aqui. */
+  .serra { display: none; }
+}

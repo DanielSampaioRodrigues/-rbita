@@ -8,6 +8,8 @@ Esta versão conserta o que falhava no Windows e deixa os primeiros passos mais 
 
 - **A janela cabe na tela** do notebook, com todos os botões à vista. Ela volta no tamanho em que você fechou.
 
+- **Alto contraste do Windows**: a aba escolhida, as chaves e os passos feitos voltam a aparecer marcados.
+
 - **Um Órbita por vez**: abrir de novo traz a janela que já estava aberta.
 
 - **Computador novo**: em alguns, o Órbita nem abria, porque faltava uma peça que não vem com o Windows. Ele não precisa mais dela.

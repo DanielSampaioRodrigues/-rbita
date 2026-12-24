@@ -69,7 +69,7 @@ A Microsoft diz que a conferência de identidade vale no mundo todo, mas a lista
 | Site | A página de início do endereço definitivo |
 | Contato de suporte | O e-mail do Órbita, quando existir. Até lá, a página de recados do GitHub |
 | Compras fora do sistema da Microsoft | Não marcar: o Órbita não vende nada |
-| Testado para acessibilidade | **Não marcar ainda.** A regra pede conferência com o Narrador, a Lupa, o teclado na tela e o alto contraste do Windows. O Órbita foi conferido em contraste, teclado e nomes para leitor de tela, mas não com essas ferramentas |
+| Testado para acessibilidade | **Não marcar ainda.** A regra pede conferência com o Narrador, a Lupa, o teclado na tela e o alto contraste do Windows. O Órbita foi conferido em contraste, teclado, nomes para leitor de tela e alto contraste (simulado), mas não com o Narrador, a Lupa e o teclado na tela de verdade |
 | Instalar em outro disco | Deixar marcado |
 | Cópia automática dos dados no OneDrive | Desmarcar: os dados do Órbita são criptografados com uma chave deste computador, e a cópia certa é a do próprio Órbita |
 | Aceita caneta | Marcar |
