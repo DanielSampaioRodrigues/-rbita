@@ -9,6 +9,41 @@ import pacote from "./package.json" with { type: "json" };
 // service worker que guarda os arquivos para abrir sem internet.
 const WEB = process.env.VITE_ORBITA_WEB === "1";
 
+/** A peça que abre as letras para o PDF (woff2-encoder) monta código em tempo de uso, e a política
+ *  de conteúdo do Órbita não deixa (até a 0.60 o PDF não saía no Windows por isso). Aqui esse trecho
+ *  vira uma função comum, que faz o mesmo. Se a peça mudar numa versão nova, a montagem para e avisa. */
+export function semCodigoMontado(): Plugin {
+  const COMECO = 'b="void"!==I[0].name,c="",W="",Y=0;';
+  const FIM = "})(Function,m).apply(null,h)}(A,[C[0],null]";
+  const COMUM = 'b="void"!==I[0].name;return function(){if(arguments.length!==G-2)P(`function ${A} called with ${arguments.length} arguments, expected ${G-2}`);' +
+    "var d=l?[]:null,m=[B];for(var h=0;h<G-2;++h)m.push(I[h+2].toWireType(d,arguments[h]));var E=g.apply(null,m);" +
+    "if(l)AQ(d);else for(var N=2;N<G;++N)null!==I[N].destructorFunction&&I[N].destructorFunction(m[N-1]);if(b)return I[0].fromWireType(E)}}(A,[C[0],null]";
+  return {
+    name: "orbita-sem-codigo-montado",
+    apply: "build",
+    transform(codigo, id) {
+      if (!/woff2-encoder[\\/]dist[\\/]decompress\.js/.test(id)) return null;
+      // O "for(var" do trecho original vira só "var": a função comum não tem laço ali.
+      const i = codigo.indexOf(`for(var ${COMECO}`), f = codigo.indexOf(FIM, i);
+      if (i < 0 || f < 0) throw new Error("woff2-encoder mudou: refazer o conserto do código montado (vite.config.ts).");
+      return { code: `${codigo.slice(0, i)}var ${COMUM}${codigo.slice(f + FIM.length)}`, map: null };
+    },
+  };
+}
+
+/** A política de conteúdo do Windows (tauri.conf.json), com o que só o navegador precisa: falar
+ *  direto com a IA que a pessoa escolher e o botão de entrar do Google. O resto é igual: nenhum
+ *  código de fora roda dentro do Órbita, venha ele num livro, numa imagem ou num texto colado. */
+export function politicaDoNavegador(): string {
+  const conf = JSON.parse(readFileSync(new URL("./src-tauri/tauri.conf.json", import.meta.url), "utf8")) as { app: { security: { csp: string } } };
+  const google = "https://accounts.google.com/gsi/";
+  return conf.app.security.csp
+    .replace(/connect-src [^;]+/, "connect-src 'self' data: blob: https: http://localhost:* http://127.0.0.1:*")
+    .replace(/script-src ([^;]+)/, `script-src $1 ${google}client`)
+    .replace(/style-src ([^;]+)/, `style-src $1 ${google}style`)
+    .replace(/frame-src ([^;]+)/, `frame-src $1 ${google}`);
+}
+
 function versaoDeNavegador(): Plugin {
   const pasta = new URL("./web-publico/", import.meta.url);
   const icones = ["icone-180.png", "icone-192.png", "icone-512.png", "icone-maskable-512.png"];
@@ -17,7 +52,7 @@ function versaoDeNavegador(): Plugin {
     apply: "build",
     enforce: "post",
     transformIndexHtml(html) {
-      return html.replace(
+      return html.replace("<head>", `<head>\n    <meta http-equiv="Content-Security-Policy" content="${politicaDoNavegador()}" />`).replace(
           "</head>",
           [
             '    <link rel="manifest" href="./manifest.webmanifest" />',
@@ -87,7 +122,7 @@ function pastaDeTeste(): Plugin {
 
 // Porta fixa para o Tauri encontrar a interface durante o desenvolvimento.
 export default defineConfig({
-  plugins: [react(), pastaDeTeste(), ...(WEB ? [versaoDeNavegador()] : [])],
+  plugins: [react(), pastaDeTeste(), semCodigoMontado(), ...(WEB ? [versaoDeNavegador()] : [])],
   clearScreen: false,
   define: { __VERSAO__: JSON.stringify(pacote.version) },
   // Na web, caminhos relativos: o app funciona em qualquer subpasta do site.

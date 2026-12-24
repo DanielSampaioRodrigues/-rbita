@@ -29,6 +29,19 @@ export function svgLimpo(svg: string): string {
   return DOMPurify.sanitize(svg, { USE_PROFILES: { svg: true, svgFilters: true }, FORBID_TAGS: ["script", "foreignObject"], FORBID_ATTR: ["href", "xlink:href"] });
 }
 
+const jaLimpos = new Map<string, string>();
+/** O texto de uma caixa do caderno, pronto para mostrar. Ele já entrou limpo, mas a página pode
+ *  ter vindo de uma cópia ou de outro aparelho: aqui passa de novo pela limpeza (uma vez por texto). */
+export function htmlDaCaixa(html: string): string {
+  let limpo = jaLimpos.get(html);
+  if (limpo === undefined) {
+    if (jaLimpos.size > 400) jaLimpos.clear();
+    limpo = DOMPurify.sanitize(html, { USE_PROFILES: { html: true }, FORBID_TAGS: ["style", "iframe", "form"], FORBID_ATTR: ["srcset"] });
+    jaLimpos.set(html, limpo);
+  }
+  return limpo;
+}
+
 /** O que há na área de transferência, do jeito que o caderno usa. */
 export type Colado =
   | { tipo: "imagem"; blob: Blob }

@@ -29,7 +29,7 @@ import { urlAdesivo, urlCapaArte } from "./galeria";
 import { RenderCapaCena } from "./CapaEditor";
 import { CORES_LINHA, CORES_PAPEL, SeletorCor } from "./SeletorCor";
 import { CamadaDocumento, DocumentoEstatico } from "./Documento";
-import { coladoDoEvento, lerAreaDeTransferencia, textoParaHtml, type Colado } from "./colar";
+import { coladoDoEvento, htmlDaCaixa, lerAreaDeTransferencia, textoParaHtml, type Colado } from "./colar";
 import { EditarImagem, type ModoEdicao } from "./EditarImagem";
 import { carregarImagem, transformar } from "./imagemEdicao";
 import { DocumentoAberto } from "./DocumentoAberto";
@@ -3691,7 +3691,7 @@ const TextosDaMini = ({ elementos: els }: { elementos: Elemento[] }) => (
   <>
       {els.filter((e): e is Texto => e.tipo === "texto").map((tx) => (
         <div key={tx.id} className="caderno-mini-texto" style={{ left: tx.x, top: tx.y, maxWidth: tx.largura, ...((tx.alinhamento ?? "esquerda") !== "esquerda" ? { width: tx.largura } : {}), color: tx.cor, fontSize: tx.tamanho, fontFamily: fonteCss(tx.fonte), textAlign: ALINHAR_CSS[tx.alinhamento ?? "esquerda"], ...(tx.fundo ? { background: tx.fundo, padding: "7px 9px", borderRadius: 5 } : {}) }}
-          dangerouslySetInnerHTML={{ __html: tx.texto }} />
+          dangerouslySetInnerHTML={{ __html: htmlDaCaixa(tx.texto) }} />
       ))}
   </>
 );
@@ -4147,7 +4147,7 @@ function CaixaTexto({ caixa: tx, escala, editando, ativa, negritoPadrao, slot, a
       </div>
     );
   }
-  const miolo = textoVazio(tx.texto) ? `<span class="caderno-caixa-vazio">${t.texto.vazio}</span>` : tx.texto;
+  const miolo = textoVazio(tx.texto) ? `<span class="caderno-caixa-vazio">${t.texto.vazio}</span>` : htmlDaCaixa(tx.texto);
   return (
     <div ref={ref} data-texto={tx.id} className={classeCaixa} style={estiloCaixa}
       onPointerDown={ativa ? (e) => { e.stopPropagation(); e.preventDefault(); aoSelecionar(); } : undefined}>

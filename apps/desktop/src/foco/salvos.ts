@@ -55,3 +55,30 @@ export const lojaSalvos = criarLoja<FocoSalvo[]>({
 
 export const novoId = () =>
   typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : `f${Date.now()}${Math.random().toString(36).slice(2)}`;
+
+/** O relógio do foco (minutos e hora de terminar) fica no localStorage, para sobreviver a fechar o app. */
+export const CHAVE_RELOGIO = "orbita.foco";
+
+/** O assunto do foco é escrito pela pessoa ("terapia", o nome de alguém): fica no cofre, com o resto. */
+export const lojaAssunto = criarLoja<string>({
+  chave: "foco.assunto",
+  // Até a 0.60 ele ia junto com o relógio: passa para o cofre e sai de lá.
+  antiga: {
+    ler: () => {
+      try {
+        const a = (JSON.parse(globalThis.localStorage?.getItem(CHAVE_RELOGIO) ?? "null") as { assunto?: unknown } | null)?.assunto;
+        return typeof a === "string" ? a : undefined;
+      } catch {
+        return undefined;
+      }
+    },
+    apagar: () => {
+      try {
+        const { assunto: _, ...relogio } = JSON.parse(localStorage.getItem(CHAVE_RELOGIO) ?? "{}") as Record<string, unknown>;
+        localStorage.setItem(CHAVE_RELOGIO, JSON.stringify(relogio));
+      } catch { /* sem armazenamento: nada a apagar */ }
+    },
+  },
+  vazio: () => "",
+  validar: (b) => (typeof b === "string" ? b : ""),
+});

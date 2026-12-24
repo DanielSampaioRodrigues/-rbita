@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { api } from "../api";
 import { validar } from "../preferencias";
 import { anguloPonteiro, areiaAmpulheta } from "./Mostradores";
-import { CHAVE_SALVOS_ANTIGA, limitarMinutos, lojaSalvos, MAXIMO_SALVOS, validarSalvos } from "./salvos";
+import { CHAVE_RELOGIO, CHAVE_SALVOS_ANTIGA, limitarMinutos, lojaAssunto, lojaSalvos, MAXIMO_SALVOS, validarSalvos } from "./salvos";
 
 class Memoria implements Storage {
   private dados = new Map<string, string>();
@@ -98,5 +98,21 @@ describe("focos salvos", () => {
     expect(limitarMinutos("abc")).toBe(1);
     expect(limitarMinutos("abc", 0)).toBe(0);
     expect(limitarMinutos(25)).toBe(25);
+  });
+});
+
+describe("assunto do foco", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("sai do localStorage e vai para o cofre, e o relógio continua", async () => {
+    const memoria = new Memoria();
+    vi.stubGlobal("localStorage", memoria);
+    await api.apagarValor("foco.assunto");
+    memoria.setItem(CHAVE_RELOGIO, JSON.stringify({ modo: "foco", minutos: 45, assunto: "terapia", terminaEm: 123 }));
+    await lojaAssunto.carregar();
+    expect(lojaAssunto.obter()).toBe("terapia");
+    expect(await api.lerValor("foco.assunto")).toBe("terapia");
+    expect(memoria.getItem(CHAVE_RELOGIO)).not.toContain("terapia");
+    expect(JSON.parse(memoria.getItem(CHAVE_RELOGIO)!)).toMatchObject({ minutos: 45, terminaEm: 123 });
   });
 });

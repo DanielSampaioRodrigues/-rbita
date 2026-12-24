@@ -751,10 +751,15 @@ export function modoWeb(criarBase: (chamar: Chamar) => Api, { ErroOrbita: E, com
     abrirAnexo: async (id) => {
       const a = anexoVisto(id);
       if (a.tipo === "link") {
+        // O anexo pode ter vindo de uma cópia ou de outro aparelho: só endereço da web sai daqui.
+        if (!/^https?:\/\//i.test(a.endereco)) throw new E("arquivo", "Não foi possível abrir: este link não é um endereço da web.");
         window.open(a.endereco, "_blank", "noopener");
         return;
       }
-      window.open(URL.createObjectURL(await blobDoAnexo(id, a.nome)), "_blank", "noopener");
+      const conteudo = await blobDoAnexo(id, a.nome);
+      // Um SVG aberto numa aba roda como página, com acesso ao que é do Órbita: vira arquivo baixado.
+      if (conteudo.type === MIMES.svg) return baixar(nomeDe(a.nome, "imagem.svg"), conteudo);
+      window.open(URL.createObjectURL(conteudo), "_blank", "noopener");
     },
 
     // ── O que ainda não existe no navegador ──

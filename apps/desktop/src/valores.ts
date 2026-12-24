@@ -8,7 +8,7 @@ import { api } from "./api";
 import { registrarPendencia } from "./pendencias";
 
 /** Todas as chaves usadas hoje (para a exportação em JSON). */
-export const CHAVES_DE_VALOR = ["rotinas.personalizacao", "rotinas.feitos", "foco.salvos", "energia.contas", "energia.corpo", "leitura.estante", "leitura.config", "estudos.extras", "saude.ciclo"] as const;
+export const CHAVES_DE_VALOR = ["rotinas.personalizacao", "rotinas.feitos", "foco.salvos", "foco.assunto", "energia.contas", "energia.corpo", "leitura.estante", "leitura.config", "estudos.extras", "saude.ciclo"] as const;
 export type ChaveDeValor = (typeof CHAVES_DE_VALOR)[number];
 
 function lerAntigo(chave: string): string | null {

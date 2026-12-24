@@ -946,12 +946,20 @@ pub async fn abrir_anexo(app: tauri::AppHandle, estado: State<'_, Estado>, id: S
         let c = if a.tipo == "link" { Vec::new() } else { anexos::conteudo(&s.conn, &id)? };
         Ok((a, c))
     })?;
+    // O anexo pode ter vindo de uma cópia ou de outro aparelho: confere de novo o que vai para fora.
     if a.tipo == "link" {
+        if !(a.endereco.starts_with("https://") || a.endereco.starts_with("http://")) {
+            return Err(Erro::Arquivo("este link não é um endereço da web".into()));
+        }
         return app.opener().open_url(&a.endereco, None::<&str>).map_err(|e| Erro::Interno(e.to_string()));
     }
-    let pasta = pasta_temporaria_anexos().join(&a.id);
+    let nome = anexos::nome_limpo(&a.nome);
+    if anexos::eh_programa(&nome) {
+        return Err(Erro::Arquivo("este anexo é um programa, e o Órbita não abre programas. Se você confia nele, salve uma cópia e abra por fora".into()));
+    }
+    let pasta = pasta_temporaria_anexos().join(anexos::nome_limpo(&a.id));
     std::fs::create_dir_all(&pasta)?;
-    let caminho = pasta.join(&a.nome);
+    let caminho = pasta.join(&nome);
     std::fs::write(&caminho, conteudo)?;
     app.opener().open_path(caminho.to_string_lossy(), None::<&str>).map_err(|e| Erro::Interno(e.to_string()))
 }

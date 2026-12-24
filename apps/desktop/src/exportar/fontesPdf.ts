@@ -100,7 +100,8 @@ export class FontesDoPdf {
           // WOFF2 ("wOF2") vira TTF antes (o leitor de fontes do PDF erra nas letras com acento do WOFF2).
           if (bytes[0] === 0x77 && bytes[1] === 0x4f && bytes[2] === 0x46 && bytes[3] === 0x32) {
             const { default: descomprimir } = await import("woff2-encoder/decompress");
-            bytes = await descomprimir(bytes);
+            // A peça não avisa quando falha ao começar: sem este limite, o PDF ficaria esperando para sempre.
+            bytes = await Promise.race([descomprimir(bytes), new Promise<never>((_, falhar) => setTimeout(() => falhar(new Error("demorou")), 20_000))]);
           }
           const fonte = await this.doc.embedFont(bytes, { subset: true });
           return { fonte, letras: new Set(fonte.getCharacterSet()) };

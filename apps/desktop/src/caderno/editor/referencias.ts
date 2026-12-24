@@ -4,6 +4,7 @@
 // Estilos CSL e idioma pt-BR: Citation Style Language (citationstyles.org), licença
 // Creative Commons BY-SA 3.0 ("associacao-brasileira-de-normas-tecnicas.csl",
 // "elsevier-vancouver.csl", "locales-pt-BR.xml"); o APA vem com o citation-js.
+import DOMPurify from "dompurify";
 import abnt from "./csl/associacao-brasileira-de-normas-tecnicas.csl?raw";
 import ptBR from "./csl/locales-pt-BR.xml?raw";
 import vancouver from "./csl/vancouver.csl?raw";
@@ -106,9 +107,10 @@ export async function formatarReferencia(r: Referencia, norma: Norma): Promise<{
   const html = c.format("bibliography", { ...opcoes, format: "html" });
   const texto = c.format("bibliography", { ...opcoes, format: "text" }).trim();
   const d = document.createElement("div");
-  d.innerHTML = html;
+  // O título vem de fora (Crossref, OpenLibrary) e pode trazer marcas: só itálico e afins passam.
+  d.innerHTML = DOMPurify.sanitize(html, { ALLOWED_TAGS: ["div", "span", "i", "em", "b", "strong", "sup", "sub"], ALLOWED_ATTR: ["class", "style"] });
   const entrada = d.querySelector(".csl-entry");
-  return { html: (entrada?.innerHTML ?? html).trim(), texto };
+  return { html: (entrada ?? d).innerHTML.trim(), texto };
 }
 
 /** A citação no texto: (SILVA, 2020) na ABNT, (Silva, 2020) na APA, [1] na Vancouver. */

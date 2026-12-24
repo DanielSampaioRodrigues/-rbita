@@ -3,6 +3,7 @@
 // vetor (nítidos em qualquer zoom) e imagens. Cada palavra vai no lugar exato em que
 // estava na tela; se a fonte do PDF for um pouco mais larga ou estreita, a palavra é
 // ajustada à largura medida.
+import { textos } from "../textos/pt-BR";
 import type { PDFDocument, PDFImage, PDFPage, PDFRef } from "pdf-lib";
 import { FontesDoPdf, type FontePdf } from "./fontesPdf";
 import { fundoComoImagem } from "./fundos";
@@ -162,7 +163,8 @@ export async function gerarPdf(paginas: PaginaMedida[] | AsyncIterable<PaginaMed
 
     const texto = async (it: Extract<ItemDesenho, { tipo: "texto" }>) => {
       const f = await fontes.fonte(it.familia, it.peso, it.italico);
-      if (!f) return;
+      // Um PDF sem o texto, e sem aviso, seria pior do que não sair.
+      if (!f) throw new Error(textos.caderno.enviar.semLetras);
       // Letras que a fonte não tem caem numa reserva (ou somem, se nem ela tiver).
       let reserva: FontePdf | null = null;
       const pedacos: { t: string; f: FontePdf; pequeno: boolean }[] = [];

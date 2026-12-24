@@ -1,5 +1,5 @@
 import { Pause, Pencil, Play, Plus, Square, Trash2 } from "../icones";
-import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { Button, Form, ToggleButton, ToggleButtonGroup } from "react-aria-components";
 import { useRecado } from "../app/Recado";
 import { Astro } from "../app/secoes";
@@ -11,21 +11,20 @@ import { notificar } from "../notificar";
 import { ESTILOS_FOCO, type EstiloFoco } from "../preferencias";
 import { textos } from "../textos/pt-BR";
 import { Miniatura, Mostrador } from "./Mostradores";
-import { limitarMinutos, lojaSalvos, MAXIMO_NOME, MAXIMO_SALVOS, novoId, type FocoSalvo } from "./salvos";
+import { CHAVE_RELOGIO, limitarMinutos, lojaAssunto, lojaSalvos, MAXIMO_NOME, MAXIMO_SALVOS, novoId, type FocoSalvo } from "./salvos";
 import { useLoja } from "../valores";
 
 export { Relogio } from "./Mostradores";
 
 const t = textos.foco;
-const CHAVE = "orbita.foco";
 export const DURACOES = { foco: [10, 15, 25, 45, 60], pausa: [5, 10, 15] } as const;
 
 type Modo = "foco" | "pausa";
 
-interface EstadoFoco {
+/** O relógio: fica no localStorage, sem nada que a pessoa escreveu. */
+interface RelogioFoco {
   modo: Modo;
   minutos: number;
-  assunto: string;
   /** Quando termina (ms), se estiver correndo. */
   terminaEm: number | null;
   /** Quanto falta (ms), se estiver pausado. */
@@ -33,13 +32,15 @@ interface EstadoFoco {
   /** Minutos da pausa que fica pronta quando este foco terminar (de um foco salvo). */
   pausaDepois: number | null;
 }
+/** O relógio com o assunto, que fica no cofre. */
+type EstadoFoco = RelogioFoco & { assunto: string };
 
-const PARADO: EstadoFoco = { modo: "foco", minutos: 25, assunto: "", terminaEm: null, restantePausado: null, pausaDepois: null };
+const PARADO: RelogioFoco = { modo: "foco", minutos: 25, terminaEm: null, restantePausado: null, pausaDepois: null };
 
-function lerSalvo(): EstadoFoco {
+function lerSalvo(): RelogioFoco {
   try {
-    const e = JSON.parse(localStorage.getItem(CHAVE) ?? "null");
-    if (!e || typeof e.minutos !== "number") return PARADO;
+    const { assunto: _, ...e } = JSON.parse(localStorage.getItem(CHAVE_RELOGIO) ?? "null") ?? {};
+    if (typeof e.minutos !== "number") return PARADO;
     return { ...PARADO, ...e, pausaDepois: typeof e.pausaDepois === "number" ? e.pausaDepois : null };
   } catch {
     return PARADO;
@@ -69,17 +70,22 @@ export const useFoco = () => {
 
 /** O timer vive acima das páginas: continua contando enquanto a pessoa navega. */
 export function ProvedorFoco({ children }: { children: ReactNode }) {
-  const [estado, setEstado] = useState<EstadoFoco>(lerSalvo);
+  const [relogio, setEstado] = useState<RelogioFoco>(lerSalvo);
+  const assunto = useLoja(lojaAssunto);
+  const estado: EstadoFoco = { ...relogio, assunto };
+  const gravado = useRef(relogio);
   const [agora, setAgora] = useState(Date.now());
   const recado = useRecado();
 
   useEffect(() => {
+    if (gravado.current === relogio) return; // nada mudou desde que leu
+    gravado.current = relogio;
     try {
-      localStorage.setItem(CHAVE, JSON.stringify(estado));
+      localStorage.setItem(CHAVE_RELOGIO, JSON.stringify(relogio));
     } catch {
       // Sem armazenamento: o timer só não sobrevive a fechar o app.
     }
-  }, [estado]);
+  }, [relogio]);
 
   useEffect(() => {
     if (!estado.terminaEm) return;
@@ -107,20 +113,24 @@ export function ProvedorFoco({ children }: { children: ReactNode }) {
 
   const restante = estado.terminaEm ? Math.max(0, estado.terminaEm - agora) : estado.restantePausado;
 
-  const configurar = useCallback<ContextoFoco["configurar"]>((m) => setEstado((e) => ({ ...e, ...m })), []);
-  const comecar = useCallback((minutos?: number, assunto?: string) => {
+  const configurar = useCallback<ContextoFoco["configurar"]>(({ assunto: novo, ...m }) => {
+    if (novo !== undefined) lojaAssunto.mudar(() => novo);
+    if (Object.keys(m).length) setEstado((e) => ({ ...e, ...m }));
+  }, []);
+  const comecar = useCallback((minutos?: number, novo?: string) => {
     setAgora(Date.now());
+    if (novo !== undefined) lojaAssunto.mudar(() => novo);
     setEstado((e) => {
       const m = minutos ?? e.minutos;
-      return { ...e, minutos: m, assunto: assunto ?? e.assunto, terminaEm: Date.now() + m * 60_000, restantePausado: null, pausaDepois: null };
+      return { ...e, minutos: m, terminaEm: Date.now() + m * 60_000, restantePausado: null, pausaDepois: null };
     });
   }, []);
   const comecarSalvo = useCallback((f: FocoSalvo) => {
     setAgora(Date.now());
+    lojaAssunto.mudar(() => f.nome);
     setEstado({
       modo: "foco",
       minutos: f.minutos,
-      assunto: f.nome,
       terminaEm: Date.now() + f.minutos * 60_000,
       restantePausado: null,
       pausaDepois: f.pausa > 0 ? f.pausa : null,

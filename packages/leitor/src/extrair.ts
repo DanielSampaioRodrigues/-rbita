@@ -37,6 +37,7 @@ export async function extrairTextoEpub(bytes: ArrayBuffer): Promise<{ titulo: st
   // epub.js tem tipos incompletos: tratado de forma solta.
   const livro: any = ePub(bytes.slice(0));
   await livro.ready;
+  await Promise.resolve(livro.opened).catch(() => undefined);
   const capitulos: { titulo: string; texto: string }[] = [];
   const nomes = new Map<string, string>();
   try {

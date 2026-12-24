@@ -5,10 +5,11 @@
 //   pnpm motor && rm -rf dist-web && VITE_ORBITA_WEB=1 pnpm exec vite build
 //   node scripts/teste-web.cjs            (opções: --porta 8780, --mostrar para abrir a janela)
 //
-// São quatro roteiros independentes, que rodam ao mesmo tempo (uns 40 segundos):
+// São cinco roteiros independentes, que rodam ao mesmo tempo (uns 40 segundos):
 //   dia a dia    primeira vez sem PIN, um dado em cada espaço, recarregar, fechar logo depois de escrever, duas abas
 //   telas        abre todas as telas, abas e ajustes, de dia, de noite e no celular, e junta os erros
 //   proteção     PIN, bloquear, PIN errado, as 6 palavras, senha, cópia, restaurar num navegador limpo e por cima
+//   de fora      livro com código escondido, foto, figurinha, texto colado e PDF: funcionam, e nada de fora roda nem é chamado
 //   atualização  só com --antes <pasta>: cria dados na versão anterior já montada e abre com a nova, no mesmo endereço
 //                (a versão no ar está no repositório orbita-versoes, pasta app)
 //   Para rodar só alguns: --so "dia a dia,telas"
@@ -26,6 +27,7 @@ const http = require("http");
 const fs = require("fs");
 const os = require("os");
 const path = require("path");
+const zlib = require("zlib");
 
 let playwright;
 try {
@@ -274,6 +276,116 @@ async function telas(r) {
   await ctx.close();
 }
 
+// ── Roteiro 5: o que vem de fora ──────────────────────────────────────────────
+// Roda com a política de conteúdo ligada (a mesma do Windows): o que ela proibir por engano aparece aqui.
+async function deFora(r) {
+  const ctx = await r.contexto();
+  const p = await r.pagina(ctx, false);
+  const fora = [];
+  p.on("request", (q) => { if (/^https?:/.test(q.url()) && !q.url().startsWith(r.endereco)) fora.push(q.url()); });
+  // O que a política barrou de propósito (o livro hostil) aparece no console; aqui isso é acerto.
+  const falhar = r.falhou.bind(r);
+  r.falhou = (m) => (/rastreio\.invalid|Blocked script execution|mau\.js|unload is not allowed|inline (script|event handler)/.test(m) ? undefined : falhar(m));
+  await p.goto(r.endereco);
+  const invadiu = () => p.evaluate(() => window.INVADIU ?? null);
+  r.passo("primeira vez");
+  await primeiraVez(p);
+  r.confere(!!(await p.evaluate(() => document.querySelector('meta[http-equiv="Content-Security-Policy"]')?.content.includes("object-src 'none'"))), "a página não traz a política de conteúdo");
+
+  r.passo("livro com código escondido");
+  await ir(p, "Leitura");
+  await conteudo(p).getByRole("button", { name: "Adicionar livro" }).first().click();
+  const [fc] = await Promise.all([p.waitForEvent("filechooser"), janela(p).getByRole("button", { name: "Escolher arquivo" }).click()]);
+  await fc.setFiles(path.join(__dirname, "fixtures", "livro-hostil.epub"));
+  await p.waitForTimeout(900);
+  await janela(p).getByRole("button", { name: nome("Salvar") }).click();
+  await p.waitForTimeout(500);
+  await conteudo(p).getByRole("button", { name: /^(Ler|Abrir|Continuar)|Livro hostil/ }).first().click();
+  const pagina = async () => { for (const q of p.frames()) if (q !== p.mainFrame() && (await q.locator("h1.verde").count().catch(() => 0))) return q; return null; };
+  let livro = null;
+  for (let i = 0; i < 40 && !(livro = await pagina()); i++) await p.waitForTimeout(200);
+  r.confere(!!livro, "o livro não abriu");
+  if (livro) {
+    await p.waitForTimeout(500);
+    const v = await livro.evaluate(() => ({ cor: [...document.styleSheets].some((f) => { try { return [...f.cssRules].some((c) => c.selectorText === ".verde"); } catch { return false; } }), foto: document.querySelector("#dentro")?.naturalWidth ?? 0 }));
+    r.confere(v.cor, "o estilo do livro não carregou");
+    r.confere(v.foto === 20, "a imagem de dentro do livro não carregou");
+    r.confere((await invadiu()) === null, `o código do livro rodou (${await invadiu()})`);
+  }
+  await p.goto(r.endereco);
+  await hoje(p).waitFor();
+
+  r.passo("foto e figurinha no caderno");
+  await criarCaderno(p, "Caderno com fotos");
+  const foto = path.join(__dirname, "fixtures", "foto-teste.png");
+  const paginas = async () => p.evaluate(() => document.querySelectorAll(".caderno-folha-area").length);
+  const antes = await paginas();
+  await p.locator('input[type=file][accept^=".pdf"]').first().setInputFiles([foto]);
+  for (let i = 0; i < 30 && (await paginas()) <= antes; i++) await p.waitForTimeout(200);
+  r.confere((await paginas()) > antes, "a foto importada não virou página");
+  await p.locator('input[type=file][accept="image/*"]').first().setInputFiles([foto]);
+  await p.getByRole("button", { name: nome("Só a foto") }).click();
+  await p.waitForTimeout(1200);
+  const fotos = await p.evaluate(() => [...document.querySelectorAll(".caderno-folha-area image, .caderno-folha-area img")].length);
+  r.confere(fotos >= 2, `só ${fotos} foto(s) à vista no caderno`);
+
+  r.passo("texto colado com código");
+  await p.evaluate(() => {
+    const d = new DataTransfer();
+    d.setData("text/html", '<p>Colado <b>forte</b></p><img src="x" onerror="window.INVADIU=\'colado\'"><script>window.INVADIU="colado"</' + 'script><svg onload="window.INVADIU=\'svg\'"></svg><a href="javascript:window.INVADIU=1">x</a>');
+    d.setData("text/plain", "Colado forte");
+    (document.activeElement ?? document.body).dispatchEvent(new ClipboardEvent("paste", { clipboardData: d, bubbles: true, cancelable: true }));
+  });
+  await p.waitForTimeout(700);
+  r.confere((await invadiu()) === null, `o código colado rodou (${await invadiu()})`);
+  r.confere((await p.locator('a[href^="javascript"]').count()) === 0, "ficou um link com código");
+
+  r.passo("PDF do caderno leva as fotos");
+  await p.keyboard.press("Escape");
+  await p.locator('.cad-alto button[aria-haspopup="dialog"]').last().click();
+  await p.waitForTimeout(300);
+  const [baixado] = await Promise.all([
+    p.waitForEvent("download", { timeout: 25000 }),
+    (async () => { await p.getByRole("menuitem", { name: "PDF do caderno inteiro" }).or(p.getByRole("button", { name: "PDF do caderno inteiro" })).first().click(); const b = janela(p).getByRole("button", { name: /^(Salvar|Baixar)/ }); await b.waitFor({ timeout: 15000 }).then(() => b.click(), () => undefined); })(),
+  ]);
+  const pdf = fs.readFileSync(await baixado.path()).toString("latin1");
+  r.confere(/\/Subtype\s*\/Image/.test(pdf), "o PDF saiu sem as fotos");
+  // As fichas do PDF vão comprimidas: abre cada parte para achar a letra embutida.
+  const partes = [...pdf.matchAll(/stream\r?\n([\s\S]*?)\r?\nendstream/g)].map((m) => { try { return zlib.inflateSync(Buffer.from(m[1], "latin1")).toString("latin1"); } catch { return ""; } });
+  r.confere([pdf, ...partes].some((x) => x.includes("/FontFile2")), "o PDF saiu sem as letras do Órbita");
+  if (process.env.GUARDAR_PDF) await baixado.saveAs(process.env.GUARDAR_PDF);
+
+  r.passo("documento em PDF e Word");
+  await p.goto(r.endereco);
+  await hoje(p).waitFor();
+  await ir(p, "Caderno");
+  await conteudo(p).getByRole("button", { name: "Novo", exact: true }).first().click();
+  await p.getByRole("menuitem", { name: nome("Documento de texto") }).click();
+  await janela(p).getByRole("textbox").first().fill("Trabalho do teste");
+  await janela(p).getByRole("button", { name: nome("Criar e abrir") }).click();
+  await p.locator(".doc-conteudo").waitFor();
+  await p.locator(".doc-conteudo").click();
+  await p.keyboard.type("A memória não é um depósito.");
+  await p.waitForTimeout(300);
+  const enviar = async (opcao) => {
+    await p.locator('.cad-alto button[aria-haspopup="dialog"]').last().click();
+    await p.waitForTimeout(300);
+    const [d] = await Promise.all([
+      p.waitForEvent("download", { timeout: 20000 }),
+      p.locator(".cad-lista").getByRole("button", { name: opcao }).first().click(),
+    ]);
+    const onde = path.join(TMP, d.suggestedFilename());
+    await d.saveAs(onde);
+    return onde;
+  };
+  r.confere(fs.statSync(await enviar(/^PDF/)).size > 3000, "o PDF do documento saiu vazio");
+  const word = await enviar(/^Word/);
+  r.confere(fs.statSync(word).size > 2000, "o Word do documento saiu vazio");
+
+  r.confere(fora.length === 0, `o Órbita chamou endereços de fora: ${[...new Set(fora)].join(", ")}`);
+  await ctx.close();
+}
+
 // ── Roteiro 3: proteção e cópias ─────────────────────────────────────────────
 async function restaurarNoInicio(r, arquivo, senha, palavras) {
   const ctx = await r.contexto();
@@ -507,6 +619,7 @@ async function atualizacao(r, trocar) {
     ["dia a dia", diaADia],
     ["telas", telas],
     ["proteção", protecao],
+    ["de fora", deFora],
     ...(ANTES ? [["atualização", (r) => atualizacao(r, () => { pasta4 = DIST; })]] : []),
   ].filter(([n]) => !SO.length || SO.includes(n));
   await Promise.all(roteiros.map(async ([n, fazer]) => {

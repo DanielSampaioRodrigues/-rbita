@@ -26,7 +26,7 @@
       }
     ],
     "security": {
-      "csp": "default-src 'self'; connect-src 'self' ipc: http://ipc.localhost https://*.googleapis.com https://api.zotero.org https://doi.org https://*.doi.org https://*.crossref.org https://*.datacite.org https://openlibrary.org https://danielsampaiorodrigues.github.io; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'"
+      "csp": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' blob:; img-src 'self' data: blob:; font-src 'self' data: blob:; media-src 'self' data: blob:; worker-src 'self' blob:; frame-src 'self' blob:; connect-src 'self' data: blob: ipc: http://ipc.localhost https://*.googleapis.com https://api.zotero.org https://doi.org https://*.doi.org https://*.crossref.org https://*.datacite.org https://openlibrary.org https://danielsampaiorodrigues.github.io; object-src 'none'; base-uri 'self'; form-action 'none'"
     }
   },
   "bundle": {

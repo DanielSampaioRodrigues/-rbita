@@ -58,7 +58,18 @@ pub fn mime(nome: &str) -> &'static str {
     }
 }
 
-fn nome_limpo(nome: &str) -> String {
+/// Arquivos que o Windows executa ao abrir. Anexados, só saem por "Salvar uma cópia".
+pub fn eh_programa(nome: &str) -> bool {
+    const PROGRAMAS: &[&str] = &[
+        "exe", "com", "scr", "pif", "bat", "cmd", "ps1", "psm1", "vbs", "vbe", "js", "jse", "wsf", "wsh", "hta", "msi", "msp", "msix", "appx", "appinstaller",
+        "lnk", "url", "reg", "inf", "cpl", "jar", "chm", "msc", "scf", "gadget", "application", "library-ms", "search-ms", "settingcontent-ms", "iso", "vhd", "vhdx",
+    ];
+    // O Windows ignora ponto e espaço no fim do nome: "nota.exe. " também é um programa.
+    let nome = nome.trim_end_matches(['.', ' ']).to_lowercase();
+    nome.rsplit_once('.').is_some_and(|(_, ext)| PROGRAMAS.contains(&ext))
+}
+
+pub fn nome_limpo(nome: &str) -> String {
     let n: String = nome.chars().filter(|c| !c.is_control() && !['/', '\\', ':', '*', '?', '"', '<', '>', '|'].contains(c)).collect();
     let n = n.trim().chars().take(120).collect::<String>();
     if n.is_empty() { "anexo".into() } else { n }
@@ -184,6 +195,17 @@ mod testes {
     use super::*;
     use crate::banco::itens;
     use crate::banco::testes::banco_de_teste;
+
+    #[test]
+    fn programa_anexado_nao_abre_sozinho() {
+        for n in ["jogo.exe", "NOTA.PDF.EXE", "nota.exe. ", "atalho.lnk", "x.bat", "pagina.hta"] {
+            assert!(eh_programa(n), "{n}");
+        }
+        for n in ["artigo.pdf", "foto.png", "exe", "planilha.xlsx", "livro.epub", "exe.txt"] {
+            assert!(!eh_programa(n), "{n}");
+        }
+        assert_eq!(nome_limpo("..\\..\\Startup\\nota.pdf"), "....Startupnota.pdf");
+    }
 
     #[test]
     fn anexa_arquivos_e_links_e_exclui_de_verdade() {

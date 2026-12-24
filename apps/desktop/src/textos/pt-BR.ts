@@ -2638,6 +2638,7 @@ export const textos = {
       quadroPdf: "PDF do quadro (só a parte usada)",
       quadroPng: "Imagem do quadro (PNG, só a parte usada)",
       preparando: "Preparando o arquivo…",
+      semLetras: "as letras do documento não abriram. Seu texto está guardado. Feche o Órbita, abra e tente de novo.",
       compartilhado: "Pronto.",
       salvo: (c: string) => `Salvo em ${c}`,
       baixado: (n: string) => `"${n}" foi para a pasta de downloads.`,
