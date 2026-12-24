@@ -1,3 +1,35 @@
+Esta versão cuida do que não aparece: seus dados mais protegidos, o Órbita mais rápido e uma Ajuda dentro dele. O jeito de usar continua o mesmo.
+
+- **Ícone nas cores novas**: o desenho é o mesmo (o centro, a órbita e o ponto de agora), em azul no lugar do cinza e verde. Se o ícone mudou no seu aparelho, é por isso.
+
+- **Nada se perde ao sair**: o que você acabou de escrever ou riscar é guardado na hora em que você fecha, bloqueia ou troca de aplicativo. Antes, quem saía em menos de um segundo podia perder o fim.
+
+- **No navegador e no iPad**: com o Órbita aberto em duas abas, uma apagava o que a outra escrevia. Agora só uma funciona por vez. Se o aparelho não conseguir guardar, um aviso fica na tela, com o botão para salvar uma cópia. E acabou o limite de tamanho que fazia o Chrome e o Edge pararem de guardar.
+
+- **Cópia num passo só**: o arquivo e as 6 palavras, juntos. Uma vez por mês, no máximo, o Hoje lembra de fazer. Dá para desligar em Ajustes, Backup e nuvem.
+
+- **Apagar tudo deste aparelho**: em Ajustes, Segurança. Também serve para quem esqueceu o PIN e perdeu as 6 palavras: dá para começar de novo.
+
+- **Ajuda**, em Tudo: primeiros passos, o que mudou, contar um problema e quem fez o Órbita. Nada é enviado sem você ler e mandar.
+
+- **O campo do alto acha mais**: escreva "ajuda", "backup" ou "pin" para ir direto ao assunto.
+
+- **Mais rápido**: caderno grande e lista de ideias comprida abrem bem mais depressa, e salvar um PDF longo não trava mais a tela.
+
+- **Se uma tela parar**, o resto continua: aparece um aviso no lugar dela, com o botão para abrir de novo.
+
+- **Leitor de livros** no desenho novo: o papel vai até a borda e os ajustes ficam ao lado da página.
+
+- **Ordem da barra**: em Tudo, "Arrumar", as setas mudam a ordem.
+
+- **Google**: ligar o Drive não pede mais a permissão do Classroom. Ela só aparece para quem for usar o Classroom.
+
+- **Letra muito grande, teclado e leitor de tela**: consertos em todas as telas.
+
+---
+
+<!-- Abaixo: o que veio na 0.59.0. -->
+
 O caderno foi refeito: a folha ocupa a tela inteira e as ferramentas ficam na margem. Os cadernos, quadros e documentos que você já tem continuam iguais por dentro, e todas as ferramentas de antes continuam.
 
 - **Caderno aberto**: a folha vai de ponta a ponta. Na margem ficam caneta, borracha, selecionar, texto, "+" (foto, imagem, PDF, adesivos, gravar) e o estojo (formas, fita, régua, laser). Tocar na ferramenta usa; tocar de novo abre grossura, cor e ajustes. A margem pode ficar à esquerda, à direita, em cima ou embaixo.
