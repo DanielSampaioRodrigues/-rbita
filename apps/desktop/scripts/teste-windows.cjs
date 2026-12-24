@@ -143,8 +143,24 @@ async function umaJanela(p) {
   await foto(p, "2-ajustes-janela");
   ps("Get-Process orbita | ForEach-Object { [void]$_.CloseMainWindow() }");
   await espera(2500);
-  // Pelo título: escondido, sobra uma janela invisível do próprio Tauri, sem nome, que o Windows também conta.
-  const visivel = () => ps("@(Get-Process orbita | Where-Object { $_.MainWindowTitle }).Count") !== "0";
+  // As janelas do Órbita que o Windows dá como visíveis, com nome e tamanho. Peças do Tauri também abrem
+  // janelas próprias, de tamanho zero ou sem nome: por isso a conta é só da que se chama Órbita.
+  const janelas = () => ps(`
+    Add-Type -TypeDefinition 'using System; using System.Text; using System.Collections.Generic; using System.Runtime.InteropServices;
+      public static class Olho {
+        delegate bool Cada(IntPtr h, IntPtr l);
+        [DllImport("user32.dll")] static extern bool EnumWindows(Cada c, IntPtr l);
+        [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr h);
+        [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr h, out uint p);
+        [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetWindowText(IntPtr h, StringBuilder t, int n);
+        [DllImport("user32.dll")] static extern bool GetWindowRect(IntPtr h, out R r);
+        struct R { public int a, b, c, d; }
+        public static string Ver(uint quem) { var l = new List<string>();
+          EnumWindows((h, x) => { uint p; GetWindowThreadProcessId(h, out p); if (p == quem && IsWindowVisible(h)) { var t = new StringBuilder(200); GetWindowText(h, t, 200); R r; GetWindowRect(h, out r); l.Add((t.ToString() == "\u00D3rbita" ? "ORBITA" : "outra:" + t) + " " + (r.c - r.a) + "x" + (r.d - r.b)); } return true; }, IntPtr.Zero);
+          return string.Join(" | ", l); } }'
+    Get-Process orbita | ForEach-Object { [Olho]::Ver([uint32]$_.Id) }`);
+  const visivel = () => /ORBITA/.test(janelas());
+  console.log(`  escondido: ${processos()} aberto(s); janelas: ${janelas() || "nenhuma"}`);
   confere(processos() === 1 && !visivel(), "fechar escondeu a janela e o Órbita continuou");
   fotoDoWindows("3-perto-do-relogio");
   abrir(EXE);
