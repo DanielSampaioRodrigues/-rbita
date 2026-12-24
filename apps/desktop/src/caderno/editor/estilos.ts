@@ -1,6 +1,7 @@
 // Estilos do editor de texto (puros, testáveis): estilos de parágrafo (como no Word),
 // conjuntos de estilo do documento (ABNT, APA...) e as margens prontas.
 import { eNorma, lerRegras, varsDasRegras, type Regras } from "../normas/regras";
+import { lerTrabalho, type DadosTrabalho } from "../normas/trabalho";
 import type { ConfigPaginas } from "./paginas";
 
 /** Estilos de parágrafo oferecidos. "p" é o texto normal. */
@@ -80,6 +81,8 @@ export interface ConfigDocumento {
   regras?: Regras;
   /** Na ABNT, a letra pode ser com serifa (Times) ou sem (Arial). */
   fonteNorma?: "serifa" | "semSerifa";
+  /** Os dados da capa, para mudar depois. */
+  trabalho?: DadosTrabalho;
 }
 /** As variáveis CSS do documento: as da norma, se ele tem uma, ou as do conjunto. */
 export const varsDoDocumento = (c: ConfigDocumento) => (c.regras && eNorma(c.conjunto) ? varsDasRegras(c.regras, c.fonteNorma) : varsDoConjunto(CONJUNTOS[c.conjunto]));
@@ -112,6 +115,7 @@ export function lerConfigDocumento(bruto: unknown): ConfigDocumento {
     numero: (["nenhum", "baixo-direita", "baixo-centro", "cima-direita"] as const).includes(b.numero as never) ? (b.numero as ConfigDocumento["numero"]) : "baixo-direita",
     ...(b.numeroDesde === "texto" ? { numeroDesde: "texto" as const } : {}),
     ...(regras ? { regras, fonteNorma: b.fonteNorma === "semSerifa" || b.fonteNorma === "serifa" ? b.fonteNorma : regras.texto.fonte } : {}),
+    ...(b.trabalho ? { trabalho: lerTrabalho(b.trabalho) } : {}),
   };
 }
 

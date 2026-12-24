@@ -14,6 +14,8 @@ import { ChevronLeft, Minus, Plus } from "../icones";
 import { AbasCadernos } from "./AbasCadernos";
 import { textos } from "../textos/pt-BR";
 import { FitaTexto } from "./editor/Fita";
+import { manterSumario } from "./editor/sumario";
+import { JanelaFormatar } from "./normas/JanelaFormatar";
 import { cm, configPaginas, lerConfigDocumento, medidaDocumento, varsDoDocumento, type ConfigDocumento } from "./editor/estilos";
 import { estadoDasPaginas, numerosDasPaginas, Paginas } from "./editor/paginas";
 import { extensoesBase } from "./editor/extensoes";
@@ -85,10 +87,12 @@ function EditorPaginado({ html, config, inteiras, corrida, aoMudar, aoEditor }: 
   const aoMudarRef = useRef(aoMudar);
   aoMudarRef.current = aoMudar;
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const timerSumario = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const editorRef = useRef<Editor | null>(null);
   const [divisao, setDivisao] = useState(0);
   const paginas = configPaginas(config, corrida);
   const editor = useEditor({
-    extensions: [...extensoesBase(), Paginas.configure({ config: paginas, aoDividir: () => setDivisao((n) => n + 1) })],
+    extensions: [...extensoesBase(), Paginas.configure({ config: paginas, aoDividir: () => { setDivisao((n) => n + 1); clearTimeout(timerSumario.current); timerSumario.current = setTimeout(() => { if (editorRef.current) manterSumario(editorRef.current); }, 350); } })],
     content: html || "",
     editorProps: { attributes: { class: "doc-conteudo", "aria-label": te.documentoTitulo, spellcheck: "true", lang: "pt-BR" } },
     onUpdate: ({ editor: e }) => {
@@ -96,6 +100,7 @@ function EditorPaginado({ html, config, inteiras, corrida, aoMudar, aoEditor }: 
       timer.current = setTimeout(() => aoMudarRef.current(e.getHTML()), 500);
     },
   });
+  editorRef.current = editor;
   useEffect(() => { aoEditor(editor); }, [editor, aoEditor]);
   // Mudou a margem, a norma ou a vista: divide de novo, sem refazer o editor (o cursor
   // e o Desfazer continuam).
@@ -109,6 +114,7 @@ function EditorPaginado({ html, config, inteiras, corrida, aoMudar, aoEditor }: 
   }, [editor, chave]);
   useEffect(() => () => {
     clearTimeout(timer.current);
+    clearTimeout(timerSumario.current);
     if (editor && !editor.isDestroyed) aoMudarRef.current(editor.getHTML());
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [editor]);
@@ -134,6 +140,7 @@ export function DocumentoAberto({ caderno, abas, aoTrocar, aoFecharAba, aoFechar
   });
   const mudarZoom = (z: number) => { const n = Math.min(2, Math.max(0.5, Math.round(z * 10) / 10)); setZoom(n); try { localStorage.setItem("documento-zoom", String(n)); } catch { /* ignora */ } };
   const [editor, setEditor] = useState<Editor | null>(null);
+  const [formatando, setFormatando] = useState(false);
   // Ver as folhas inteiras (com as margens) ou o texto corrido com um fio entre as páginas.
   const [inteiras, setInteiras] = useState(() => { try { return localStorage.getItem("documento-folhas") === "1"; } catch { return false; } });
   const verInteiras = (v: boolean) => { setInteiras(v); try { localStorage.setItem("documento-folhas", v ? "1" : "0"); } catch { /* ignora */ } };
@@ -223,7 +230,8 @@ export function DocumentoAberto({ caderno, abas, aoTrocar, aoFecharAba, aoFechar
           <Button className="botao-icone" onPress={() => mudarZoom(zoom + 0.1)} aria-label={te.zoomMais} isDisabled={zoom >= 2}><Plus aria-hidden="true" size="1.1em" /></Button>
         </span>
       </div>
-      {editor && <div className="documento-fita"><FitaTexto editor={editor} config={vista} aoConfig={mudarConfig} inteiras={inteiras} aoInteiras={verInteiras} /></div>}
+      {editor && <div className="documento-fita"><FitaTexto editor={editor} config={vista} aoConfig={mudarConfig} inteiras={inteiras} aoInteiras={verInteiras} aoFormatar={() => setFormatando(true)} /></div>}
+      {editor && <JanelaFormatar editor={editor} aberta={formatando} aoFechar={() => setFormatando(false)} config={vista} aoConfig={mudarConfig} />}
       {erro && <div className="leitor-aviso"><Aviso>{erro}</Aviso></div>}
       <div className="documento-rolagem">
         <div className="documento-folhas" style={{ ...vars, zoom }}>

@@ -96,10 +96,10 @@ export function varsDasRegras(r: Regras, fonte: Regras["texto"]["fonte"] = r.tex
     "--doc-sem-numero": r.semNumeroNoCentro ? "center" : "left",
     "--doc-cit-recuo": `${r.citacaoLonga.recuo}cm`, "--doc-cit-tam": `${r.citacaoLonga.tamanho}pt`, "--doc-cit-entrelinha": String(r.citacaoLonga.entrelinha),
     "--doc-cit-antes": `${r.citacaoLonga.antes}pt`, "--doc-cit-depois": `${r.citacaoLonga.depois}pt`, "--doc-cit-cor": "currentcolor",
-    "--doc-leg-tam": `${r.legenda.tamanho}pt`, "--doc-leg-entrelinha": String(r.legenda.entrelinha), "--doc-leg-alin": r.legenda.alinhamento,
+    "--doc-leg-antes": "12pt", "--doc-leg-tam": `${r.legenda.tamanho}pt`, "--doc-leg-entrelinha": String(r.legenda.entrelinha), "--doc-leg-alin": r.legenda.alinhamento,
     "--doc-leg-estilo": r.legenda.italico ? "italic" : "normal", "--doc-leg-peso": r.legenda.negrito ? "700" : "400", "--doc-leg-cor": "currentcolor",
     "--doc-ref-entrelinha": String(r.referencias.entrelinha), "--doc-ref-depois": `${r.referencias.depois}pt`, "--doc-ref-recuo": `${r.referencias.recuoFrances}cm`, "--doc-ref-alin": r.referencias.alinhamento,
-    "--doc-cor": "#000", "--doc-sum-recuo": r.numerarTitulos ? "0" : "1.2em",
+    "--doc-cor": "#000", "--doc-titulo-tam": `${r.titulos[0].tamanho}pt`, "--doc-sum-recuo": r.numerarTitulos ? "0" : "1.2em",
   };
   r.titulos.forEach((t, i) => {
     const p = `--doc-h${i + 1}`;

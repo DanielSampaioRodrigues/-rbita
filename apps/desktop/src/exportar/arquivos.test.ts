@@ -63,6 +63,22 @@ describe("exportar: fontes do PDF", () => {
   });
 });
 
+/** Os textos de dentro de um .docx (que é um zip), sem biblioteca. */
+async function lerZip(b: Buffer): Promise<Record<string, string>> {
+  const { inflateRawSync } = await import("node:zlib");
+  const saida: Record<string, string> = {};
+  const fim = b.lastIndexOf(Buffer.from([0x50, 0x4b, 5, 6]));
+  let p = b.readUInt32LE(fim + 16);
+  for (let i = b.readUInt16LE(fim + 10); i > 0; i--) {
+    const metodo = b.readUInt16LE(p + 10), tam = b.readUInt32LE(p + 20), nome = b.readUInt16LE(p + 28), local = b.readUInt32LE(p + 42);
+    const dados = local + 30 + b.readUInt16LE(local + 26) + b.readUInt16LE(local + 28);
+    const bruto = b.subarray(dados, dados + tam);
+    saida[b.toString("utf8", p + 46, p + 46 + nome)] = (metodo ? inflateRawSync(bruto) : bruto).toString("utf8");
+    p += 46 + nome + b.readUInt16LE(p + 30) + b.readUInt16LE(p + 32);
+  }
+  return saida;
+}
+
 describe("exportar: arquivos", () => {
   it("nome de arquivo seguro", () => {
     expect(nomeDeArquivo("TCC: versão 2/3", "pdf")).toBe("TCC versão 2 3.pdf");
@@ -100,5 +116,22 @@ describe("exportar: arquivos", () => {
     const bytes = new Uint8Array(await blob.arrayBuffer());
     expect(bytes[0]).toBe(0x50); // "PK": é um .docx (zip)
     expect(bytes.length).toBeGreaterThan(3000);
+  });
+  it("Word na ABNT: margens, numeração do próprio Word e capa numa parte só dela", async () => {
+    const { configDaNorma, NORMAS_DO_APP } = await import("../caderno/normas/regras");
+    const json = { type: "doc", content: [
+      { type: "folhaInteira", attrs: { papel: "capa" }, content: [{ type: "paragraph", content: [{ type: "text", text: "ANA" }] }, { type: "paragraph", attrs: { empurra: true }, content: [{ type: "text", text: "2026" }] }] },
+      { type: "heading", attrs: { level: 1 }, content: [{ type: "text", text: "Resumo" }] }, { type: "paragraph", content: [{ type: "text", text: "Um." }] },
+      { type: "heading", attrs: { level: 1 }, content: [{ type: "text", text: "Introdução" }] }, { type: "blockquote", content: [{ type: "paragraph", content: [{ type: "text", text: "Dito." }] }] },
+    ] };
+    const blob = await gerarDocx(json, configDaNorma("abnt", NORMAS_DO_APP.normas.abnt, CONFIG_PADRAO, "serifa"), [], "TCC");
+    const zip = await lerZip(Buffer.from(await blob.arrayBuffer()));
+    const xml = zip["word/document.xml"];
+    expect(xml.match(/<w:sectPr/g)).toHaveLength(3);
+    expect(xml).toMatch(/<w:pgMar[^>]*w:top="1701"/);
+    expect(xml).toContain('w:left="2268"'); // 4 cm da citação longa
+    expect(xml.match(/<w:numPr>/g)).toHaveLength(1); // só a Introdução leva número
+    // O número da página só aparece da introdução em diante.
+    expect(Object.keys(zip).filter((n) => /header\d*\.xml$/.test(n) && zip[n].includes("PAGE"))).toHaveLength(1);
   });
 });

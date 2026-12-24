@@ -102,6 +102,21 @@ export function itensDoSumario(editor: Editor): ItemSumario[] {
   return itens;
 }
 
+/** Se o texto tem um sumário e ele ficou velho (mudou um título ou a página dele),
+ *  refaz a lista. Não entra no Desfazer: o sumário é sempre um retrato dos títulos. */
+export function manterSumario(editor: Editor) {
+  if (editor.isDestroyed || editor.view.composing) return;
+  const itens = itensDoSumario(editor);
+  const { tr } = editor.state;
+  let mudou = false;
+  editor.state.doc.descendants((n, pos) => {
+    if (n.type.name !== "sumario") return n.type.name === "blockquote";
+    if (itens.length && JSON.stringify(n.attrs.itens) !== JSON.stringify(itens)) { tr.setNodeMarkup(pos, undefined, { ...n.attrs, itens }); mudou = true; }
+    return false;
+  });
+  if (mudou) editor.view.dispatch(tr.setMeta("addToHistory", false));
+}
+
 /** Põe ou atualiza o sumário. Duas passadas: pôr o sumário empurra os títulos de página. */
 export async function porOuAtualizarSumario(editor: Editor): Promise<number> {
   const primeiros = itensDoSumario(editor);

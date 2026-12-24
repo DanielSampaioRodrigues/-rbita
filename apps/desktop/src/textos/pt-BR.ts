@@ -1,3 +1,4 @@
+import type { Aviso as AvisoDaNorma } from "../caderno/normas/conferir";
 // Todas as frases da interface ficam aqui, em linguagem simples e literal.
 export const textos = {
   app: {
@@ -2425,6 +2426,64 @@ export const textos = {
       rabiscoApagou: "O rabisco apagou o que estava embaixo. Para voltar atrás, use o desfazer (dois dedos ou Ctrl + Z). Dá para desligar nas opções da caneta.",
       inserir: "Inserir",
       inserirImagem: "Imagem do aparelho",
+    },
+    formatar: {
+      botao: "Formatar em ABNT ou APA",
+      titulo: "Formatar o trabalho",
+      norma: "Norma",
+      oQue: "O que é",
+      comCapa: "Trabalho com capa",
+      comPaginaTitulo: "Com página de título",
+      soTexto: "Só o texto",
+      letra: "Letra",
+      comSumario: "Pôr o sumário",
+      campos: {
+        titulo: "Título", subtitulo: "Subtítulo (se tiver)", autores: "Quem escreveu", instituicao: "Instituição", curso: "Curso", disciplina: "Disciplina (se tiver)",
+        orientador: "Quem orientou", professor: "Professor ou professora", cidade: "Cidade", ano: "Ano", natureza: "Frase da folha de rosto (se deixar em branco, vai esta)",
+      },
+      autoresExemplo: "Mais de um nome: separe com ponto e vírgula",
+      formatar: (n: string) => `Formatar em ${n}`,
+      nadaSome: "Nada do que você escreveu some, e dá para voltar atrás.",
+      pronto: (n: string) => `Pronto, o texto está em ${n}.`,
+      mudou: (numera: boolean, r: { titulos: number; numeros: number; citacoes: number; referencias: number; legendas: number; soltas: number; linhasEmBranco: number }) => [
+        r.titulos ? (r.titulos === 1 ? "Uma linha virou título." : `${r.titulos} linhas viraram títulos.`) : "",
+        r.numeros ? (numera ? "Os números dos títulos agora são automáticos." : "Os números dos títulos saíram.") : "",
+        r.citacoes ? (r.citacoes === 1 ? "Uma citação longa foi recuada." : `${r.citacoes} citações longas foram recuadas.`) : "",
+        r.referencias ? "As referências ficaram em ordem alfabética." : "",
+        r.linhasEmBranco ? "As linhas em branco saíram, porque a norma já dá o espaço." : "",
+      ].filter(Boolean),
+      verTexto: "Ver o texto",
+      denovo: "Formatar de novo",
+      mudarDados: "Mudar os dados",
+      voltar: "Voltar como estava",
+      falta: "Confira antes de entregar",
+      nadaFalta: "Não achei nada faltando",
+      aviso: (a: AvisoDaNorma): string => {
+        switch (a.tipo) {
+          case "capa": return `Falta na capa: ${a.campos.map((c) => ({ instituicao: "instituição", autores: "quem escreveu", titulo: "título", cidade: "cidade", ano: "ano" })[c] ?? c).join(", ")}.`;
+          case "secao": return { introducao: "Não achei a introdução.", conclusao: "Não achei a conclusão (ou considerações finais).", referencias: "Não achei a lista de referências.", resumo: "Não achei o resumo.", palavrasChave: "O resumo não tem as palavras-chave." }[a.nome];
+          case "resumo": return a.palavras < a.minimo ? `O resumo tem ${a.palavras} palavras. A norma pede de ${a.minimo} a ${a.maximo}.` : `O resumo tem ${a.palavras} palavras. O limite é ${a.maximo}.`;
+          case "citada": return `Citação sem referência no fim: ${a.nomes.join("; ")}.`;
+          case "naoCitada": return `Referência que não achei citada no texto: ${a.nomes.join("; ")}.`;
+          case "semPagina": return `Trecho entre aspas sem o número da página: ${a.trechos.join(" ")}`;
+          case "maiusculas": return `Desde 2023, o sobrenome na citação vai com maiúscula só no começo: ${a.trechos.join(" ")}`;
+          case "figura": return a.quantas === 1 ? "Uma imagem está sem título (Figura 1 – …)." : `${a.quantas} imagens estão sem título (Figura 1 – …).`;
+          case "refOutraNorma": return `As referências estão escritas no jeito da ${a.usa.toUpperCase()}. Em Inserir, o botão Referência escreve no jeito da ${a.usa === "abnt" ? "APA" : "ABNT"}.`;
+          case "marcaTexto": return "Há marca-texto no trabalho. Ele sai na impressão.";
+        }
+      },
+      regras: (n: string, v: string) => `Regras usadas: ${n}, conferidas em ${v.slice(5)}/${v.slice(0, 4)}`,
+      manual: "Se a sua faculdade tem um manual próprio, vale o que está nele. Dá para mudar margens e números na aba Página.",
+      procurar: "Procurar regras novas",
+      procurando: "Procurando…",
+      emDia: "Você já tem as regras mais novas.",
+      erroBusca: "Não consegui procurar agora. Confira a internet e tente de novo.",
+      achouNova: (v: string) => `Há regras novas, conferidas em ${v.slice(5)}/${v.slice(0, 4)}. O que muda:`,
+      eraAgora: (a: string, d: string) => (a ? `Era: ${a}. Agora: ${d}.` : `${d}.`),
+      usarNovas: "Usar as regras novas",
+      agoraNao: "Agora não",
+      regrasMudaram: (n: string) => `As regras da ${n} mudaram depois que este texto foi formatado:`,
+      regrasMudaramComo: "Para passar para as novas, formate de novo. Se não, o texto fica como está.",
     },
     editor: {
       titulo: "Barra do editor de texto",

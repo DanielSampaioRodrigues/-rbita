@@ -73,7 +73,7 @@ export function SeletorEspaco({ valor, aoMudar }: { valor: number; aoMudar: (pt:
   );
 }
 
-export function FitaTexto({ editor, compacta, config, aoConfig, inteiras, aoInteiras, tamanhoCss = (n) => `${n}pt`, extra }: {
+export function FitaTexto({ editor, compacta, config, aoConfig, inteiras, aoInteiras, aoFormatar, tamanhoCss = (n) => `${n}pt`, extra }: {
   editor: Editor;
   /** Dentro do caderno (barra de contexto): sem a aba Página. */
   compacta?: boolean;
@@ -83,6 +83,8 @@ export function FitaTexto({ editor, compacta, config, aoConfig, inteiras, aoInte
   /** Ver as folhas inteiras, com as margens (só no documento). */
   inteiras?: boolean;
   aoInteiras?: (v: boolean) => void;
+  /** Abre a janela de formatar em ABNT ou APA. */
+  aoFormatar?: () => void;
   /** Como escrever o tamanho da letra (a caixa do caderno acompanha o zoom da página). */
   tamanhoCss?: (pt: number) => string;
   /** Botões a mais no fim da aba Início (ditado, fundo da nota, apagar, pronto...). */
@@ -411,6 +413,7 @@ export function FitaTexto({ editor, compacta, config, aoConfig, inteiras, aoInte
         )}
         {aba === "pagina" && config && aoConfig && (
           <>
+            {aoFormatar && <button type="button" className="fita-botao largo" onClick={aoFormatar}>{textos.caderno.formatar.botao}</button>}
             <select className="fita-select largo" aria-label={t.pagina.conjunto} value={config.conjunto} onChange={(ev) => {
               const conjunto = ev.target.value as ConjuntoEstilo;
               if (eNorma(conjunto)) aoConfig(configDaNorma(conjunto, normasAtuais().normas[conjunto], config));

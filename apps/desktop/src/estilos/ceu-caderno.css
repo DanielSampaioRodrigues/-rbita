@@ -1,0 +1,21 @@
+/* Caderno, quadro infinito e documento no desenho leve. */
+
+/* ---------- Formatar em ABNT ou APA ---------- */
+.formatar { gap: var(--espaco-4); }
+.formatar .estilo-grade { gap: var(--espaco-3) var(--espaco-4); }
+@media (min-width: 640px) { .formatar .estilo-campo.largo { grid-column: span 2; } }
+.formatar-opcoes { display: flex; flex-wrap: wrap; align-items: end; gap: var(--espaco-3) var(--espaco-6); }
+.janela-acoes.inicio { justify-content: flex-start; align-items: center; margin-top: 0; }
+.formatar-aviso { display: grid; gap: var(--espaco-3); padding: var(--espaco-3) var(--espaco-4); border-radius: var(--canto-grande); background: var(--cor-superficie-alternativa); }
+.formatar-aviso p { margin: 0; max-width: 44rem; }
+.formatar-falta h3 { margin: 0 0 var(--espaco-2); font-size: 1.05rem; }
+.formatar-lista { margin: 0; padding: 0; list-style: none; max-width: 44rem; }
+.formatar-lista li { padding: 0.5rem 0; overflow-wrap: anywhere; }
+.formatar-lista li + li { border-top: 1px solid var(--cor-borda); }
+.formatar-regras { margin: 0; max-width: 44rem; }
+.formatar-regras > div { display: grid; grid-template-columns: minmax(9rem, 14rem) 1fr; gap: var(--espaco-3); padding: 0.45rem 0; border-top: 1px solid var(--cor-borda); }
+.formatar-regras > div:first-child { border-top: none; }
+.formatar-regras dt { color: var(--cor-texto-suave); }
+.formatar-regras dd { margin: 0; }
+.formatar-busca { display: flex; flex-wrap: wrap; align-items: center; gap: var(--espaco-3); margin: 0; }
+@media (max-width: 560px) { .formatar-regras > div { grid-template-columns: 1fr; gap: 0; } }
