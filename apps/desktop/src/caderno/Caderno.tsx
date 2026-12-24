@@ -64,7 +64,7 @@ import { TiraTexto } from "./editor/MargemTexto";
 import { extensoesBase } from "./editor/extensoes";
 import { acaoDoGesto, criarDetectorDeToques, type AcaoGesto } from "./gestos";
 import { comPasso, comTextoPronto, paginaDoPasso, type Historia } from "./historia";
-import { gravarOnde, lerOnde, type OndeParou } from "./onde";
+import { lerOnde, useGuardarOnde, type OndeParou } from "./onde";
 import { ENCAIXE_PADRAO, larguraDaPagina, paginaAoSoltar, paginaNaPosicao, type Encaixe } from "./visor";
 import { assentarTexto, caixaDe, centrarNaForma, escreverNaForma, ligarCaixas, LADOS_CAIXA, novaCaixa, type Cantos, type LadoCaixa } from "./caixas";
 import { Estante } from "./Estante";
@@ -1101,13 +1101,8 @@ function CadernoAberto({ caderno, abas, aoTrocar, aoFecharAba, aoFechar }: { cad
   }, [paginas, caderno, carregar]);
 
   // Guarda onde a pessoa está, para abrir ali da próxima vez.
-  useEffect(() => {
-    const n = paginas.findIndex((p) => p.id === selId) + 1;
-    if (!n) return;
-    const guardar = () => void gravarOnde(caderno.id, { pagina: selId, n, total: paginas.length, quando: Date.now(), ...(vista ? { vista } : {}) }).catch(() => {});
-    const id = setTimeout(guardar, 900);
-    return () => clearTimeout(id);
-  }, [selId, paginas, caderno.id, vista]);
+  const nAqui = paginas.findIndex((p) => p.id === selId) + 1;
+  useGuardarOnde(caderno.id, nAqui ? { pagina: selId, n: nAqui, total: paginas.length, ...(vista ? { vista } : {}) } : null, [selId, paginas, vista]);
 
   // Carrega a cena (os traços) de cada página uma vez.
   useEffect(() => {

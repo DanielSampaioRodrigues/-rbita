@@ -32,7 +32,7 @@ import { cm, configPaginas, lerConfigDocumento, medidaDocumento, varsDoDocumento
 import { estadoDasPaginas, numerosDasPaginas, Paginas } from "./editor/paginas";
 import { extensoesBase } from "./editor/extensoes";
 import { mostrarAchado, useAchado } from "./achar";
-import { gravarOnde, lerOnde, type OndeParou } from "./onde";
+import { lerOnde, useGuardarOnde, type OndeParou } from "./onde";
 import { useCorDoPapel, useTemaCaderno } from "./temaCaderno";
 import { markdown, medirDocumento, textoSimples } from "../exportar/documento";
 import { useEnviar, type ArquivoPronto } from "../exportar/MenuEnviar";
@@ -275,11 +275,9 @@ export function DocumentoAberto({ caderno, abas, aoTrocar, aoFecharAba, aoFechar
     mexeu.current = true;
     void mostrarAchado(() => rolagem.current, () => (editor && !editor.isDestroyed ? editor.view.dom : null), a);
   });
-  useEffect(() => {
-    if (!pagina || !posta) return;
-    const id = setTimeout(() => void gravarOnde(caderno.id, { pagina: pagina.id, n: onde.pagina, total: onde.total, quando: Date.now(), pos: onde.pos }).catch(() => {}), 900);
-    return () => clearTimeout(id);
-  }, [caderno.id, pagina, onde, posta]);
+  // Enquanto as páginas se ajeitam, vale o lugar de antes: quem abre e sai logo não o perde.
+  const aqui = posta ? { n: onde.pagina, total: onde.total, pos: onde.pos } : { n: parou?.n ?? 1, total: parou?.total ?? 1, pos: parou?.pos };
+  useGuardarOnde(caderno.id, pagina && parou !== undefined ? { pagina: pagina.id, ...aqui } : null, [pagina, onde, posta, parou]);
 
   // Foto da lousa: o texto entra onde o cursor está, ou vira outro documento ou quadro.
   const [, refazerFoto] = useReducer((n: number) => n + 1, 0);

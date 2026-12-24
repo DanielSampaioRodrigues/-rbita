@@ -1,5 +1,6 @@
 // Onde a pessoa parou em cada caderno (a página e quando), para abrir ali e para a estante
 // dizer "Você parou aqui". Fica no cofre de valores, sem mudar o banco.
+import { useEffect, useRef } from "react";
 import { api } from "../api";
 import { ehArea, type Area } from "./lugares";
 
@@ -21,7 +22,7 @@ const ehOnde = (v: unknown): v is OndeParou => {
   return !!o && typeof o === "object" && typeof o.pagina === "string" && typeof o.n === "number" && typeof o.total === "number" && typeof o.quando === "number" && (o.vista === undefined || ehArea(o.vista)) && (o.pos === undefined || typeof o.pos === "number");
 };
 
-export async function lerOnde(): Promise<Record<string, OndeParou>> {
+async function lerAgora(): Promise<Record<string, OndeParou>> {
   const v = await api.lerValor(CHAVE).catch(() => null);
   return v && typeof v === "object" && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).filter((e): e is [string, OndeParou] => ehOnde(e[1]))) : {};
 }
@@ -43,12 +44,28 @@ export function aPartirDe(html: string, pos: number): string {
   return blocos.slice(i).map((b) => b.outerHTML).join("");
 }
 
-// Uma gravação de cada vez: duas trocas seguidas não apagam uma à outra.
+// Uma gravação de cada vez: duas trocas seguidas não apagam uma à outra. Quem lê espera a
+// que está em andamento (sair do caderno grava, e a estante lê logo em seguida).
 let fila: Promise<unknown> = Promise.resolve();
+export const lerOnde = (): Promise<Record<string, OndeParou>> => fila.then(lerAgora);
 export function gravarOnde(cadernoId: string, onde: OndeParou): Promise<void> {
-  const p = fila.then(async () => { await api.gravarValor(CHAVE, { ...(await lerOnde()), [cadernoId]: onde }); });
+  const p = fila.then(async () => { await api.gravarValor(CHAVE, { ...(await lerAgora()), [cadernoId]: onde }); });
   fila = p.catch(() => {});
   return p;
+}
+
+/** Guarda onde a pessoa está depois de um instante parada, e na hora ao sair do caderno. */
+export function useGuardarOnde(cadernoId: string, onde: Omit<OndeParou, "quando"> | null, mudou: unknown[]) {
+  const falta = useRef<(() => void) | null>(null);
+  useEffect(() => {
+    if (!onde) return;
+    const guardar = () => { falta.current = null; void gravarOnde(cadernoId, { ...onde, quando: Date.now() }).catch(() => {}); };
+    falta.current = guardar;
+    const id = setTimeout(guardar, 900);
+    return () => clearTimeout(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [cadernoId, ...mudou]);
+  useEffect(() => () => falta.current?.(), [cadernoId]);
 }
 
 /** O caderno mexido por último, entre os que ainda existem. */
