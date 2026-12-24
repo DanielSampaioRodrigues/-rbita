@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Button } from "react-aria-components";
-import { expandir, inicioDoDia, somarDias, type Ocorrencia } from "../agenda/datas";
+import { chaveDia, expandir, inicioDoDia, somarDias, type Ocorrencia } from "../agenda/datas";
 import { api, type Caderno, type Livro, type Projeto, type RegistroEnergia } from "../api";
 import { pedirAbrir } from "../app/abrirDepois";
 import type { Secao } from "../app/secoes";
@@ -12,6 +12,7 @@ import { usePreferencias } from "../estado";
 import { faixasDoDia, horaDecimal, horaTexto } from "../hoje/anel";
 import { costume, formaDaEnergia, separarMarcas } from "../hoje/roda";
 import { Roda } from "../hoje/RodaDoDia";
+import { marcados, type DadosExame, type Exame } from "../saude/listaExames";
 import { textos } from "../textos/pt-BR";
 
 const t = textos.hoje;
@@ -54,6 +55,7 @@ export function Hoje({ aoAbrirProjeto, aoIr, aoLigarBaixa }: Props) {
   const [livros, setLivros] = useState<Livro[]>([]);
   const [aVencer, setAVencer] = useState<ContaAVencer[]>([]);
   const [paraPegar, setParaPegar] = useState(0);
+  const [preparos, setPreparos] = useState<Exame[]>([]);
   const [energia, setEnergia] = useState<RegistroEnergia[]>([]);
   const [viva, setViva] = useState<string | null>(null);
   const chaveDoDia = inicioDoDia(agora).getTime();
@@ -66,6 +68,10 @@ export function Hoje({ aoAbrirProjeto, aoIr, aoLigarBaixa }: Props) {
     api.listarProjetos().then((ps) => setProjetos(ps.filter((p) => p.estado === "ativo")), () => {});
     api.listarCadernos().then(setCadernos, () => {});
     api.listarFichas("compra").then((cs) => setParaPegar(cs.filter((c) => c.estado === "pegar").length), () => {});
+    // Exame de amanhã aparece na véspera, por causa do preparo (jejum, por exemplo).
+    const amanha = chaveDia(somarDias(de, 1));
+    if (prefs.menu.ocultos.includes("saude")) setPreparos([]);
+    else api.listarFichas<DadosExame>("exame").then((es) => setPreparos(marcados(es).filter((e) => e.dados.data === amanha)), () => {});
     api.listarLivros().then((ls) => setLivros(ls.filter((l) => l.status === "lendo")), () => {});
     // Contas fixas no prazo do aviso (só se o Dinheiro não estiver escondido).
     if (prefs.menu.ocultos.includes("dinheiro")) setAVencer([]);
@@ -139,7 +145,13 @@ export function Hoje({ aoAbrirProjeto, aoIr, aoLigarBaixa }: Props) {
                 <span className="linha-valor">{formatarMoeda(c.centavos)}</span>
               </Button>
             ))}
-            {aindaVem.length + diaInteiro.length + aVencer.length === 0 && <p className="linha vazia">{faixas.length ? t.acabou : t.nada}</p>}
+            {preparos.map((e) => (
+              <Button key={e.id} className="linha" onPress={() => { pedirAbrir("abaSaude", "exames"); aoIr("saude"); }}>
+                <span className="linha-hora">{t.amanha}</span>
+                <span className="linha-txt"><span className="linha-nome">{e.titulo}</span><small>{[e.dados.hora && textos.saude.exames.as(e.dados.hora), e.dados.preparo].filter(Boolean).join(", ")}</small></span>
+              </Button>
+            ))}
+            {aindaVem.length + diaInteiro.length + aVencer.length + preparos.length === 0 && <p className="linha vazia">{faixas.length ? t.acabou : t.nada}</p>}
           </section>
 
           <section aria-labelledby="hoje-continuar">

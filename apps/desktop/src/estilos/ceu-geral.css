@@ -100,3 +100,14 @@
 /* ---------- Vazios e caixas de apoio: frase calma ou bloco suave, sem tracejado ---------- */
 .plano-vazia, .prateleira-vazia, .ideias-vazio, .leitura-vazia { padding: var(--espaco-3) var(--espaco-1); border: none; border-radius: 0; background: none; text-align: left; color: var(--cor-texto-suave); }
 .chave-palavras, .caderno-importar { border: none; border-radius: var(--canto-grande); background: var(--cor-superficie-alternativa); }
+
+/* A folha de papel antes de guardar (consulta, cartão do pet). */
+.previa-folha { max-height: 22rem; overflow: auto; padding: 1.2rem 1.4rem; border-radius: var(--canto); background: var(--cor-superficie-alternativa); overflow-wrap: anywhere; }
+.previa-folha :is(h3, h4, h5, p) { margin: 0; }
+.previa-folha .folha-h1 { font-size: 1.35rem; }
+.previa-folha .folha-h2 { margin-top: 1rem; font-size: 1.08rem; }
+.previa-folha .folha-h3 { margin-top: 0.5rem; font-family: var(--fonte-texto); font-size: 1rem; }
+.previa-folha .folha-li { margin-left: 1.1rem; list-style: disc; }
+/* Anexos em linhas, como o resto. */
+.lista-anexos { gap: 0; }
+.anexo { padding: var(--espaco-2) 0; border: none; border-bottom: 1px solid var(--cor-borda); border-radius: 0; }

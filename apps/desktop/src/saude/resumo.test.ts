@@ -19,7 +19,7 @@ describe("resumo para a consulta", () => {
       ate: "2026-10-26",
       formatarMomento: fmt,
     });
-    expect(texto).toContain("**Sertralina** — 1 comprimido, às 08:00. Estoque: 10. Receita até 2026-11-30.");
+    expect(texto).toContain("**Sertralina** — 1 comprimido, às 08:00. Estoque: 10. Receita até 30/11/2026.");
     expect(texto).not.toContain("Pausado");
     expect(texto).toContain("Nenhum registro no período.");
   });
@@ -61,5 +61,18 @@ describe("resumo para a consulta", () => {
     expect(texto).toContain("Gatilhos de sobrecarga anotados: Barulho, Luz.");
     expect(texto).toContain("m200 — Sobrecarga sensorial: Gatilhos: Barulho, Luz · no ônibus");
     expect(texto).toContain("- posso mudar o horário? (Dra. Ana)");
+  });
+
+  it("mostra só as partes escolhidas, com as perguntas primeiro", () => {
+    const texto = montarResumo({
+      remedios: [rem({ nome: "Sertralina" })], registros: [], periodoDias: 30, ate: "2026-12-24", formatarMomento: fmt,
+      perguntas: [{ profissional: "Helena", texto: "Posso tomar de manhã?" }], exames: ["Hemograma: 8 de janeiro"], ciclo: ["Dia 12"],
+      partes: ["exames", "ciclo", "perguntas"],
+    });
+    expect(texto).toContain("Em 24/12/2026.");
+    expect(texto).not.toContain("Sertralina");
+    expect(texto).not.toContain("Como venho me sentindo");
+    expect(texto.indexOf("Posso tomar de manhã? (Helena)")).toBeLessThan(texto.indexOf("- Hemograma: 8 de janeiro"));
+    expect(texto).toContain("## Ciclo menstrual\n- Dia 12");
   });
 });

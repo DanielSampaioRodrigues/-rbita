@@ -216,7 +216,7 @@ export function App() {
       );
     else if (secao === "saude" || secao === "energia" || secao === "cuidado")
       // Energia e Cuidado moram dentro da Saúde: os caminhos antigos abrem a aba certa.
-      pagina = <PaginaSaude key={secao} abaPedida={secao === "energia" ? "energia" : secao === "cuidado" ? "profissionais" : undefined} aoAbrirPlanoDeCrise={() => setPlanoCrise(true)}
+      pagina = <PaginaSaude key={secao} abaPedida={secao === "energia" ? "energia" : secao === "cuidado" ? "consultas" : undefined} aoAbrirPlanoDeCrise={() => setPlanoCrise(true)}
         energia={<PaginaEnergia aoLigarBaixa={() => mudar({ baixaEnergia: true })} aoAbrirProjeto={abrirProjeto} />} profissionais={<PaginaCuidado />} />;
     else if (secao === "estudos") pagina = <PaginaEstudos aoIr={irPara} aoAbrirProjeto={abrirProjeto} />;
     else if (secao === "dinheiro") pagina = <PaginaDinheiro />;

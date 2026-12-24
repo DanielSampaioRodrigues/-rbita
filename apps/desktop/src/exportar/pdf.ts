@@ -6,7 +6,7 @@
 import type { PDFDocument, PDFImage, PDFPage } from "pdf-lib";
 import { FontesDoPdf, type FontePdf } from "./fontesPdf";
 import { fundoComoImagem } from "./fundos";
-import { compor, type Cor, type ItemDesenho, type Matriz, type PaginaMedida } from "./medir";
+import { caminhoRetangulo, compor, type Cor, type ItemDesenho, type Matriz, type PaginaMedida } from "./medir";
 
 const PT = 0.75; // 1 px (96 por polegada) = 0,75 pt
 const ITALICO_FALSO = Math.tan((12 * Math.PI) / 180);
@@ -126,9 +126,7 @@ export async function gerarPdf(paginas: PaginaMedida[], meta: { titulo: string; 
       try {
         if (it.tipo === "texto") await texto(it);
         else if (it.tipo === "retangulo") {
-          const d = it.raio
-            ? `M${it.x + it.raio} ${it.y}H${it.x + it.w - it.raio}A${it.raio} ${it.raio} 0 0 1 ${it.x + it.w} ${it.y + it.raio}V${it.y + it.h - it.raio}A${it.raio} ${it.raio} 0 0 1 ${it.x + it.w - it.raio} ${it.y + it.h}H${it.x + it.raio}A${it.raio} ${it.raio} 0 0 1 ${it.x} ${it.y + it.h - it.raio}V${it.y + it.raio}A${it.raio} ${it.raio} 0 0 1 ${it.x + it.raio} ${it.y}Z`
-            : `M${it.x} ${it.y}H${it.x + it.w}V${it.y + it.h}H${it.x}Z`;
+          const d = caminhoRetangulo(it.x, it.y, it.w, it.h, it.raio);
           page.drawSvgPath(d, { x: 0, y: H, scale: PT, color: cor(it.cor), opacity: it.cor.a, borderWidth: 0 });
         } else if (it.tipo === "linha") {
           page.drawLine({ start: { x: it.x1 * PT, y: H - it.y1 * PT }, end: { x: it.x2 * PT, y: H - it.y2 * PT }, thickness: it.largura * PT, color: cor(it.cor), opacity: it.cor.a, lineCap: it.ponta === "round" ? LineCapStyle.Round : LineCapStyle.Butt, ...(it.tracejado ? { dashArray: it.tracejado.map((v) => v * PT), dashPhase: 0 } : {}) });

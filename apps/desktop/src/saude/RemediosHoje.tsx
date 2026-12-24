@@ -36,8 +36,10 @@ export function CartaoRemediosHoje() {
         <li key={`${d.remedioId}|${d.horario}`} className={d.tomada ? "linha-ajuste feito" : "linha-ajuste"}>
           <span className="quebra">
             {d.horario && <span className="saude-hora">{d.horario}</span>}
-            <strong>{d.nome}</strong>
-            {d.dose && <span className="texto-suave"> · {d.dose}</span>}
+            <span className="saude-dose-nome">
+              <strong>{d.nome}</strong>
+              {d.dose && <span className="texto-suave"> · {d.dose}</span>}
+            </span>
           </span>
           {d.tomada ? (
             <span className="linha-ajuste">

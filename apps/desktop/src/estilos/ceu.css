@@ -194,6 +194,7 @@ h3 { font-size: 1.15rem; font-weight: 700; }
 .pagina-intro.sempre { display: block; }
 .bloco { align-self: stretch; display: grid; gap: var(--espaco-1); min-width: 0; }
 .dois { align-self: stretch; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: 2rem 3.5rem; align-items: start; }
+.dois > .bloco { align-self: start; }
 .coluna { display: grid; gap: var(--espaco-6); min-width: 0; }
 
 /* Linha de lista: hora ou data à esquerda, texto e detalhe, separadas por um fio. */
@@ -214,6 +215,7 @@ button.linha { cursor: pointer; }
 .hoje-grade { align-self: stretch; display: grid; grid-template-columns: minmax(0, 27.5rem) minmax(0, 1fr); gap: 2rem clamp(2rem, 5vw, 3.8rem); align-items: start; }
 @media (max-width: 1080px) { .hoje-grade { grid-template-columns: minmax(0, 1fr); } }
 .hoje-coluna { display: grid; gap: var(--espaco-6); min-width: 0; }
+.hoje-coluna .linha-hora { min-width: 4.7rem; }
 .hoje-recado { align-self: stretch; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--espaco-3); padding: var(--espaco-3) var(--espaco-4); border-radius: var(--canto-grande); background: var(--cor-superficie-alternativa); }
 
 .roda { position: relative; width: calc(100% - 1.2rem); max-width: 27.5rem; margin-inline: auto; }

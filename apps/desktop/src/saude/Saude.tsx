@@ -3,7 +3,10 @@ import { Button, Tab, TabList, TabPanel, Tabs } from "react-aria-components";
 import { chaveDia } from "../agenda/datas";
 import { api, type AvisoSaude, type Remedio } from "../api";
 import { Aviso } from "../componentes/Campo";
+import { pegarPedido } from "../app/abrirDepois";
+import { Cabeca } from "../app/Cabeca";
 import { Astro } from "../app/secoes";
+import { useLoja } from "../valores";
 import { Confirmar, Janela } from "../componentes/Janela";
 import { avisarMudanca, useMudancas } from "../dados";
 import { Heart, Pencil, Pause, Pill, Play, Plus, Trash2 } from "../icones";
@@ -11,19 +14,25 @@ import { textos } from "../textos/pt-BR";
 import { FormRemedio, novoRemedio } from "./FormRemedio";
 import { AbaHoje } from "./AbaHoje";
 import { AbaHistorico } from "./HistoricoSaude";
-import { AbaPlanos } from "./AbaPlanos";
+import { AbaCiclo } from "./AbaCiclo";
+import { AbaConsultas } from "./AbaConsultas";
+import { AbaExames } from "./Exames";
+import { lojaCiclo } from "./ligarCiclo";
+import { JanelaResumoConsulta } from "./ResumoConsulta";
 
 const t = textos.saude;
 const fmtData = new Intl.DateTimeFormat("pt-BR", { day: "numeric", month: "long", year: "numeric" });
 
-export type AbaSaude = "hoje" | "remedios" | "energia" | "profissionais" | "historico" | "planos";
-const ABAS: AbaSaude[] = ["hoje", "remedios", "energia", "profissionais", "historico", "planos"];
+const ABAS = ["hoje", "remedios", "exames", "ciclo", "consultas", "energia", "historico"] as const;
+export type AbaSaude = (typeof ABAS)[number];
 const CHAVE_ABA = "orbita.saude.aba";
+/** Nomes de antes: Profissionais e Planos agora são uma aba só. */
+const ANTIGAS: Record<string, AbaSaude> = { profissionais: "consultas", planos: "consultas" };
 
 function lerAba(): AbaSaude {
   try {
-    const v = localStorage.getItem(CHAVE_ABA);
-    return ABAS.includes(v as AbaSaude) ? (v as AbaSaude) : "hoje";
+    const v = localStorage.getItem(CHAVE_ABA) ?? "";
+    return ABAS.find((a) => a === v) ?? ANTIGAS[v] ?? "hoje";
   } catch {
     return "hoje";
   }
@@ -38,7 +47,11 @@ export function PaginaSaude({ aoAbrirPlanoDeCrise, abaPedida, energia, profissio
   /** As telas de Energia e de Cuidado, que agora moram aqui dentro. */
   energia: ReactNode; profissionais: ReactNode;
 }) {
-  const [aba, setAbaEstado] = useState<AbaSaude>(() => abaPedida ?? lerAba());
+  const [aba, setAbaEstado] = useState<AbaSaude>(() => abaPedida ?? ABAS.find((a) => a === pegarPedido("abaSaude")) ?? lerAba());
+  const [consulta, setConsulta] = useState(false);
+  const comCiclo = !!useLoja(lojaCiclo).ligado;
+  // A preferência do ciclo chega do cofre logo depois da tela: até lá, a aba guardada espera em "Hoje".
+  const atual = aba === "ciclo" && !comCiclo ? "hoje" : aba;
 
   const setAba = (a: AbaSaude) => {
     setAbaEstado(a);
@@ -48,36 +61,27 @@ export function PaginaSaude({ aoAbrirPlanoDeCrise, abaPedida, energia, profissio
       // Sem armazenamento: só não lembra a aba na próxima vez.
     }
   };
+  const abas = ABAS.filter((a) => a !== "ciclo" || comCiclo);
 
   return (
-    <div className="pagina saude-pagina">
-      <h1>{t.titulo}</h1>
-      <p className="pagina-intro">{t.intro}</p>
+    <div className="pagina saude-pagina com-manchas">
+      <Cabeca titulo={t.titulo} intro={t.intro}>
+        <Button className="botao" onPress={() => setConsulta(true)}>{t.resumo.titulo}</Button>
+      </Cabeca>
 
-      <Tabs className="saude-tabs" selectedKey={aba} onSelectionChange={(k) => setAba(k as AbaSaude)}>
-        <TabList className="abas" aria-label={t.abas.rotulo}>
-          <Tab id="hoje" className="aba">{t.abas.hoje}</Tab>
-          <Tab id="remedios" className="aba">{t.abas.remedios}</Tab>
-          <Tab id="energia" className="aba">{t.abas.energia}</Tab>
-          <Tab id="profissionais" className="aba">{t.abas.profissionais}</Tab>
-          <Tab id="historico" className="aba">{t.abas.historico}</Tab>
-          <Tab id="planos" className="aba">{t.abas.planos}</Tab>
+      <Tabs className="saude-tabs" selectedKey={atual} onSelectionChange={(k) => setAba(k as AbaSaude)}>
+        <TabList className="abas" aria-label={t.abas.rotulo} items={abas.map((id) => ({ id }))}>
+          {({ id }) => <Tab id={id} className="aba">{t.abas[id]}</Tab>}
         </TabList>
-        <TabPanel id="hoje" className="saude-painel">
-          <AbaHoje aoIrPara={setAba} />
-        </TabPanel>
-        <TabPanel id="remedios" className="saude-painel">
-          <AbaRemedios />
-        </TabPanel>
+        <TabPanel id="hoje" className="saude-painel largo"><AbaHoje aoIrPara={setAba} /></TabPanel>
+        <TabPanel id="remedios" className="saude-painel"><AbaRemedios /></TabPanel>
+        <TabPanel id="exames" className="saude-painel largo"><AbaExames /></TabPanel>
+        <TabPanel id="ciclo" className="saude-painel"><AbaCiclo /></TabPanel>
+        <TabPanel id="consultas" className="saude-painel"><AbaConsultas profissionais={profissionais} aoAbrirPlanoDeCrise={aoAbrirPlanoDeCrise} /></TabPanel>
         <TabPanel id="energia" className="saude-painel saude-embutida">{energia}</TabPanel>
-        <TabPanel id="profissionais" className="saude-painel saude-embutida">{profissionais}</TabPanel>
-        <TabPanel id="historico" className="saude-painel">
-          <AbaHistorico />
-        </TabPanel>
-        <TabPanel id="planos" className="saude-painel">
-          <AbaPlanos aoAbrirPlanoDeCrise={aoAbrirPlanoDeCrise} />
-        </TabPanel>
+        <TabPanel id="historico" className="saude-painel"><AbaHistorico /></TabPanel>
       </Tabs>
+      <JanelaResumoConsulta aberta={consulta} aoFechar={() => setConsulta(false)} />
     </div>
   );
 }

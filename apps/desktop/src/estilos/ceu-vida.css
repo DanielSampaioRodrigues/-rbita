@@ -19,7 +19,9 @@
 .saude-pagina .cartao > h2 + :is(.saude-doses, .saude-registros, .saude-remedios, .saude-consultas, .lista-simples.sem-marcador) { margin-top: calc(var(--espaco-3) * -1); }
 .saude-doses > li { min-height: 3.6rem; padding: var(--espaco-2) var(--espaco-1); gap: var(--espaco-2) var(--espaco-4); }
 .saude-doses > li:last-child, .saude-registros > li:last-child, .saude-remedios > li:last-child, .saude-consultas > li:last-child { border-bottom: 1px solid var(--cor-borda); }
-.saude-doses .quebra { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--espaco-2); }
+.saude-doses > li { flex-wrap: nowrap; }
+.saude-dose-nome { min-width: 0; }
+.saude-doses .quebra { display: flex; align-items: center; gap: 0 var(--espaco-2); }
 .saude-hora { min-width: 3.5rem; margin-right: var(--espaco-2); color: var(--cor-texto); font-family: var(--fonte-titulo); font-size: 1.05rem; font-weight: 700; }
 .saude-registro { align-items: center; gap: var(--espaco-4); min-height: 3.6rem; padding: var(--espaco-2) var(--espaco-1); }
 .saude-registro-icone { width: 1.6rem; height: 1.6rem; border-radius: 0; background: none; }
@@ -253,3 +255,20 @@
 @media (max-width: 560px) {
   .grafico-pizza { flex-wrap: wrap; }
 }
+
+/* ============ Saúde: exames e ciclo ============ */
+.saude-painel.largo { max-width: none; }
+.linha-hora.data { min-width: 4.3rem; }
+.ciclo { display: grid; grid-template-columns: minmax(0, 17.5rem) minmax(0, 1fr); gap: 1.8rem 3.4rem; align-items: center; }
+.ciclo-anel { position: relative; width: 100%; max-width: 17.5rem; margin-inline: auto; }
+.ciclo-anel svg { display: block; width: 100%; height: auto; overflow: visible; }
+.ciclo-anel circle { fill: var(--cor-borda-controle); }
+.ciclo-anel circle.veio { fill: var(--c-saude); }
+.ciclo-anel circle.agora { fill: var(--cor-sol); }
+.ciclo-meio { position: absolute; inset: 0; display: grid; align-content: center; justify-items: center; text-align: center; pointer-events: none; }
+.ciclo-meio strong { font-family: var(--fonte-titulo); font-weight: 500; font-size: 2.8rem; line-height: 1.05; font-variant-numeric: tabular-nums; }
+.ciclo-lado { gap: 1.1rem; }
+.ciclo-comecos { max-width: 30rem; }
+@media (max-width: 760px) { .ciclo { grid-template-columns: minmax(0, 1fr); } .ciclo-anel { max-width: 15rem; } }
+.saude-barra-dia { white-space: nowrap; }
+.grafico-energia .grafico-dia { font-family: var(--fonte-texto); }

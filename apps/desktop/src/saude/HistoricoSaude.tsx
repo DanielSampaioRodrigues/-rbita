@@ -3,6 +3,7 @@ import { chaveDia, inicioDoDia, somarDias } from "../agenda/datas";
 import { api, type RegistroSaude } from "../api";
 import { Segmentado } from "../componentes/Segmentado";
 import { useMudancas } from "../dados";
+import { HistoricoEnergia } from "../energia/HistoricoEnergia";
 import { textos } from "../textos/pt-BR";
 import { agruparPorDia, contarGatilhos } from "./gatilhos";
 import { GraficosSaude } from "./GraficosSaude";
@@ -97,6 +98,8 @@ export function AbaHistorico() {
         <p className="texto-suave">{tg.intro}</p>
         <GraficosSaude periodo={periodo} />
       </section>
+
+      <HistoricoEnergia />
     </>
   );
 }

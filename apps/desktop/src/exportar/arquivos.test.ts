@@ -6,7 +6,8 @@ import { markdown, textoSimples } from "./documento";
 import { nomeDeArquivo } from "./entregar";
 import { escolherFamilia, familiasDaPilha } from "./fontesPdf";
 import { anguloDoDegrade, separarCamadas } from "./fundos";
-import { caminhoDeElemento, caminhoRetangulo, compor, lerCor } from "./medir";
+import { pedacos, semMarcas } from "./folha";
+import { caminhoDeElemento, caminhoRetangulo, compor, lerCor, lerRaio } from "./medir";
 import { gerarPdf } from "./pdf";
 
 describe("exportar: contas da medição", () => {
@@ -29,12 +30,27 @@ describe("exportar: contas da medição", () => {
     svg.setAttribute("x1", "1"); svg.setAttribute("y1", "2"); svg.setAttribute("x2", "3"); svg.setAttribute("y2", "4");
     expect(caminhoDeElemento(svg)).toBe("M1 2L3 4");
   });
+  it("o canto arredondado nunca passa da metade do lado (bolinhas e pílulas)", () => {
+    expect(lerRaio("50%", 6, 6)).toBe(3);
+    expect(lerRaio("999px", 80, 20)).toBe(10);
+    expect(lerRaio("8px", 80, 40)).toBe(8);
+    expect(lerRaio("", 80, 40)).toBe(0);
+  });
   it("lê os degradês das capas", () => {
     expect(separarCamadas("linear-gradient(135deg, rgb(1, 2, 3), rgb(4, 5, 6)), url(a.png)")).toHaveLength(2);
     expect(anguloDoDegrade("135deg")).toBe(135);
     expect(anguloDoDegrade("to right")).toBe(90);
     expect(anguloDoDegrade("rgb(1, 2, 3)")).toBeNull();
   });
+});
+
+describe("folha simples (consulta e cartão do pet)", () => {
+  const md = "# Para a consulta\n\n## Remédios\n- **Sertralina** — 50 mg\nNada mais.";
+  it("separa títulos, linhas e negrito", () => {
+    expect(pedacos(md).map((p) => p.tag)).toEqual(["h1", "h2", "li", "p"]);
+    expect(pedacos(md)[2].partes).toEqual([{ texto: "Sertralina", forte: true }, { texto: " — 50 mg", forte: false }]);
+  });
+  it("para copiar, tira as marcas", () => expect(semMarcas(md)).toBe("Para a consulta\n\nRemédios\n- Sertralina — 50 mg\nNada mais."));
 });
 
 describe("exportar: fontes do PDF", () => {

@@ -28,6 +28,7 @@ export function GraficosSaude({ periodo: periodoFixo }: { periodo?: "7" | "30" |
   const eq = useMemo(() => equilibrio(registros, js), [registros, js]);
   const resumo = useMemo(() => (js.length ? resumoPorTipo(registros, js[0].inicio, js[js.length - 1].fim) : []), [registros, js]);
   const maxBarra = Math.max(1, ...eq.map((b) => b.bons + b.dificeis));
+  const passo = Math.ceil(eq.length / 6);
   const vazio = registros.length === 0;
 
   const resumoDe = (tipos: readonly string[]) => tipos.map((tp) => resumo.find((r) => r.tipo === tp)).filter((r): r is NonNullable<typeof r> => !!r);
@@ -52,13 +53,14 @@ export function GraficosSaude({ periodo: periodoFixo }: { periodo?: "7" | "30" |
           <h3 className="campo-rotulo">{t.equilibrio}</h3>
           <div className="saude-barras-rolagem">
             <ol className="saude-barras" aria-label={t.equilibrioRotulo}>
-              {eq.map((b) => (
+              {eq.map((b, i) => (
                 <li key={b.inicio} aria-label={`${fmtDia.format(b.inicio)}: ${t.bons} ${b.bons}, ${t.dificeis} ${b.dificeis}`}>
                   <span className="saude-coluna" aria-hidden="true">
                     {b.bons > 0 && <span className="saude-barra cor-musgo" style={{ height: `${Math.max(3, (b.bons / maxBarra) * 100)}%` }} />}
                     {b.dificeis > 0 && <span className="saude-barra cor-areia" style={{ height: `${Math.max(3, (b.dificeis / maxBarra) * 100)}%` }} />}
                   </span>
-                  <span className="saude-barra-dia" aria-hidden="true">{fmtDia.format(b.inicio)}</span>
+                  {/* Com muitas colunas, só algumas datas, para dar para ler. */}
+                  <span className="saude-barra-dia" aria-hidden="true">{i % passo === 0 ? fmtDia.format(b.inicio) : ""}</span>
                 </li>
               ))}
             </ol>
@@ -94,7 +96,7 @@ function ColunaResumo({ titulo, itens }: { titulo: string; itens: { tipo: string
                 {tr.tipos[r.tipo as keyof typeof tr.tipos]}
               </span>
               <span className="texto-suave pequeno">
-                {t.contagem(r.total)}{r.media != null ? ` · ${t.media(r.media.toFixed(1))}` : ""}
+                {t.contagem(r.total)}{r.media != null ? ` · ${t.media(r.media.toFixed(1).replace(".", ","))}` : ""}
               </span>
             </li>
           ))}

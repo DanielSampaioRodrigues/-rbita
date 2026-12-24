@@ -1,13 +1,14 @@
 import { useEffect, useState } from "react";
 import { Button } from "react-aria-components";
 import { horaTexto, horaDecimal } from "../hoje/anel";
-import { expandir, inicioDoDia, somarDias } from "../agenda/datas";
+import { chaveDia, dataCurta, expandir, inicioDoDia, somarDias } from "../agenda/datas";
 import { api } from "../api";
 import { Interruptor } from "../componentes/Interruptor";
 import { useMudancas } from "../dados";
 import { usePreferencias } from "../estado";
 import { Keyboard, Lock } from "../icones";
 import { MAXIMO_BARRA, SECOES_JUNTAS, type SecaoMenu } from "../preferencias";
+import { proximoNaSaude, type DadosExame, type DadosVacina } from "../saude/listaExames";
 import { textos } from "../textos/pt-BR";
 import { useRecado } from "./Recado";
 import { Astro, GRUPOS_DE_ESPACOS, type Secao } from "./secoes";
@@ -34,6 +35,11 @@ function useDetalhes(): Partial<Record<Secao, string>> {
     }, () => {});
     api.listarProjetos().then((ps) => { const n = ps.filter((p) => p.estado === "ativo").length; por("projetos", n ? t.detalhes.projetos(n) : undefined); }, () => {});
     api.listarFichas("compra").then((cs) => { const n = cs.filter((c) => c.estado === "pegar").length; por("compras", n ? textos.compras.quantas(n) : undefined); }, () => {});
+    const hoje = chaveDia(agora);
+    Promise.all([api.listarFichas<DadosExame>("exame"), api.listarFichas<DadosVacina>("vacina")]).then(([es, vs]) => {
+      const x = proximoNaSaude(es, vs, hoje);
+      por("saude", x ? t.detalhes.saude(x.tipo, dataCurta(x.ficha.dados.data, hoje)) : undefined);
+    }, () => {});
     return () => { vivo = false; };
   }, [mudancas]);
   return det;

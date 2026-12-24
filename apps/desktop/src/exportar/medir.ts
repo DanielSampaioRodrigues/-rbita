@@ -57,6 +57,12 @@ export function compor(A: Matriz, B: Matriz): Matriz {
   ];
 }
 
+/** O raio do canto em px ("8px", "50%"), nunca maior que a metade do lado menor. */
+export function lerRaio(v: string, w: number, h: number): number {
+  const n = parseFloat(v) || 0, metade = Math.min(w, h) / 2;
+  return Math.max(0, Math.min(metade, v.trim().split(" ")[0].endsWith("%") ? (n / 100) * Math.min(w, h) : n));
+}
+
 /** Caminho SVG de um retângulo de cantos arredondados. */
 export function caminhoRetangulo(x: number, y: number, w: number, h: number, r = 0): string {
   const k = Math.max(0, Math.min(r, w / 2, h / 2));
@@ -138,10 +144,10 @@ export function medirPaginas(raiz: Element, regioes: Regiao[], escala: number, l
     const temImagem = cs.backgroundImage && cs.backgroundImage !== "none";
     const inline = cs.display === "inline";
     const caixas = inline ? Array.from(el.getClientRects()) : [el.getBoundingClientRect()];
-    const raio = parseFloat(cs.borderTopLeftRadius) || 0;
     for (const r of caixas) {
       if (r.width < 0.5 || r.height < 0.5 || !dentro(r)) continue;
       const x = px(r.left), y = py(r.top), w = r.width / escala, h = r.height / escala;
+      const raio = lerRaio(cs.borderTopLeftRadius, w, h);
       if (fundo.a > 0.004) itens.push({ tipo: "retangulo", x, y, w, h, cor: fundo, raio: raio || undefined });
       if (temImagem) {
         const papel = /url\("?data:image\/svg\+xml[^"]*"?\)/.exec(cs.backgroundImage);

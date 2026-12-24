@@ -71,3 +71,36 @@ export function porDia(ocorrencias: Ocorrencia[]): Map<string, Ocorrencia[]> {
   for (const o of ocorrencias) mapa.set(o.dia, [...(mapa.get(o.dia) ?? []), o]);
   return mapa;
 }
+
+/** "AAAA-MM-DD" → o começo daquele dia, no fuso da pessoa. */
+export const deChave = (iso: string) => new Date(`${iso}T00:00:00`);
+
+/** Dias de calendário de `a` até `b` (negativo se `b` vem antes). */
+export const diasEntre = (a: string, b: string) => Math.round((deChave(b).getTime() - deChave(a).getTime()) / 86_400_000);
+
+/** A data `n` dias depois, também em "AAAA-MM-DD". */
+export const chaveMais = (iso: string, n: number) => chaveDia(somarDias(deChave(iso), n));
+
+const fmtDiaMes = new Intl.DateTimeFormat("pt-BR", { day: "numeric", month: "short" });
+const fmtLongo = new Intl.DateTimeFormat("pt-BR", { day: "numeric", month: "long" });
+const fmtLongoAno = new Intl.DateTimeFormat("pt-BR", { day: "numeric", month: "long", year: "numeric" });
+const perto = (iso: string, hoje: string) => Math.abs(diasEntre(hoje, iso)) < 330;
+
+/** O dia em poucas letras, para a esquerda de uma linha: "hoje", "8 jan" ou, se for longe, só o ano. */
+export function dataCurta(iso: string, hoje: string): string {
+  if (iso === hoje) return "hoje";
+  const d = deChave(iso);
+  return perto(iso, hoje) ? fmtDiaMes.format(d).replace(" de ", " ").replace(".", "") : String(d.getFullYear());
+}
+
+/** O dia por extenso: "8 de janeiro" ou, se for longe, "8 de janeiro de 2031". */
+export const dataLonga = (iso: string, hoje: string) => (perto(iso, hoje) ? fmtLongo : fmtLongoAno).format(deChave(iso));
+
+/** "hoje", "amanhã", "ontem", "em 5 dias", "há 5 dias". */
+export function quandoFoi(iso: string, hoje: string): string {
+  const n = diasEntre(hoje, iso);
+  if (n === 0) return "hoje";
+  if (n === 1) return "amanhã";
+  if (n === -1) return "ontem";
+  return n > 0 ? `em ${n} dias` : `há ${-n} dias`;
+}

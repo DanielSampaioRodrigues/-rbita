@@ -29,16 +29,32 @@ export interface DadosResumo {
   formatarMomento: (ms: number) => string;
   /** Perguntas em aberto para os profissionais (da seção Cuidado). Opcional. */
   perguntas?: { profissional: string; texto: string }[];
+  /** Linhas prontas sobre os exames e sobre o ciclo (montadas pela tela). Opcionais. */
+  exames?: string[];
+  ciclo?: string[];
+  /** O que mostrar. Sem isto, mostra remédios, registros e perguntas. */
+  partes?: ParteDoResumo[];
 }
 
-export function montarResumo({ remedios, registros, periodoDias, ate, formatarMomento, perguntas }: DadosResumo): string {
-  const linhas: string[] = [];
-  linhas.push("# Resumo para a consulta");
-  linhas.push(`Período: últimos ${periodoDias} dias, até ${ate}.`);
-  linhas.push("");
+const emBr = (iso: string) => iso.split("-").reverse().join("/");
 
-  // Remédios em uso (ativos).
-  linhas.push("## Remédios em uso");
+/** As partes da folha, na ordem das escolhas. Na folha, as perguntas vêm primeiro: a consulta é curta. */
+export const PARTES_DO_RESUMO = ["sentindo", "remedios", "exames", "ciclo", "perguntas"] as const;
+export type ParteDoResumo = (typeof PARTES_DO_RESUMO)[number];
+
+export function montarResumo(d: DadosResumo): string {
+  const mostrar = new Set(d.partes ?? (["sentindo", "remedios", "perguntas"] as ParteDoResumo[]));
+  const linhas = ["# Para a consulta", mostrar.has("sentindo") ? `Período: últimos ${d.periodoDias} dias, até ${emBr(d.ate)}.` : `Em ${emBr(d.ate)}.`, ""];
+  if (mostrar.has("perguntas")) linhas.push(...partePerguntas(d.perguntas), "");
+  if (mostrar.has("remedios")) linhas.push(...parteRemedios(d.remedios));
+  if (mostrar.has("sentindo")) linhas.push(...parteSentindo(d.registros, d.formatarMomento));
+  if (mostrar.has("exames")) linhas.push("## Exames e vacinas", ...(d.exames?.length ? d.exames.map((x) => `- ${x}`) : ["Nenhum exame anotado."]), "");
+  if (mostrar.has("ciclo")) linhas.push("## Ciclo menstrual", ...(d.ciclo?.length ? d.ciclo.map((x) => `- ${x}`) : ["Nada marcado."]), "");
+  return linhas.join("\n").trim() + "\n";
+}
+
+function parteRemedios(remedios: Remedio[]): string[] {
+  const linhas = ["## Remédios em uso"];
   const ativos = remedios.filter((r) => r.estado === "ativo");
   if (ativos.length === 0) {
     linhas.push("Nenhum remédio em uso.");
@@ -48,14 +64,17 @@ export function montarResumo({ remedios, registros, periodoDias, ate, formatarMo
       let linha = `- **${r.nome}**`;
       if (partes.length) linha += ` — ${partes.join(", ")}`;
       if (r.estoque !== null) linha += `. Estoque: ${r.estoque}`;
-      if (r.receita) linha += `. Receita até ${r.receita}`;
+      if (r.receita) linha += `. Receita até ${emBr(r.receita)}`;
       linhas.push(`${linha}.`);
     }
   }
   linhas.push("");
+  return linhas;
+}
 
-  // Como a pessoa vem se sentindo (contagens e médias por tipo).
-  linhas.push("## Como venho me sentindo");
+/** Como a pessoa vem se sentindo: contagens e médias por tipo e a lista dos registros. */
+function parteSentindo(registros: RegistroSaude[], formatarMomento: (ms: number) => string): string[] {
+  const linhas = ["## Como venho me sentindo"];
   const linhaTipo = (tipo: Tipo) => {
     const doTipo = registros.filter((r) => r.tipo === tipo);
     if (doTipo.length === 0) return;
@@ -92,13 +111,16 @@ export function montarResumo({ remedios, registros, periodoDias, ate, formatarMo
     linhas.push("");
   }
 
-  // Perguntas em aberto, da seção Cuidado.
-  linhas.push("## Perguntas para a consulta");
+  return linhas;
+}
+
+/** Perguntas em aberto, da aba Consultas. */
+function partePerguntas(perguntas: DadosResumo["perguntas"]): string[] {
+  const linhas = ["## Perguntas para a consulta"];
   if (!perguntas || perguntas.length === 0) {
     linhas.push("Nenhuma pergunta anotada.");
   } else {
     for (const p of perguntas) linhas.push(`- ${p.texto}${p.profissional ? ` (${p.profissional})` : ""}`);
   }
-
-  return linhas.join("\n").trim() + "\n";
+  return linhas;
 }
