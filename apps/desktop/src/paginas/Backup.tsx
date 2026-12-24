@@ -1,10 +1,12 @@
 import { Download, FolderOpen, Upload } from "../icones";
 import { useEffect, useState } from "react";
 import { Button, Dialog, Heading, Modal, ModalOverlay } from "react-aria-components";
-import { api, escolherOndeSalvarBackup, escolherPasta, type SituacaoBackup } from "../api";
+import { api, escolherPasta, MODO_WEB, type SituacaoBackup } from "../api";
 import { Aviso } from "../componentes/Campo";
+import { GuardarCopia } from "../componentes/GuardarCopia";
 import { Interruptor } from "../componentes/Interruptor";
 import { RestaurarBackup } from "../componentes/RestaurarBackup";
+import { usePreferencias } from "../estado";
 import { textos } from "../textos/pt-BR";
 
 const t = textos.backup;
@@ -15,6 +17,8 @@ export function Backup({ aoRestaurar }: { aoRestaurar: () => void }) {
   const [restaurando, setRestaurando] = useState(false);
   const [aviso, setAviso] = useState<{ tipo: "ok" | "erro"; texto: string } | null>(null);
   const [ocupado, setOcupado] = useState(false);
+  const [copiando, setCopiando] = useState(false);
+  const { prefs, mudar } = usePreferencias();
 
   useEffect(() => {
     api.situacaoBackup().then(setSituacao, () => {});
@@ -49,14 +53,7 @@ export function Backup({ aoRestaurar }: { aoRestaurar: () => void }) {
         <Button
           className="botao"
           isDisabled={ocupado}
-          onPress={() =>
-            executar(async () => {
-              const caminho = await escolherOndeSalvarBackup();
-              if (!caminho) return null;
-              await api.fazerBackup(caminho);
-              return t.feito;
-            })
-          }
+          onPress={() => (setAviso(null), setCopiando(true))}
         >
           <Download aria-hidden="true" size="1.1em" /> {t.fazerAgora}
         </Button>
@@ -66,9 +63,18 @@ export function Backup({ aoRestaurar }: { aoRestaurar: () => void }) {
       </div>
       {aviso && <Aviso tipo={aviso.tipo}>{aviso.texto}</Aviso>}
 
+      {prefs.ultimaCopia && <p className="texto-suave">{textos.copia.ultima(formato.format(prefs.ultimaCopia))}</p>}
+
+      {/* O navegador não grava numa pasta sozinho: lá, só o lembrete. */}
+      {!MODO_WEB && (
+        <div className="campo">
+          <Interruptor rotulo={t.automatico} ligado={!!situacao?.pasta} aoMudar={ligarAutomatico} />
+          <p className="campo-ajuda">{t.automaticoExplicacao}</p>
+        </div>
+      )}
       <div className="campo">
-        <Interruptor rotulo={t.automatico} ligado={!!situacao?.pasta} aoMudar={ligarAutomatico} />
-        <p className="campo-ajuda">{t.automaticoExplicacao}</p>
+        <Interruptor rotulo={textos.copia.lembrar} ligado={prefs.lembrarCopia} aoMudar={(lembrarCopia) => mudar({ lembrarCopia })} />
+        <p className="campo-ajuda">{MODO_WEB ? textos.copia.lembrarAjudaWeb : textos.copia.lembrarAjuda}</p>
       </div>
       {situacao?.pasta && (
         <div className="linha-ajuste">
@@ -83,6 +89,7 @@ export function Backup({ aoRestaurar }: { aoRestaurar: () => void }) {
       )}
       {situacao?.erro && <Aviso>{t.erro(situacao.erro)}</Aviso>}
 
+      <GuardarCopia aberta={copiando} aoFechar={() => setCopiando(false)} />
       <ModalOverlay className="sobreposicao" isOpen={restaurando} onOpenChange={setRestaurando} isDismissable>
         <Modal className="janela">
           <Dialog className="janela-dialogo">

@@ -216,6 +216,10 @@ button.linha { cursor: pointer; }
 @media (max-width: 1080px) { .hoje-grade { grid-template-columns: minmax(0, 1fr); } }
 .hoje-coluna { display: grid; gap: var(--espaco-6); min-width: 0; }
 .hoje-coluna .linha-hora { min-width: 4.7rem; }
+/* O navegador não está guardando: fica por cima de tudo, inclusive do caderno aberto. */
+.aviso-guardar { position: fixed; inset: auto var(--espaco-4) max(var(--espaco-4), env(safe-area-inset-bottom)); z-index: 60; max-width: 46rem; margin-inline: auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--espaco-3); padding: var(--espaco-3) var(--espaco-4); border-radius: var(--canto); background: var(--cor-superficie); box-shadow: 0 0 0 2px var(--cor-texto); }
+.aviso-guardar p { margin: 0; flex: 1 1 18rem; }
+
 .hoje-recado { align-self: stretch; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--espaco-3); padding: var(--espaco-3) var(--espaco-4); border-radius: var(--canto-grande); background: var(--cor-superficie-alternativa); }
 
 .roda { position: relative; width: calc(100% - 1.2rem); max-width: 27.5rem; margin-inline: auto; }

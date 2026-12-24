@@ -144,14 +144,36 @@ export async function ler<T>(chave: string): Promise<T | undefined> {
   });
 }
 
+/** Outra aba passou a usar os dados: esta não grava mais nada (ver umaAba.ts). */
+export class OutraAba extends Error {
+  constructor() { super("Os dados estão em uso em outra aba."); this.name = "OutraAba"; }
+}
+let minhaMarca: string | null = null;
+
+/** Esta aba passa a ser a dona do banco: a antiga, se ainda existir, não grava mais. */
+export async function assumirBanco(): Promise<void> {
+  const marca = crypto.randomUUID();
+  minhaMarca = null;
+  await gravar("dona", marca);
+  minhaMarca = marca;
+}
+
 export async function gravar(chave: string, valor: unknown): Promise<void> {
   const d = await db();
   return new Promise((resolve, reject) => {
-    const tx = d.transaction(LOJA, "readwrite");
-    tx.objectStore(LOJA).put(valor, chave);
+    const tx = d.transaction(LOJA, "readwrite"), loja = tx.objectStore(LOJA);
+    let outra = false, erro: DOMException | null = null;
     tx.oncomplete = () => resolve();
-    tx.onerror = () => reject(tx.error);
-    tx.onabort = () => reject(tx.error);
+    // O motivo (falta de espaço, por exemplo) vem no pedido que falhou; a transação só cai depois.
+    tx.onerror = (e) => { erro ??= (e.target as IDBRequest | null)?.error ?? null; };
+    tx.onabort = () => reject(outra ? new OutraAba() : (tx.error ?? erro ?? new Error("A gravação parou no meio.")));
+    if (!minhaMarca) { loja.put(valor, chave); return; }
+    // Na mesma transação: confere a dona e só então grava (nenhuma outra aba entra no meio).
+    const dona = loja.get("dona");
+    dona.onsuccess = () => {
+      if (dona.result === minhaMarca) loja.put(valor, chave);
+      else { outra = true; tx.abort(); }
+    };
   });
 }
 

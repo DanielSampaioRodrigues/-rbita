@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Button, Form } from "react-aria-components";
 import { avaliarPin } from "../acesso/validacao";
 import { api, ErroOrbita, escolherBackup, type InfoBackup, type ModoAbrir } from "../api";
+import { usePreferencias } from "../estado";
 import { useHelloDisponivel } from "../useHello";
 import { EscolhaModo } from "./EscolhaModo";
 import { QUANTIDADE, reconhecer } from "../palavras";
@@ -34,13 +35,14 @@ interface Props {
 export function RestaurarBackup({ substitui, aoVoltar, aoConcluir }: Props) {
   const [arquivo, setArquivo] = useState<{ caminho: string; info: InfoBackup } | null>(null);
   const [usarPalavras, setUsarPalavras] = useState(false);
+  const { mudar } = usePreferencias();
   const [senha, setSenha] = useState("");
   const [palavras, setPalavras] = useState<string[]>(Array(QUANTIDADE).fill(""));
   const [modoFinal, setModoFinal] = useState<ModoAbrir | null>(null);
   // Backup sem senha: a pessoa escolhe como abrir depois (não há senha para voltar).
   const comHello = useHelloDisponivel() ?? false;
   const [escolhido, setEscolhido] = useState<ModoAbrir | null>(null);
-  const modoDepois: ModoAbrir = escolhido ?? (comHello ? "hello" : "pin");
+  const modoDepois: ModoAbrir = escolhido ?? (!substitui ? "direto" : comHello ? "hello" : "pin"); // aparelho novo: entra direto, como na primeira vez
   const [pin, setPin] = useState("");
   const [pin2, setPin2] = useState("");
   const [ocupado, setOcupado] = useState(false);
@@ -104,6 +106,8 @@ export function RestaurarBackup({ substitui, aoVoltar, aoConcluir }: Props) {
       const segredo = comPalavras ? { palavras: palavras.join(" ") } : { senha };
       const escolha = semSenha ? { modo: modoDepois, pin: modoDepois === "pin" ? pin : undefined } : undefined;
       setModoFinal(await api.restaurarBackup(arquivo.caminho, segredo, escolha));
+      // Quem acabou de restaurar tem a cópia na mão: o lembrete conta a partir de hoje.
+      mudar({ recuperacaoPendente: false, copiaAdiada: Date.now() });
     });
 
   return (

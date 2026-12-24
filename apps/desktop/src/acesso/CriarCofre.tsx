@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Button, Form } from "react-aria-components";
-import { api, type ModoAbrir } from "../api";
+import { api, MODO_WEB, type ModoAbrir } from "../api";
 import { Aviso, Campo } from "../componentes/Campo";
 import { ChaveRecuperacao } from "../componentes/ChaveRecuperacao";
 import { EscolhaModo } from "../componentes/EscolhaModo";
@@ -10,6 +10,7 @@ import { usePreferencias } from "../estado";
 import { barraSugerida, SECOES_JUNTAS, SECOES_MENU, SECOES_SUGERIDAS, SECOES_TRAVADAS, type SecaoMenu } from "../preferencias";
 import { textos } from "../textos/pt-BR";
 import { useHelloDisponivel } from "../useHello";
+import { ehIos, jaInstalado } from "../web/aparelho";
 import { MolduraAcesso } from "./Moldura";
 import { avaliarPin } from "./validacao";
 import { EscolherRecuperacao, RecuperarDaNuvem, useContasDisponiveis } from "../nuvem/Nuvem";
@@ -23,10 +24,10 @@ const MODULOS: SecaoMenu[] = SECOES_MENU.filter((s) => !SECOES_TRAVADAS.includes
 const c = textos.comum;
 
 // Sem senha para inventar: as 6 palavras são a tranca forte (a senha é opcional, em Ajustes).
-type Passo = "boasVindas" | "usar" | "restaurar" | "nuvem" | "modo" | "pin" | "recuperacao" | "chave" | "googlePin";
+type Passo = "instalar" | "boasVindas" | "usar" | "restaurar" | "nuvem" | "modo" | "pin" | "recuperacao" | "chave" | "googlePin";
 
 export function CriarCofre({ aoConcluir }: { aoConcluir: () => void }) {
-  const [passo, setPasso] = useState<Passo>("boasVindas");
+  const [passo, setPasso] = useState<Passo>(() => (MODO_WEB && ehIos() && !jaInstalado() ? "instalar" : "boasVindas"));
   const { prefs, mudar } = usePreferencias();
   const [usar, setUsar] = useState<SecaoMenu[]>(() => MODULOS.filter((s) => SECOES_SUGERIDAS.includes(s)));
   const comHello = useHelloDisponivel() ?? false;
@@ -55,7 +56,7 @@ export function CriarCofre({ aoConcluir }: { aoConcluir: () => void }) {
     setErro(null);
     try {
       await api.criarCofre(null, "direto");
-      mudar({ recuperacaoPendente: true, menu: { ordem: prefs.menu.ordem, ocultos: MODULOS.filter((s) => !usar.includes(s)) }, barra: barraSugerida(usar) });
+      mudar({ recuperacaoPendente: true, copiaAdiada: Date.now(), menu: { ordem: prefs.menu.ordem, ocultos: MODULOS.filter((s) => !usar.includes(s)) }, barra: barraSugerida(usar) });
       aoConcluir();
     } catch (e) {
       setErro(e instanceof Error ? e.message : String(e));
@@ -126,6 +127,20 @@ export function CriarCofre({ aoConcluir }: { aoConcluir: () => void }) {
             <Button className="botao principal" type="submit" isDisabled={!avPin.ok || ocupado}>{ocupado ? t.protegendo : c.continuar}</Button>
           </div>
         </Form>
+      </MolduraAcesso>
+    );
+  }
+
+  // iPhone e iPad: no Safari os dados podem sumir depois de 7 dias sem uso, e o app da tela de
+  // início começa com os dados separados. Por isso este passo vem antes de tudo.
+  if (passo === "instalar") {
+    const ti = textos.instalar;
+    return (
+      <MolduraAcesso>
+        <h1>{ti.primeiroTitulo}</h1>
+        <p>{ti.textoIos}</p>
+        <ol className="primeira-pontos">{ti.primeiroPassos.map((x) => <li key={x}>{x}</li>)}</ol>
+        <Button className="link" onPress={() => setPasso("boasVindas")}>{ti.primeiroMesmoAssim}</Button>
       </MolduraAcesso>
     );
   }

@@ -4,6 +4,8 @@ import "@fontsource-variable/atkinson-hyperlegible-next/wght.css";
 import "@fontsource-variable/lexend/wght.css";
 import "./fontes/opendyslexic/opendyslexic.css";
 import { MODO_WEB } from "./api";
+import { PortaoDeAba } from "./web/PortaoDeAba";
+import { conferirVez } from "./web/umaAba";
 import { aplicarAparencia } from "./aparencia";
 import { App } from "./app/App";
 import { ProvedorPreferencias } from "./estado";
@@ -24,6 +26,9 @@ import "./estilos/ceu-projetos.css";
 // Aplica a aparência antes do primeiro desenho, para a tela não piscar com outras cores.
 aplicarAparencia(carregar());
 
+// Uma aba de cada vez: duas abas gravando o mesmo banco apagariam uma o que a outra escreveu.
+if (MODO_WEB) void conferirVez();
+
 // Versão de navegador (iPad): guarda os arquivos do app para abrir sem internet
 // e para nunca trocar de versão sem a pessoa aceitar (ver web-publico/sw.js).
 if (MODO_WEB && "serviceWorker" in navigator) {
@@ -41,7 +46,7 @@ if (import.meta.env.PROD) {
 createRoot(document.getElementById("raiz")!).render(
   <StrictMode>
     <ProvedorPreferencias>
-      <App />
+      {MODO_WEB ? <PortaoDeAba><App /></PortaoDeAba> : <App />}
     </ProvedorPreferencias>
   </StrictMode>,
 );

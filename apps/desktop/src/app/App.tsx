@@ -11,7 +11,7 @@ import { CriarCofre } from "../acesso/CriarCofre";
 import { Desbloquear } from "../acesso/Desbloquear";
 import { MolduraAcesso } from "../acesso/Moldura";
 import { aplicarAparencia, forcarTrava, modoEfetivo } from "../aparencia";
-import { api, noApp, type Situacao } from "../api";
+import { api, MODO_WEB, noApp, type Situacao } from "../api";
 import { acaoDoEvento, SO_ABERTO, type AcaoAtalho } from "../atalhos";
 import { Aviso } from "../componentes/Campo";
 import { usePreferencias } from "../estado";
@@ -47,6 +47,7 @@ import { PaginaPets } from "../pets/Pets";
 import { Captura } from "./Captura";
 import type { Coisa } from "./coisas";
 import { JanelaAtalhos } from "./JanelaAtalhos";
+import { AvisoGuardar } from "./AvisoGuardar";
 import { InstalarCartao } from "./InstalarCartao";
 import { Mais } from "./Mais";
 import { Moldura, type Lugar, type Secao } from "./Moldura";
@@ -281,6 +282,7 @@ export function App() {
   return (
     <ProvedorRecado>
       {tela}
+      {MODO_WEB && <AvisoGuardar />}
       <JanelaAtalhos aberta={atalhosAbertos} aoFechar={() => setAtalhosAbertos(false)} />
       <JanelaPlanoDeCrise aberta={planoCrise && aberto} aoFechar={() => setPlanoCrise(false)} />
     </ProvedorRecado>

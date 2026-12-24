@@ -3,7 +3,9 @@ import { Button } from "react-aria-components";
 import { chaveDia, expandir, inicioDoDia, somarDias, type Ocorrencia } from "../agenda/datas";
 import { api, type Caderno, type Livro, type Projeto, type RegistroEnergia } from "../api";
 import { pedirAbrir } from "../app/abrirDepois";
+import { useLembrarCopia } from "../app/lembrarCopia";
 import type { Secao } from "../app/secoes";
+import { GuardarCopia } from "../componentes/GuardarCopia";
 import { useMudancas } from "../dados";
 import { formatarMoeda } from "../dinheiro/moeda";
 import { contasAVencer, type ContaAVencer } from "../dinheiro/visao";
@@ -58,6 +60,8 @@ export function Hoje({ aoAbrirProjeto, aoIr, aoLigarBaixa }: Props) {
   const [preparos, setPreparos] = useState<Exame[]>([]);
   const [energia, setEnergia] = useState<RegistroEnergia[]>([]);
   const [viva, setViva] = useState<string | null>(null);
+  const [copiando, setCopiando] = useState(false);
+  const copia = useLembrarCopia();
   const chaveDoDia = inicioDoDia(agora).getTime();
   const esconde = (s: Secao) => prefs.menu.ocultos.includes(s);
 
@@ -110,11 +114,22 @@ export function Hoje({ aoAbrirProjeto, aoIr, aoLigarBaixa }: Props) {
         <div className="hoje-recado">
           <p>{t.recuperacao}</p>
           <div className="linha-ajuste">
-            <Button className="botao principal" onPress={() => { mudar({ recuperacaoPendente: false }); aoIr("ajustes"); }}>{t.recuperacaoSim}</Button>
-            <Button className="botao" onPress={() => mudar({ recuperacaoPendente: false })}>{t.recuperacaoNao}</Button>
+            <Button className="botao principal" onPress={() => setCopiando(true)}>{t.recuperacaoSim}</Button>
+            <Button className="botao" onPress={() => mudar({ recuperacaoPendente: false, copiaAdiada: Date.now() })}>{t.recuperacaoNao}</Button>
           </div>
         </div>
       )}
+      {copia.lembrar && (
+        <div className="hoje-recado">
+          <p>{copia.dias === null ? textos.copia.nunca : textos.copia.faz(copia.dias)}</p>
+          <div className="linha-ajuste">
+            <Button className="botao principal" onPress={() => setCopiando(true)}>{textos.copia.agora}</Button>
+            <Button className="botao" onPress={() => mudar({ copiaAdiada: Date.now() })}>{textos.copia.agoraNao}</Button>
+            <Button className="link" onPress={() => mudar({ lembrarCopia: false })}>{textos.copia.naoLembrar}</Button>
+          </div>
+        </div>
+      )}
+      <GuardarCopia aberta={copiando} aoFechar={() => setCopiando(false)} />
 
       <div className="hoje-grade">
         <div>

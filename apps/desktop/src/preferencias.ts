@@ -79,6 +79,11 @@ export interface Preferencias {
   lembreteCorpo: LembreteCorpo;
   /** O cofre foi criado sem a pessoa guardar a recuperação: o Órbita oferece depois, com calma. */
   recuperacaoPendente: boolean;
+  /** Dia da última cópia de segurança salva à mão, e do último "Agora não" (ou do primeiro dia de uso). */
+  ultimaCopia: number | null;
+  copiaAdiada: number | null;
+  /** Convidar, uma vez por mês, a salvar uma cópia de segurança. */
+  lembrarCopia: boolean;
   /** Mostrar o parágrafo de explicação no alto das telas (desligado: telas mais limpas). */
   explicacoes: boolean;
   /** Na roda do Hoje, mostrar em tom claro a energia que ainda vem (estimada pelos dias anteriores). */
@@ -133,6 +138,9 @@ export const PADRAO: Preferencias = {
   estiloFoco: "anel",
   lembreteCorpo: 0,
   recuperacaoPendente: false,
+  ultimaCopia: null,
+  copiaAdiada: null,
+  lembrarCopia: true,
   explicacoes: false,
   estimarEnergia: true,
 };
@@ -190,6 +198,9 @@ export function validar(bruto: unknown): Preferencias {
     estiloFoco: p.visual !== 2 && p.estiloFoco === "circulo" ? PADRAO.estiloFoco : dentro(p.estiloFoco, ESTILOS_FOCO) ? p.estiloFoco : PADRAO.estiloFoco,
     lembreteCorpo: LEMBRETES_CORPO.includes(p.lembreteCorpo as LembreteCorpo) ? (p.lembreteCorpo as LembreteCorpo) : PADRAO.lembreteCorpo,
     recuperacaoPendente: p.recuperacaoPendente === true,
+    ultimaCopia: typeof p.ultimaCopia === "number" ? p.ultimaCopia : null,
+    copiaAdiada: typeof p.copiaAdiada === "number" ? p.copiaAdiada : null,
+    lembrarCopia: p.lembrarCopia !== false,
     explicacoes: p.explicacoes === true,
     estimarEnergia: p.estimarEnergia !== false,
   };

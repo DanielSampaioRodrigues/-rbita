@@ -21,6 +21,7 @@ import {
   gravar,
   ler,
   paraBase64,
+  OutraAba,
   pedirArmazenamentoPersistente,
   rotuloDados,
   trancar,
@@ -31,6 +32,8 @@ import {
   type Portateis,
   type Trancado,
 } from "./cofreWeb";
+import { guardou, naoGuardou, registrarTentar } from "./guardar";
+import { aoCeder, perderAVez } from "./umaAba";
 
 type ClasseErro = new (codigo: TipoErro["codigo"], mensagem: string, tentativasRestantes?: number, posicoes?: number[], limite?: number, motivo?: string) => TipoErro;
 
@@ -168,10 +171,19 @@ export function modoWeb(criarBase: (chamar: Chamar) => Api, { ErroOrbita: E, com
         const m = await motor;
         if (!aberto) return;
         await gravar("banco", await trancar(k, m.exportar(), rotuloDados(id)));
+        guardou();
       })
-      .catch((e) => console.error("Órbita: não consegui guardar os dados", e));
+      .catch((e) => {
+        if (e instanceof OutraAba) return perderAVez();
+        console.error("Órbita: não consegui guardar os dados", e);
+        naoGuardou(e);
+        // Tenta de novo sozinho: pode ter sido só um aperto passageiro.
+        pendente ??= setTimeout(() => void salvarAgora(), 15_000);
+      });
     return fila;
   };
+  registrarTentar(salvarAgora);
+  aoCeder(salvarAgora);
   const agendarSalvar = () => {
     if (!chave) return;
     if (pendente) clearTimeout(pendente);

@@ -8,6 +8,7 @@ import { Button } from "react-aria-components";
 import { Download } from "../icones";
 import { MODO_WEB } from "../api";
 import { textos } from "../textos/pt-BR";
+import { ehIos, jaInstalado } from "../web/aparelho";
 
 const CHAVE = "orbita-instalar";
 const CHAVE_VISITA = "orbita-instalar-visto";
@@ -28,17 +29,6 @@ if (typeof window !== "undefined" && MODO_WEB) {
 }
 
 const t = textos.instalar;
-
-function jaInstalado(): boolean {
-  const nav = navigator as Navigator & { standalone?: boolean };
-  return nav.standalone === true || (globalThis.matchMedia?.("(display-mode: standalone)").matches ?? false);
-}
-
-/** iPhone e iPad (o iPadOS se apresenta como Mac, mas tem toque). */
-function ehIos(): boolean {
-  const ua = navigator.userAgent;
-  return /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
-}
 
 function deveMostrar(): boolean {
   if (!MODO_WEB || jaInstalado()) return false;
@@ -79,8 +69,8 @@ export function InstalarCartao({ aqui }: { aqui: boolean }) {
     <aside className="instalar-cartao" aria-label={t.titulo}>
       <div className="instalar-texto">
         <p className="instalar-titulo com-icone"><Download aria-hidden="true" size="1.1em" /> {t.titulo}</p>
-        <p className="texto-suave pequeno">{t.texto}</p>
-        <p className="pequeno">{ios ? t.ios : pedidoInstalar ? null : t.outros}</p>
+        <p className="texto-suave pequeno">{ios ? t.textoIos : t.texto}</p>
+        <p className="pequeno">{ios ? `${t.ios} ${t.iosMudar}` : pedidoInstalar ? null : t.outros}</p>
       </div>
       <div className="botoes">
         {!ios && pedidoInstalar && <Button className="botao principal" onPress={() => void instalar()}>{t.instalar}</Button>}
