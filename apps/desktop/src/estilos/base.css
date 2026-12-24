@@ -66,6 +66,8 @@
 html {
   font-size: var(--tamanho-base);
   background: var(--cor-fundo);
+  /* A barra de rolagem na cor do tema, sem o trilho cinza do Windows. A largura continua a do sistema. */
+  scrollbar-color: var(--cor-borda-controle) transparent;
 }
 
 /* Camada do fundo, atrás de tudo: imagem ou desenho, com desfoque e véu escuro. */

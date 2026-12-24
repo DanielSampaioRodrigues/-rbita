@@ -143,7 +143,8 @@ async function umaJanela(p) {
   await foto(p, "2-ajustes-janela");
   ps("Get-Process orbita | ForEach-Object { [void]$_.CloseMainWindow() }");
   await espera(2500);
-  const visivel = () => ps("@(Get-Process orbita | Where-Object { $_.MainWindowHandle -ne 0 }).Count") !== "0";
+  // Pelo título: escondido, sobra uma janela invisível do próprio Tauri, sem nome, que o Windows também conta.
+  const visivel = () => ps("@(Get-Process orbita | Where-Object { $_.MainWindowTitle }).Count") !== "0";
   confere(processos() === 1 && !visivel(), "fechar escondeu a janela e o Órbita continuou");
   fotoDoWindows("3-perto-do-relogio");
   abrir(EXE);
@@ -158,8 +159,8 @@ async function umaJanela(p) {
 async function telas(p) {
   passo("telas: a regra que barra código de fora");
   const regra = await p.evaluate(async () => {
-    let montou = true;
-    try { new Function("return 1")(); } catch { montou = false; }
+    // Um instante depois: o que o teste roda direto passa por cima da regra, e o que a página roda não.
+    const montou = await new Promise((ok) => setTimeout(() => { try { new Function("return 1")(); ok(true); } catch { ok(false); } }, 50));
     // Um motorzinho vazio: é o jeito das peças que abrem as letras do PDF. Se a regra barrar, o PDF não sai.
     return { montou, motor: await WebAssembly.compile(new Uint8Array([0, 97, 115, 109, 1, 0, 0, 0])).then(() => true, () => false) };
   });
