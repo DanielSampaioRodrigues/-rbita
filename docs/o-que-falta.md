@@ -1,6 +1,6 @@
 # O que falta implementar
 
-12/11/2026 · versão 0.51.1. **Conferido no código** (não só nas anotações): cada item abaixo foi procurado nos arquivos do app. A lista anterior (25/10, versão 0.29.2) tinha ficado desatualizada e levou a erro: dizia que faltavam coisas que já existiam. Ao terminar um item, riscar aqui no mesmo commit.
+24/12/2026 · versão 0.58.0. A lista foi **conferida no código** em 12/11/2026 (0.51.1) e atualizada a cada versão desde então (não só nas anotações): cada item abaixo foi procurado nos arquivos do app. A lista anterior (25/10, versão 0.29.2) tinha ficado desatualizada e levou a erro: dizia que faltavam coisas que já existiam. Ao terminar um item, riscar aqui no mesmo commit.
 
 O histórico do que já foi feito está na especificação (`docs/especificacao.md`) e nas notas de cada versão (`apps/desktop/notas-da-versao.md`).
 
@@ -52,6 +52,13 @@ Já existem: estante em prateleiras, leitor de EPUB e PDF com fontes e cores, su
   - Anotar no alto: guarda em Ideias? O teclado do iPad cobre alguma coisa?
   - Caderno aberto claro de dia: dá para ler os botões? A caneta continua igual?
   - Noite (tema escuro) e baixo estímulo: alguma tela ficou com letra apagada?
+- [ ] **Testes da 0.58.0 (cara nova, Compras, Pets, exames, ciclo e Lazer; 24/12/2026)**, no iPad e no Windows. Só foi testado em simulação (claro, escuro, celular e baixo estímulo), com mouse:
+  - Tudo o que você tinha continua lá: cadernos, projetos, agenda, Saúde (Energia e Consultas) e os interesses, agora em Lazer?
+  - A roda do Hoje: o tempo chama mais atenção que a energia? A faixa da energia combina com o seu dia?
+  - Campo do alto: "dentista amanhã 15h", "comprar leite, pão", "dormi mal". Ele acerta o lugar? O teclado do iPad cobre as opções?
+  - Exame com foto do resultado; "Levar para a consulta" em PDF, no iPad e no Windows.
+  - Cartão do pet em PDF, com foto tirada pelo iPad.
+- [ ] **Ficou de fora da 0.58.0:** a janela de captura (microfone e atalho) ainda guarda só em Ideias; o caderno aberto ainda usa abas em pílula.
 - [ ] **Testes da 0.57.0 (desenho leve em todas as telas, 17/12/2026)**, no iPad e no Windows. Só foi testado em simulação (claro, escuro, celular e baixo estímulo), com mouse: olhar cada espaço com os dados de verdade; arrastar (tarefas no quadro, cartões da Organização, capas entre prateleiras) com dedo e caneta; os gráficos de Dinheiro > Entender; o quadro de um hobby.
 - [ ] **Desenho leve, o que ficou de fora da 0.57.0:** arrastar para ordenar a barra; leitor de livro e conversa com a IA não foram revistos.
 - [ ] **Testes da 0.55.0 (publicada em 24/11/2026)**, no iPad e no Windows:

@@ -10,7 +10,7 @@ import { CampoRico } from "../componentes/CampoRico";
 import { TextoRico } from "../componentes/TextoRico";
 import { Confirmar, Janela } from "../componentes/Janela";
 import { ImagemAnexo } from "../relacoes/Relacoes";
-import { Check, ChevronLeft, Download, Eraser, ExternalLink, FileText, FileUp, GripVertical, ImagePlus, LayoutGrid, Link2, Mic, Palette, Pencil, PenLine, Plus, Sparkles, StickyNote, Trash2, Undo2, X } from "../icones";
+import { Check, ChevronLeft, Download, Eraser, ExternalLink, FileText, FileUp, GripVertical, ImagePlus, LayoutGrid, Link2, Mic, Palette, Pencil, PenLine, Plus, StickyNote, Trash2, Undo2, X } from "../icones";
 import { avisarMudanca, useMudancas } from "../dados";
 import { textos } from "../textos/pt-BR";
 import { PALETA_ORG } from "../organizacao/cores";

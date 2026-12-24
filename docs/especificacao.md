@@ -334,7 +334,26 @@ Dan achou o Órbita "pesado", "complicado de mexer" e "cansativo", e pediu para 
 - **Mesmo desenho nas outras telas**: Foco com o anel que esvazia (os outros mostradores continuam); Agenda com um anel pequeno em cada dia da semana; energia em fases da lua; Dinheiro com o anel do "quanto do que entrou já saiu"; **caderno aberto acompanha o tema** (deixa de ser sempre escuro; caderno com "cor da barra" escolhida continua com ela).
 - **Saiu**: a tela inicial montável (blocos) e o menu lateral arrumável. O que mostravam está no Hoje e em Mais.
 - **0.57.0, o miolo de todas as telas (pedido de Dan, 17/12/2026: "não pode ficar nada do antigo")**: Projetos, Ideias, Minha organização, Estudos, Leitura, Hobbies, Saúde, Dinheiro, Rotinas, Agenda, Foco, Aparência, Ajustes e a primeira vez passaram para o desenho leve. As regras ficam em quatro folhas de estilo carregadas depois de `ceu.css`: `ceu-geral.css` (peças comuns, Aparência, Ajustes, primeira vez, avisos), `ceu-projetos.css` (Projetos, Ideias, Organização), `ceu-estudos.css` (Estudos, Leitura, Hobbies) e `ceu-vida.css` (Saúde, Dinheiro, Rotinas, Agenda, Foco). Regras que valem para tela nova: lista é linha com fio (`.linha`), nunca cartão com borda e sombra; progresso é anel fino (`projetos/Anel.tsx`, `academico/AnelFino.tsx`); abas em pílula; vazio é uma frase calma, sem caixa tracejada (tracejado só para alvo de arrastar); aviso é bloco suave, sem faixa lateral; rótulo pequeno sem caixa alta; pasta chapada. O cor de sol continua reservado ao "agora" (hoje no calendário, foco em andamento).
+- **0.58.0, a cara própria (Dan, 24/12/2026).** Dan pediu para refinar: "que não fique com cara de IA", "mais acolhedora, mais humana", sem ser infantil (o primeiro protótipo foi recusado por isso) e com menos excesso visual. Quatro protótipos; o quarto foi aprovado. **Onde esta lista e os itens acima se contradizem, vale esta:**
+  - **A roda do dia** (`hoje/RodaDoDia.tsx`, contas em `hoje/roda.ts`): o tempo é o anel de dentro e tem o maior contraste; a **energia** é uma faixa por fora, mais grossa quando há mais energia, em tom mais calmo que o tempo (Dan: a energia "estava mais em evidência do que o tempo"). É estimativa e pode ser escondida em Ajustes. A roda não leva mais nada dentro: "ajudar a pessoa em atenção" é o papel dela. A energia deixou de ser fases da lua.
+  - **Ícones de nanquim** (`icones/nanquim.ts`): traço de pena irregular; a cor entra só no espaço em que a pessoa está e em "Tudo". Nada de círculos de planeta, nada de degradê.
+  - **Letra dos títulos**: Alegreya Sans, no lugar da Bricolage Grotesque. O texto continua na fonte que a pessoa escolheu.
+  - **Abas são texto com um risco de tinta embaixo**, não pílulas. Botões de canto pouco arredondado.
+  - **Serra no pé** das telas com pouco conteúdo, na cor do espaço; some no baixo estímulo.
+  - **"Mais" virou "Tudo"** (`app/Mais.tsx`): os espaços em Dia a dia, Criar e aprender, Cuidar e aproveitar, O app, com um detalhe útil embaixo do nome quando há ("Exame em 25 dez"). "Arrumar" mexe na barra e esconde espaços.
 - **Ainda falta**: arrastar para ordenar a barra; o leitor de livro (EPUB/PDF) e a conversa com a IA não foram revistos nesta rodada.
+
+### Campo único do alto (0.58.0)
+
+"Anote ou procure" (`app/CampoUnico.tsx`) junta o anotar e a busca, em todas as telas. Enquanto a pessoa escreve, aparece o que já existe com aquele nome e **onde o texto vai ser guardado**: Ideias, Compras, Agenda, Saúde ou Lazer. O palpite usa só palavras (`app/lugares.ts`, `app/compromisso.ts`), sem IA e sem internet; a pessoa vê e troca antes de guardar, e um recado diz onde ficou. Enter guarda no lugar marcado; se o texto for o nome inteiro de algo que existe, Enter abre. Texto comprido é sempre ideia. Espaço escondido não é oferecido; Ideias fica sempre.
+
+### Compras (0.58.0; pedido da comunidade)
+
+Lista de pegar (`src/compras/`): vários itens de uma vez ("leite, 2 pães, sabão"), separados sozinhos por lugar (mercado, farmácia e o que a pessoa criar). Tocar risca; "O de sempre" traz de volta o que ela costuma comprar; "Copiar a lista" serve para mandar a alguém. Sem preço e sem meta: dinheiro é no Dinheiro.
+
+### Fichas (0.58.0, técnico)
+
+Compras, exames, vacinas, ciclo, pets e obras são **fichas**: usam a tabela `item` que já existia, com os campos próprios em JSON (`banco/fichas.rs`, `src/fichas.ts`). Não há migração de banco. Entram no backup, na sincronização e na exportação como o resto.
 
 ## Entrada, busca e telas limpas (0.54.0)
 

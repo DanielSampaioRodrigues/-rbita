@@ -1,3 +1,33 @@
+Cara nova no Órbita inteiro, e espaços que faltavam: Compras, Pets, exames, vacinas, ciclo menstrual, e um lugar para filmes, séries, discos e livros. Nada do que você guardou se perde.
+
+- **A roda do dia**: o anel do Hoje agora mostra o tempo por dentro e a sua energia por fora. A energia é uma estimativa, tirada do que você marca; dá para esconder em Ajustes > Hoje, projetos e saúde.
+
+- **Desenho mais simples**: ícones desenhados à tinta, letra nova nos títulos, menos caixas e menos explicações na tela. "Mais" passou a se chamar "Tudo"; para mexer na barra, toque em "Arrumar".
+
+- **Um campo só, no alto de todas as telas**: "Anote ou procure". Você escreve e o Órbita sugere onde guardar: Ideias, Compras, Agenda, Saúde ou Lazer. Exemplos: "dentista amanhã 15h", "comprar leite, pão", "dormi mal", "assistir Bacurau, indicação da Bia". O mesmo campo acha o que já existe.
+
+- **Compras** (novo): uma lista separada por lugar. Tocar risca o item. O que você sempre compra fica à mão, e dá para copiar a lista e mandar para alguém.
+
+- **Saúde**: aba **Exames**, com o que está marcado e o preparo (jejum, por exemplo), as vacinas e os resultados guardados com foto ou PDF. O exame marcado vai para a Agenda e aparece no Hoje da véspera. **"Levar para a consulta"** junta o que você escolher numa folha, para copiar ou salvar em PDF.
+
+- **Ciclo menstrual**: só aparece para quem quiser. A Saúde pergunta uma vez; depois, fica em Ajustes.
+
+- **O que mudou de lugar na Saúde**: "Profissionais" e "Planos" viraram uma aba só, **Consultas**. A aba Energia continua, e o gráfico dos últimos 14 dias foi para o Histórico.
+
+- **Pets** (novo): o que vem (vacina, consulta, remédio), há quanto tempo cada cuidado foi feito e um **cartão para quem vai cuidar** dele, em PDF ou texto.
+
+- **Lazer** (antes, Hobbies): uma aba com o que você quer ver, ouvir e ler, os favoritos e quem indicou. "Escolhe um para mim" sorteia quando for difícil decidir. Os seus interesses e os quadros estão na outra aba, do mesmo jeito.
+
+- **Exportar** leva também compras, exames, vacinas, ciclo, pets e as obras do Lazer.
+
+- **Saiu o céu em 3D.** Ele já não era a entrada e deixava o programa mais pesado.
+
+- **Corrigido**: bolinhas borradas ao salvar em PDF.
+
+---
+
+<!-- Abaixo: o que veio na 0.57.0. -->
+
 O desenho leve chegou a todas as telas. Na versão passada só a entrada (Hoje, a barra e o "Mais") tinha a cara nova; por dentro, vários espaços ainda eram os antigos. Agora é tudo igual. Nada do que você guardou muda.
 
 - **Listas em linhas, sem caixas**: Projetos, Ideias, Estudos, Leitura, Hobbies, Saúde, Dinheiro, Rotinas, Agenda, Foco, Minha organização, Aparência e Ajustes perderam os cartões com borda e sombra. Cada coisa virou uma linha, separada por um fio fino, com um círculo colorido do espaço.
