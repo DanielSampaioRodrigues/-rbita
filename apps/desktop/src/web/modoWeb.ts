@@ -24,7 +24,6 @@ import {
   OutraAba,
   pedirArmazenamentoPersistente,
   rotuloDados,
-  trancar,
   trancarAparelho,
   trancarTexto,
   type ArquivoCofreWeb,
@@ -32,7 +31,8 @@ import {
   type Portateis,
   type Trancado,
 } from "./cofreWeb";
-import { guardou, naoGuardou, registrarTentar } from "./guardar";
+import { faltaGuardar, guardou, naoGuardou, registrarTentar } from "./guardar";
+import { BancoGuardado, copiaDeAntes, limparCopias, type Guardado } from "./partes";
 import { aoCeder, perderAVez } from "./umaAba";
 
 type ClasseErro = new (codigo: TipoErro["codigo"], mensagem: string, tentativasRestantes?: number, posicoes?: number[], limite?: number, motivo?: string) => TipoErro;
@@ -155,22 +155,20 @@ export function modoWeb(criarBase: (chamar: Chamar) => Api, { ErroOrbita: E, com
     await gravar("cofre", c);
   };
 
-  // Guardar: o banco inteiro em bytes, trancado com a chave dos dados. (A chave
-  // antiga "dados", da simulação, até a 0.45, é ignorada: eram dados de teste.)
+  // Guardar: o banco em pedaços, trancados com a chave dos dados; só os que mudaram (ver partes.ts).
+  // (A chave antiga "dados", da simulação, até a 0.45, é ignorada: eram dados de teste.)
   let aberto = false;
+  let guardado: BancoGuardado | null = null;
   let pendente: ReturnType<typeof setTimeout> | null = null;
   let fila: Promise<void> = Promise.resolve();
   const salvarAgora = (): Promise<void> => {
     if (pendente) clearTimeout(pendente);
     pendente = null;
-    const k = chave;
-    const id = cofre?.id;
-    if (!k || !id || !aberto) return fila;
+    if (!guardado || !aberto) return fila;
     fila = fila
       .then(async () => {
-        const m = await motor;
-        if (!aberto) return;
-        await gravar("banco", await trancar(k, m.exportar(), rotuloDados(id)));
+        if (!guardado || !aberto) return;
+        await guardado.guardar();
         guardou();
       })
       .catch((e) => {
@@ -192,26 +190,29 @@ export function modoWeb(criarBase: (chamar: Chamar) => Api, { ErroOrbita: E, com
   document.addEventListener("visibilitychange", () => document.visibilityState === "hidden" && void salvarAgora());
   window.addEventListener("pagehide", () => void salvarAgora());
 
-  const abrirDados = async (bytes: Uint8Array | null) => {
-    const m = await motor;
-    if (bytes) m.abrir_de_bytes(bytes);
-    else m.abrir_vazio();
-    aberto = true;
-  };
   const fecharDados = async () => {
     aberto = false;
+    guardado = null;
     (await motor).fechar();
   };
 
   const entrar = async (dek: Uint8Array, c: ArquivoCofreWeb) => {
+    const m = await motor;
     const k = await chaveDosDados(dek);
-    const t = await ler<Trancado>("banco");
-    let bytes: Uint8Array | null = null;
-    if (t) {
-      bytes = await destrancar(k, t, rotuloDados(c.id));
-      if (bytes === null) throw new E("interno", "Os dados guardados neste aparelho não abriram com esta chave.");
+    const g = await ler<Guardado>("banco");
+    let b: BancoGuardado | null;
+    try {
+      if (g) b = await BancoGuardado.abrir(m, c.id, k, g);
+      else {
+        m.abrir_vazio();
+        b = BancoGuardado.novo(m, c.id, k);
+      }
+    } catch (e) {
+      throw comoErro(lerErro(e));
     }
-    await abrirDados(bytes);
+    if (!b) throw new E("interno", "Os dados guardados neste aparelho não abriram com esta chave.");
+    guardado = b;
+    aberto = true;
     bruta = dek;
     chave = k;
     pedirArmazenamentoPersistente();
@@ -453,8 +454,9 @@ export function modoWeb(criarBase: (chamar: Chamar) => Api, { ErroOrbita: E, com
         },
       };
       await gravarCofre(c);
-      await abrirDados(null);
-      await doMotor((m) => m.guardar_palavras_no_banco(palavras.join(" ")));
+      await doMotor((m) => (m.abrir_vazio(), m.guardar_palavras_no_banco(palavras.join(" "))));
+      guardado = BancoGuardado.novo(await motor, id, k);
+      aberto = true;
       bruta = dek;
       chave = k;
       await salvarAgora();
@@ -560,6 +562,8 @@ export function modoWeb(criarBase: (chamar: Chamar) => Api, { ErroOrbita: E, com
     },
     bloquear: async () => {
       await salvarAgora();
+      // Fechar agora jogaria fora o que só está na memória.
+      if (faltaGuardar()) throw new E("arquivo", "Não bloqueei: o que você escreveu por último ainda não foi guardado neste aparelho.");
       await fecharDados();
       chave = null;
       bruta = null;
@@ -620,7 +624,6 @@ export function modoWeb(criarBase: (chamar: Chamar) => Api, { ErroOrbita: E, com
       let c: ArquivoCofreWeb;
       let dek: Uint8Array;
       let bytes: Uint8Array;
-      let dados: Trancado;
       if (lido.tipo === "portatil") {
         // Backup do Windows ou do navegador (versão 2): o motor confere e abre.
         conferirEscolha(true); // a senha do backup só se sabe depois; o motor recusa "sem senha" abaixo
@@ -650,7 +653,6 @@ export function modoWeb(criarBase: (chamar: Chamar) => Api, { ErroOrbita: E, com
           ...(await aparelhoDe(modo, dek)),
           portateis: { ...(envs.senha ? { senha: envs.senha } : {}), ...(envs.recuperacao ? { recuperacao: envs.recuperacao } : {}) },
         };
-        dados = await trancar(k, bytes, rotuloDados(id));
       } else {
         // Backup antigo do navegador (JSON "orbita-backup-web" versão 2).
         const a = lido.a;
@@ -659,8 +661,7 @@ export function modoWeb(criarBase: (chamar: Chamar) => Api, { ErroOrbita: E, com
         dek = palavras ? await porPalavras(palavras, rec) : await porSenha(senha ?? "", envSenha);
         const modo = conferirEscolha(!!envSenha);
         const k = await chaveDosDados(dek);
-        dados = trBytes(a.dados);
-        const abertos = await destrancar(k, dados, rotuloDados(a.id));
+        const abertos = await destrancar(k, trBytes(a.dados), rotuloDados(a.id));
         if (abertos === null) throw new E("backup_invalido", "Não deu para usar este backup: os dados dentro dele não abriram.");
         bytes = abertos;
         c = {
@@ -679,18 +680,31 @@ export function modoWeb(criarBase: (chamar: Chamar) => Api, { ErroOrbita: E, com
       if (pendente) clearTimeout(pendente);
       pendente = null;
       await fila;
+      const dekAntes = bruta;
       aberto = false;
       chave = null;
       bruta = null;
+      guardado = null;
       const cofreAntes = await lerCofre();
-      const bancoAntes = await ler<Trancado>("banco");
-      if (cofreAntes && bancoAntes) await gravar(`antes-da-restauracao-${Date.now()}`, { cofre: cofreAntes, banco: bancoAntes });
-      await gravarCofre(c);
-      await gravar("banco", dados);
-      await abrirDados(bytes);
+      const bancoAntes = await ler<Guardado>("banco");
+      const k = await chaveDosDados(dek);
+      await doMotor((m) => m.abrir_de_bytes(bytes));
+      const novo = BancoGuardado.novo(await motor, c.id, k);
+      try {
+        // Cofre, banco e a cópia de antes entram juntos: se faltar espaço, fica tudo como estava.
+        await novo.guardar({ cofre: c, ...copiaDeAntes(cofreAntes, bancoAntes) });
+      } catch (e) {
+        await fecharDados();
+        if (dekAntes && cofreAntes) await entrar(dekAntes, cofreAntes);
+        throw e;
+      }
+      cofre = c;
+      guardado = novo;
+      aberto = true;
       bruta = dek;
-      chave = await chaveDosDados(dek);
+      chave = k;
       pedirArmazenamentoPersistente();
+      void limparCopias().catch((e) => console.error("Órbita: não consegui limpar cópias antigas", e));
       // Envelopes portáteis que faltarem (backup antigo do navegador) e as palavras dentro do banco.
       await completarCofre(dek, palavras ? { palavras } : { senha: senha ?? undefined });
       return c.modo;

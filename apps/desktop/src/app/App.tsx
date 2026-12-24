@@ -160,7 +160,12 @@ export function App() {
     setCapturando(false);
     // Gravando uma aula: guarda antes de trancar (trancado, o som não teria onde entrar).
     await pararAula().catch(() => null);
-    await api.bloquear();
+    try {
+      await api.bloquear();
+    } catch (e) {
+      // No navegador, sem conseguir guardar, bloquear apagaria o que está só na memória: o aviso já está na tela.
+      return console.error("Órbita: não bloqueou", e);
+    }
     atualizar();
   }, [atualizar]);
 

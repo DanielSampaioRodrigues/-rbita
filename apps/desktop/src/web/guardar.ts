@@ -15,4 +15,6 @@ export function naoGuardou(e: unknown) {
   falha = { motivo: nome === "QuotaExceededError" ? "espaco" : "outro", desde: falha?.desde ?? Date.now() };
   ouvintes.forEach((o) => o());
 }
+/** Há algo na memória que o aparelho não conseguiu guardar? */
+export const faltaGuardar = () => falha !== null;
 export const useFalhaAoGuardar = () => useSyncExternalStore((o) => { ouvintes.add(o); return () => ouvintes.delete(o); }, () => falha);

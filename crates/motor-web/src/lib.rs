@@ -1,9 +1,9 @@
 //! Motor do Órbita no navegador: o mesmo banco do Windows (`src-tauri/src/banco`),
 //! compilado para WebAssembly. Ver `docs/decisoes/0011-motor-unico.md`.
 //!
-//! O banco fica em memória. Para guardar, o navegador pede os bytes (`exportar`),
-//! tranca com a chave do cofre web e grava no IndexedDB; ao abrir, devolve os
-//! bytes (`abrir_de_bytes`). Os comandos chegam por `executar`, com o mesmo nome e
+//! O banco fica em memória. Para guardar, o navegador pede os pedaços que mudaram
+//! (`partes_mudadas` e `parte`), tranca com a chave do cofre web e grava no IndexedDB;
+//! ao abrir, devolve os pedaços (`receber`, `receber_parte`, `abrir_recebido`). Os comandos chegam por `executar`, com o mesmo nome e
 //! os mesmos argumentos que o Windows recebe (ponte gerada por `build.rs`).
 
 #[path = "../../../apps/desktop/src-tauri/src/erro.rs"]
@@ -46,6 +46,7 @@ pub mod ponte {
 use std::cell::RefCell;
 
 use erro::Erro;
+use orbita_partes as partes;
 use cofre::cripto::Chave;
 use cofre::EnvelopesPortateis;
 use portatil::{Origem, Segredo, CONFIG_PALAVRAS, KDF_NAVEGADOR};
@@ -54,6 +55,7 @@ use wasm_bindgen::prelude::*;
 
 thread_local! {
     static SESSAO: RefCell<Option<Sessao>> = const { RefCell::new(None) };
+    static CHEGANDO: RefCell<Option<partes::Bloco>> = const { RefCell::new(None) };
 }
 
 fn js(e: Erro) -> JsValue {
@@ -71,30 +73,90 @@ fn instalar(conn: rusqlite::Connection) -> Result<u32, JsValue> {
     Ok(v as u32)
 }
 
+fn com_banco<T>(f: impl FnOnce(&rusqlite::Connection) -> rusqlite::Result<T>) -> Result<T, JsValue> {
+    SESSAO.with(|s| {
+        let s = s.borrow();
+        let s = s.as_ref().ok_or_else(|| js(Erro::Bloqueado))?;
+        f(&s.conn).map_err(interno)
+    })
+}
+
+fn sem_memoria() -> JsValue {
+    interno("não coube na memória do aparelho")
+}
+
 /// Abre um banco novo, vazio, com as mesmas migrações do Windows. Devolve a versão do banco.
 #[wasm_bindgen]
 pub fn abrir_vazio() -> Result<u32, JsValue> {
-    console_error_panic_hook::set_once();
-    instalar(rusqlite::Connection::open_in_memory().map_err(interno)?)
+    let mut conn = rusqlite::Connection::open_in_memory().map_err(interno)?;
+    banco::migrar(&conn).map_err(js)?;
+    let bytes = conn.serialize(rusqlite::MAIN_DB).map_err(interno)?.to_vec();
+    abrir_de_bytes(&bytes)
 }
 
-/// Abre um banco a partir dos bytes guardados (e aplica migrações novas, se houver).
+/// Abre um banco que veio inteiro (backup, ou guardado do jeito antigo) e aplica migrações novas,
+/// se houver. Tudo fica marcado como "ainda não guardado".
 #[wasm_bindgen]
 pub fn abrir_de_bytes(bytes: &[u8]) -> Result<u32, JsValue> {
-    console_error_panic_hook::set_once();
-    let mut conn = rusqlite::Connection::open_in_memory().map_err(interno)?;
-    conn.deserialize_read_exact(rusqlite::MAIN_DB, bytes, bytes.len(), false).map_err(interno)?;
-    instalar(conn)
+    receber(bytes.len() as f64)?;
+    receber_parte(0.0, bytes)?;
+    let v = abrir_recebido()?;
+    com_banco(partes::marcar_tudo)?;
+    Ok(v)
 }
 
-/// Os bytes do banco inteiro, para guardar.
+/// Começa a receber um banco guardado em pedaços: o tamanho total, em bytes.
 #[wasm_bindgen]
-pub fn exportar() -> Result<Vec<u8>, JsValue> {
-    SESSAO.with(|s| {
-        let mut s = s.borrow_mut();
-        let s = s.as_mut().ok_or_else(|| js(Erro::Bloqueado))?;
-        Ok(s.conn.serialize(rusqlite::MAIN_DB).map_err(interno)?.to_vec())
-    })
+pub fn receber(tamanho: f64) -> Result<(), JsValue> {
+    console_error_panic_hook::set_once();
+    let bloco = partes::Bloco::novo(tamanho as usize).ok_or_else(sem_memoria)?;
+    CHEGANDO.with(|c| *c.borrow_mut() = Some(bloco));
+    Ok(())
+}
+
+/// Um pedaço do banco, na posição dele.
+#[wasm_bindgen]
+pub fn receber_parte(posicao: f64, bytes: &[u8]) -> Result<(), JsValue> {
+    let coube = CHEGANDO.with(|c| c.borrow_mut().as_mut().is_some_and(|b| b.por(posicao as usize, bytes)));
+    if coube { Ok(()) } else { Err(interno("pedaço do banco fora do lugar")) }
+}
+
+/// Abre o banco recebido. Só o que as migrações mudarem fica marcado para guardar.
+#[wasm_bindgen]
+pub fn abrir_recebido() -> Result<u32, JsValue> {
+    let bloco = CHEGANDO.with(|c| c.borrow_mut().take()).ok_or_else(|| interno("nenhum banco recebido"))?;
+    fechar(); // solta o banco anterior antes, se houver: só um é acompanhado
+    instalar(partes::abrir(bloco).map_err(interno)?)
+}
+
+/// Tamanho do banco aberto, em bytes.
+#[wasm_bindgen]
+pub fn tamanho() -> Result<f64, JsValue> {
+    com_banco(|c| Ok(partes::tamanho(c)? as f64))
+}
+
+/// Tamanho de cada pedaço, em bytes (o último pode ser menor).
+#[wasm_bindgen]
+pub fn tamanho_da_parte() -> u32 {
+    partes::PARTE as u32
+}
+
+/// Os pedaços que mudaram desde a última chamada. As marcas somem: se a gravação falhar,
+/// `marcar_partes` devolve. Chamar junto com `parte`, sem nada no meio.
+#[wasm_bindgen]
+pub fn partes_mudadas() -> Result<Vec<u32>, JsValue> {
+    com_banco(partes::mudadas)
+}
+
+/// Uma cópia do pedaço `i`.
+#[wasm_bindgen]
+pub fn parte(i: u32) -> Result<Vec<u8>, JsValue> {
+    com_banco(|c| partes::parte(c, i as usize))
+}
+
+#[wasm_bindgen]
+pub fn marcar_partes(indices: &[u32]) {
+    partes::marcar_de_novo(indices);
 }
 
 /// Fecha o banco (ao bloquear). Os dados na memória somem.

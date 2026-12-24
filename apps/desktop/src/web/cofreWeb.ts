@@ -10,7 +10,6 @@
 
 /** Iterações do PBKDF2 (recomendação atual da OWASP para SHA-256). */
 export const ITERACOES = 600_000;
-const ROTULO_DADOS = "orbita-dados-v1";
 
 export interface Envelope {
   sal: Uint8Array;
@@ -107,7 +106,8 @@ export function chaveDosDados(bruta: Uint8Array): Promise<CryptoKey> {
   return crypto.subtle.importKey("raw", buf(bruta), { name: "AES-GCM" }, false, ["encrypt", "decrypt"]);
 }
 
-export const rotuloDados = (id: string) => `${ROTULO_DADOS}:${id}`;
+/** O rótulo do banco inteiro num valor só (até a 0.59) e dos backups antigos do navegador. */
+export const rotuloDados = (id: string) => `orbita-dados-v1:${id}`;
 
 export async function trancarTexto(chave: CryptoKey, s: string, rotulo: string): Promise<Trancado> {
   return trancar(chave, texto(s), rotulo);
@@ -144,6 +144,26 @@ export async function ler<T>(chave: string): Promise<T | undefined> {
   });
 }
 
+/** Vários valores de uma vez, na ordem pedida. */
+export async function lerVarios<T>(chaves: string[]): Promise<(T | undefined)[]> {
+  const d = await db();
+  return new Promise((resolve, reject) => {
+    const tx = d.transaction(LOJA, "readonly"), loja = tx.objectStore(LOJA);
+    const pedidos = chaves.map((c) => loja.get(c));
+    tx.oncomplete = () => resolve(pedidos.map((p) => p.result as T | undefined));
+    tx.onerror = tx.onabort = () => reject(tx.error ?? new Error("A leitura parou no meio."));
+  });
+}
+
+export async function listarChaves(): Promise<string[]> {
+  const d = await db();
+  return new Promise((resolve, reject) => {
+    const req = d.transaction(LOJA, "readonly").objectStore(LOJA).getAllKeys();
+    req.onsuccess = () => resolve(req.result.map(String));
+    req.onerror = () => reject(req.error);
+  });
+}
+
 /** Outra aba passou a usar os dados: esta não grava mais nada (ver umaAba.ts). */
 export class OutraAba extends Error {
   constructor() { super("Os dados estão em uso em outra aba."); this.name = "OutraAba"; }
@@ -158,20 +178,35 @@ export async function assumirBanco(): Promise<void> {
   minhaMarca = marca;
 }
 
-export async function gravar(chave: string, valor: unknown): Promise<void> {
+export const gravar = (chave: string, valor: unknown) => gravarTudo([[chave, valor]]);
+
+/** Grava e apaga vários valores de uma vez: ou entra tudo, ou nada muda. */
+export function gravarTudo(valores: [string, unknown][], apagar: string[] = []): Promise<void> {
+  return mexer((loja) => {
+    for (const [chave, valor] of valores) loja.put(valor, chave);
+    for (const chave of apagar) loja.delete(chave);
+  });
+}
+
+/** Apaga todos os valores cuja chave começa assim. */
+export const apagarComeco = (comeco: string) => mexer((loja) => void loja.delete(IDBKeyRange.bound(comeco, comeco + "\uffff")));
+
+async function mexer(fazer: (loja: IDBObjectStore) => void): Promise<void> {
   const d = await db();
   return new Promise((resolve, reject) => {
     const tx = d.transaction(LOJA, "readwrite"), loja = tx.objectStore(LOJA);
-    let outra = false, erro: DOMException | null = null;
+    let outra = false, erro: unknown = null;
     tx.oncomplete = () => resolve();
     // O motivo (falta de espaço, por exemplo) vem no pedido que falhou; a transação só cai depois.
     tx.onerror = (e) => { erro ??= (e.target as IDBRequest | null)?.error ?? null; };
     tx.onabort = () => reject(outra ? new OutraAba() : (tx.error ?? erro ?? new Error("A gravação parou no meio.")));
-    if (!minhaMarca) { loja.put(valor, chave); return; }
+    // Um valor recusado na hora (grande demais, por exemplo) não pode deixar metade gravada.
+    const tentar = () => { try { fazer(loja); } catch (e) { erro = e; tx.abort(); } };
+    if (!minhaMarca) return tentar();
     // Na mesma transação: confere a dona e só então grava (nenhuma outra aba entra no meio).
     const dona = loja.get("dona");
     dona.onsuccess = () => {
-      if (dona.result === minhaMarca) loja.put(valor, chave);
+      if (dona.result === minhaMarca) tentar();
       else { outra = true; tx.abort(); }
     };
   });

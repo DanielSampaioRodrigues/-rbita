@@ -109,3 +109,6 @@
 .anexo { padding: var(--espaco-2) 0; border: none; border-bottom: 1px solid var(--cor-borda); border-radius: 0; }
 
 /* A estante de cadernos usa a largura toda: sem isto, os cadernos caem numa coluna só. */
+
+/* Lista comprida: o resto vem aos poucos. */
+.mostrar-mais { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: var(--espaco-2) var(--espaco-3); padding: var(--espaco-4) 0; list-style: none; }

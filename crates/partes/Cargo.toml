@@ -1,0 +1,8 @@
+[package]
+name = "orbita-partes"
+version = "0.0.1"
+edition = "2021"
+description = "O banco do Órbita em pedaços: o navegador guarda só o que mudou."
+
+[dependencies]
+rusqlite = { version = "0.41", features = ["bundled", "serialize"] }

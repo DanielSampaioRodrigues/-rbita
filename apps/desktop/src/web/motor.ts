@@ -6,8 +6,17 @@ import type { MotorIa } from "./iaWeb";
 
 export interface Motor extends MotorIa {
   abrir_vazio(): number;
+  /** Um banco que veio inteiro (backup ou guardado do jeito antigo): fica todo marcado por guardar. */
   abrir_de_bytes(bytes: Uint8Array): number;
-  exportar(): Uint8Array;
+  // O banco em pedaços (crates/partes; ver partes.ts).
+  receber(tamanho: number): void;
+  receber_parte(posicao: number, bytes: Uint8Array): void;
+  abrir_recebido(): number;
+  tamanho(): number;
+  tamanho_da_parte(): number;
+  partes_mudadas(): Uint32Array;
+  parte(i: number): Uint8Array;
+  marcar_partes(indices: Uint32Array): void;
   fechar(): void;
   /** JSON `{ r, mudou }`; em erro, lança o JSON do mesmo erro do Windows. */
   executar(comando: string, args: string): string;

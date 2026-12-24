@@ -706,6 +706,8 @@ export const textos = {
     },
   },
   comum: {
+    mostrarMais: (n: number) => `Mostrar mais ${n}`,
+    faltam: (n: number) => (n === 1 ? "Falta 1." : `Faltam ${n}.`),
     continuar: "Continuar",
     voltar: "Voltar",
     cancelar: "Cancelar",

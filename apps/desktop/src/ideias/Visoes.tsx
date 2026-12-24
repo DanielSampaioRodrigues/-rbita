@@ -1,6 +1,7 @@
 import { DndContext, useDraggable, useDroppable, type DragEndEvent } from "@dnd-kit/core";
 import { FolderPlus, Link2, StickyNote } from "../icones";
 import { useRef, type CSSProperties, type ReactNode } from "react";
+import { AosPoucos } from "../componentes/AosPoucos";
 import { textoSimples } from "../componentes/textoSimples";
 import { Button } from "react-aria-components";
 import { api, type Etiqueta, type Ideia } from "../api";
@@ -48,7 +49,7 @@ function Detalhes({ ideia, etiquetas }: { ideia: Ideia; etiquetas: Etiqueta[] })
 export function ListaIdeias({ ideias, etiquetas, aoAbrir, aoVirarProjeto }: Props) {
   return (
     <ul className="id-lista">
-      {ideias.map((i) => {
+      <AosPoucos itens={ideias} item={(i) => {
         const cor = corDaIdeia(i, etiquetas);
         return (
           <li key={i.id} className="linha dupla id-linha">
@@ -68,7 +69,7 @@ export function ListaIdeias({ ideias, etiquetas, aoAbrir, aoVirarProjeto }: Prop
             )}
           </li>
         );
-      })}
+      }} />
     </ul>
   );
 }
@@ -77,7 +78,7 @@ export function ListaIdeias({ ideias, etiquetas, aoAbrir, aoVirarProjeto }: Prop
 export function MuralIdeias({ ideias, etiquetas, aoAbrir }: Props) {
   return (
     <ul className="mural">
-      {ideias.map((i) => {
+      <AosPoucos itens={ideias} item={(i) => {
         const cor = corDaIdeia(i, etiquetas);
         return (
           <li key={i.id}>
@@ -88,7 +89,7 @@ export function MuralIdeias({ ideias, etiquetas, aoAbrir }: Props) {
             </Button>
           </li>
         );
-      })}
+      }} />
     </ul>
   );
 }
@@ -152,12 +153,12 @@ export function QuadroIdeias({ ideias, etiquetas, aoAbrir }: Props) {
       <p className="texto-suave pequeno">{t.quadroExplicacao}</p>
       <div className="quadro quadro-ideias">
         {colunas.map((g) => (
-          <ColunaIdeias key={g.id} id={g.id} titulo={g.etiqueta ? <ChipEtiqueta etiqueta={g.etiqueta} /> : t.semEtiqueta} nome={g.etiqueta?.nome ?? t.semEtiqueta}>
-            {g.ideias.map((i) => (
+          <ColunaIdeias key={g.id} id={g.id} titulo={g.etiqueta ? <ChipEtiqueta etiqueta={g.etiqueta} /> : t.semEtiqueta} nome={g.etiqueta?.nome ?? t.semEtiqueta} quantas={g.ideias.length}>
+            <AosPoucos passo={40} itens={g.ideias} item={(i) => (
               <li key={i.id}>
                 <CartaoIdeia coluna={g.id} ideia={i} aoAbrir={() => !arrastou.current && aoAbrir(i)} />
               </li>
-            ))}
+            )} />
           </ColunaIdeias>
         ))}
       </div>
@@ -165,11 +166,11 @@ export function QuadroIdeias({ ideias, etiquetas, aoAbrir }: Props) {
   );
 }
 
-function ColunaIdeias({ id, titulo, nome, children }: { id: string; titulo: ReactNode; nome: string; children: ReactNode[] }) {
+function ColunaIdeias({ id, titulo, nome, quantas, children }: { id: string; titulo: ReactNode; nome: string; quantas: number; children: ReactNode }) {
   const { setNodeRef, isOver } = useDroppable({ id });
   return (
     <section ref={setNodeRef} className={isOver ? "quadro-coluna sobre" : "quadro-coluna"} aria-label={nome}>
-      <h2 className="quadro-coluna-titulo">{titulo} <span className="texto-suave">({children.length})</span></h2>
+      <h2 className="quadro-coluna-titulo">{titulo} <span className="texto-suave">({quantas})</span></h2>
       <ul className="quadro-cartoes">{children}</ul>
     </section>
   );
@@ -213,13 +214,13 @@ export function MapaIdeias({ ideias, etiquetas, aoAbrir }: Props) {
                 <li key={g.id} className="mapa-ramo">
                   <span className="mapa-no nivel-1">{g.etiqueta ? <ChipEtiqueta etiqueta={g.etiqueta} /> : t.semEtiqueta}</span>
                   <ul className="mapa-filhos">
-                    {g.ideias.map((i) => (
+                    <AosPoucos passo={40} itens={g.ideias} item={(i) => (
                       <li key={i.id} className="mapa-ramo">
                         <Button className="mapa-no" onPress={() => aoAbrir(i)}>
                           <span className="quebra">{i.texto}</span>
                         </Button>
                       </li>
-                    ))}
+                    )} />
                   </ul>
                 </li>
               ))}
