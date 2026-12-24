@@ -1,6 +1,6 @@
 O caderno foi refeito: a folha ocupa a tela inteira e as ferramentas ficam na margem. Os cadernos, quadros e documentos que você já tem continuam iguais por dentro, e todas as ferramentas de antes continuam.
 
-- **Caderno aberto**: a folha vai de ponta a ponta. Na margem ficam caneta, borracha, selecionar, texto, "+" e o estojo com o resto (régua, laser, formas, adesivos, fita). Tocar na ferramenta usa; tocar de novo abre grossura, cor e ajustes. A margem pode ficar à esquerda, à direita, em cima ou embaixo.
+- **Caderno aberto**: a folha vai de ponta a ponta. Na margem ficam caneta, borracha, selecionar, texto, "+" (foto, imagem, PDF, adesivos, gravar) e o estojo (formas, fita, régua, laser). Tocar na ferramenta usa; tocar de novo abre grossura, cor e ajustes. A margem pode ficar à esquerda, à direita, em cima ou embaixo.
 
 - **Consertado: texto que sumia.** Uma página de texto que ainda estava abrindo podia ser guardada vazia por cima do que estava escrito. Não acontece mais.
 
