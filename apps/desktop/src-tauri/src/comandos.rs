@@ -693,6 +693,12 @@ pub async fn ia_fontes(estado: State<'_, Estado>, pedido: String, trechos: Strin
     rodar_ia(&estado, "ia_fontes", json!({ "pedido": pedido, "trechos": trechos, "sensivel": sensivel })).await
 }
 
+/// Lê uma foto (lousa, livro, folha): texto com as dúvidas marcadas, ou as caixas do quadro.
+#[tauri::command]
+pub async fn ler_foto_ia(estado: State<'_, Estado>, imagens: Vec<String>, modo: String) -> Result<Value, Erro> {
+    rodar_ia(&estado, "ler_foto_ia", json!({ "imagens": imagens, "modo": modo })).await
+}
+
 // ---------- Ditado (voz para texto, no computador) ----------
 
 #[tauri::command]

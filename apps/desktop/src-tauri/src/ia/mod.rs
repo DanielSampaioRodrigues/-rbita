@@ -18,6 +18,7 @@ pub mod cliente;
 pub mod escrita;
 pub mod fontes;
 pub mod fluxo;
+pub mod foto;
 pub mod organizar;
 pub mod planejar;
 pub mod protocolo;

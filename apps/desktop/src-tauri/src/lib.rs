@@ -157,6 +157,7 @@ pub fn run() {
             comandos::conferir_escrita_ia,
             comandos::ia_caderno_agir,
             comandos::ia_fontes,
+            comandos::ler_foto_ia,
             comandos::conector_google_situacao,
             comandos::conector_google_entrar,
             comandos::conector_google_token,

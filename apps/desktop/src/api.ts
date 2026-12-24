@@ -781,6 +781,12 @@ export interface PlanoIaCaderno {
 
 export interface RespostaIaCaderno { html: string; provedor: string; local: boolean }
 
+/** Um pedaço de texto que a IA achou numa foto. `caixa` é [x, y, largura, altura], de 0 a 1000 da foto. */
+export interface ItemDaFoto { id: number; foto?: number; tipo?: string; texto: string; caixa: number[]; cor?: string; duvidas?: { palavra: string; caixa?: number[] }[] }
+export interface QuadroDaFoto { titulo: string; itens: ItemDaFoto[]; ligacoes: { de: number; para: number }[] }
+/** O que a IA leu de uma foto: o texto (HTML, com as dúvidas marcadas) ou as caixas do quadro. */
+export interface LeituraDeFoto { html: string; quadro: QuadroDaFoto | null; provedor: string; local: boolean }
+
 /** Palavra escrita à mão que a IA achou errada (n = número da caixa na imagem). */
 export interface PalavraConferida { n: number; lido: string; sugestoes: string[] }
 
@@ -1112,6 +1118,8 @@ export interface Api {
   conferirEscritaIa(imagem: string, quantas: number, sensivel: boolean, minhas?: string[]): Promise<PalavraConferida[]>;
   /** IA do caderno: pedido livre sobre a página (texto e imagens em data: URL). */
   iaCaderno(pedido: string, contexto: string, imagens: string[], sensivel: boolean): Promise<RespostaIaCaderno>;
+  /** Lê fotos (lousa, livro, folha): em texto, ou em caixas com o lugar de cada uma. */
+  lerFotoIa(imagens: string[], modo: "texto" | "quadro"): Promise<LeituraDeFoto>;
   /** IA com liberdade no caderno: recebe a descrição (JSON) e devolve o plano de mudanças. A tela confere e aplica. */
   iaCadernoAgir(pedido: string, descricao: string, imagens: string[], sensivel: boolean, fontes?: string): Promise<PlanoIaCaderno>;
   /** Conectores (Windows): a conta Google ligada a Drive, Docs e Classroom (à parte da sincronização). */
@@ -1420,6 +1428,7 @@ export function criarApiDeComandos(chamar: Chamar): Api {
   ajustarOrganizacaoIa: (texto, itens, mudanca, sensivel) => chamar("ajustar_organizacao_ia", { texto, itens, mudanca, sensivel }),
   revisarTextoIa: (texto, sensivel, modo, instrucao) => chamar("revisar_texto_ia", { texto, sensivel, modo: modo ?? null, instrucao: instrucao ?? null }),
   iaCaderno: (pedido, contexto, imagens, sensivel) => chamar("ia_caderno", { pedido, contexto, imagens, sensivel }),
+  lerFotoIa: (imagens, modo) => chamar("ler_foto_ia", { imagens, modo }),
   iaCadernoAgir: (pedido, descricao, imagens, sensivel, fontes) => chamar("ia_caderno_agir", { pedido, descricao, imagens, sensivel, fontes: fontes ?? "" }),
   iaFontes: (pedido, trechos, sensivel) => chamar("ia_fontes", { pedido, trechos, sensivel }),
   conectorGoogleSituacao: () => chamar("conector_google_situacao"),
@@ -2979,7 +2988,7 @@ function simularDitado(modo: string | null): Pick<Api, "ditadoEstado" | "ditadoB
 }
 
 /** IA de mentira para ver as telas no navegador. `?ia=1` já vem com Claude; `?ia=erro` falha ao sugerir. */
-function simularIa(comClaude: boolean, comErro: boolean, ehEtapa: (id: string) => Promise<boolean>): Pick<Api, "estadoIa" | "salvarProvedorIa" | "removerProvedorIa" | "definirFuncaoIa" | "bloquearSensivelIa" | "testarProvedorIa" | "memoriaDoComputador" | "planejarComIa" | "organizarTextoIa" | "ajustarOrganizacaoIa" | "desenharIconesIa" | "revisarTextoIa" | "iaCaderno" | "iaCadernoAgir" | "iaFontes" | "conferirEscritaIa" | "gerarTemaIa" | "modelosImagemIa" | "gerarImagemIa"> {
+function simularIa(comClaude: boolean, comErro: boolean, ehEtapa: (id: string) => Promise<boolean>): Pick<Api, "estadoIa" | "salvarProvedorIa" | "removerProvedorIa" | "definirFuncaoIa" | "bloquearSensivelIa" | "testarProvedorIa" | "memoriaDoComputador" | "planejarComIa" | "organizarTextoIa" | "ajustarOrganizacaoIa" | "desenharIconesIa" | "revisarTextoIa" | "iaCaderno" | "lerFotoIa" | "iaCadernoAgir" | "iaFontes" | "conferirEscritaIa" | "gerarTemaIa" | "modelosImagemIa" | "gerarImagemIa"> {
   const espera = (ms = 400) => new Promise((r) => setTimeout(r, ms));
   const estado: EstadoIa = { provedores: [], funcoes: {}, modelos: {}, bloquearSensivel: false };
   if (comClaude) {
@@ -3075,6 +3084,24 @@ ${JSON.stringify(tema)}`;
         ? `<ul><li>Tema central<ul>${linhas.map((l) => `<li>${esc(l)}</li>`).join("") || "<li>Ramo 1</li><li>Ramo 2</li>"}</ul></li></ul>`
         : `<h2>${esc(pedido.slice(0, 60))}</h2><ul>${linhas.map((l) => `<li>${esc(l)}</li>`).join("") || "<li>(página sem texto digitado)</li>"}</ul>${imagens.length ? `<p>Recebi ${imagens.length} imagem(ns) da página.</p>` : ""}`;
       return { html, provedor: "Claude", local: false };
+    },
+    // Simulação da leitura de foto: a lousa do exemplo ("Sono e memória"), com uma dúvida.
+    lerFotoIa: async (imagens, modo) => {
+      await espera(900);
+      if (comErro) throw new ErroOrbita("ia", "O provedor não aceitou a chave. Confira se ela foi colada inteira.", undefined, undefined, undefined, "chave");
+      if (!imagens.length) throw new ErroOrbita("ia", "Falta a foto.");
+      const base = { provedor: "Claude", local: false };
+      if (modo === "texto") return { ...base, quadro: null, html: `<h1>Sono e memória</h1><p>Aprender → dormir → lembrar</p><h2>O que cada sono faz</h2><ul><li>Sono profundo: guarda os fatos</li><li>Sono REM: emoção e ideias</li></ul><p><mark data-foto="1" data-caixa="80 698 180 56">Hipocampo</mark> → <mark data-foto="1" data-caixa="385 698 110 56">córtex</mark></p><p><strong>Prova dia 14</strong></p>` };
+      return { ...base, html: "", quadro: { titulo: "Sono e memória", itens: [
+        { id: 1, tipo: "titulo", texto: "Sono e memória", caixa: [100, 70, 300, 80], cor: "azul" },
+        { id: 2, tipo: "caixa", texto: "Aprender", caixa: [80, 300, 210, 110], cor: "azul" },
+        { id: 3, tipo: "caixa", texto: "Dormir", caixa: [380, 305, 180, 110], cor: "azul" },
+        { id: 4, tipo: "caixa", texto: "Lembrar", caixa: [650, 310, 200, 110], cor: "azul" },
+        { id: 5, tipo: "texto", texto: "Sono profundo: guarda os fatos\nSono REM: emoção e ideias", caixa: [85, 480, 640, 150], cor: "verde" },
+        { id: 6, tipo: "texto", texto: "Hipocampo", caixa: [80, 690, 210, 70], cor: "azul", duvidas: [{ palavra: "Hipocampo", caixa: [80, 690, 210, 70] }] },
+        { id: 7, tipo: "texto", texto: "Córtex", caixa: [390, 690, 130, 60], cor: "azul" },
+        { id: 8, tipo: "texto", texto: "Prova dia 14", caixa: [570, 700, 300, 80], cor: "vermelho" },
+      ], ligacoes: [{ de: 2, para: 3 }, { de: 3, para: 4 }, { de: 6, para: 7 }] } };
     },
     // Simulação das fontes: devolve as primeiras frases dos trechos, com as etiquetas.
     iaFontes: async (pedido, trechos, sensivel) => {

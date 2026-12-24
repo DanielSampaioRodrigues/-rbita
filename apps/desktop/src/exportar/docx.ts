@@ -62,6 +62,7 @@ export async function gerarDocx(json: JSONContent, config: ConfigDocumento, esti
         else if (m.type === "subscript") o.subScript = true;
         else if (m.type === "versalete") o.smallCaps = true;
         else if (m.type === "highlight") { const c = SEM_HASH(m.attrs?.color) ?? "FEF08A"; o.shading = { type: ShadingType.CLEAR, color: "auto", fill: c }; }
+        else if (m.type === "duvida") o.shading = { type: ShadingType.CLEAR, color: "auto", fill: "F6DB8F" };
         else if (m.type === "link" && m.attrs?.href) link = String(m.attrs.href);
         else if (m.type === "estiloLetra" && m.attrs?.id && estilos.some((e) => e.letra && e.id === m.attrs?.id)) o.style = String(m.attrs.id);
         else if (m.type === "textStyle") {

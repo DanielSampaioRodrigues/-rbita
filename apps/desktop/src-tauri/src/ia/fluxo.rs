@@ -14,7 +14,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 use super::protocolo::{self, FormatoImagem, Imagem, Pedido};
-use super::{agente, caderno, escrita, fontes, organizar, planejar, revisar, tema, Escolhido, Provedor, TipoProvedor};
+use super::{agente, caderno, escrita, fontes, foto, organizar, planejar, revisar, tema, Escolhido, Provedor, TipoProvedor};
 use crate::erro::Erro;
 
 /// As ordens que passam por aqui (as mesmas, com os mesmos argumentos, no Windows e no navegador).
@@ -29,6 +29,7 @@ pub const COMANDOS: &[&str] = &[
     "conferir_escrita_ia",
     "ia_caderno_agir",
     "ia_fontes",
+    "ler_foto_ia",
     "gerar_tema_ia",
     "desenhar_icones_ia",
     "modelos_imagem_ia",
@@ -288,6 +289,50 @@ pub fn avancar(conn: &Connection, comando: &str, args: &str, resposta: Option<&R
             }
             pronto(RespostaFontes { html, provedor: e.provedor.nome.clone(), local: e.provedor.local() })
         }
+        // Ler uma foto (lousa, livro, folha): texto com as dúvidas marcadas, ou as caixas do quadro.
+        "ler_foto_ia" => {
+            #[derive(Deserialize)]
+            struct A {
+                imagens: Vec<String>,
+                modo: String,
+            }
+            #[derive(Serialize)]
+            #[serde(rename_all = "camelCase")]
+            struct Leitura {
+                html: String,
+                quadro: Option<Value>,
+                provedor: String,
+                local: bool,
+            }
+            let a: A = ler_args(comando, args)?;
+            if a.imagens.is_empty() {
+                return Err(Erro::TextoVazio);
+            }
+            if a.imagens.len() > caderno::MAXIMO_DE_IMAGENS || !a.imagens.iter().all(|u| caderno::imagem_valida(u)) {
+                return Err(protocolo::erro("grande", "Uma das fotos é grande demais ou são fotos demais (até 6)."));
+            }
+            let quadro = a.modo == "quadro";
+            let e = super::provedor_da_funcao(conn, "caderno", false)?;
+            let resposta = match r {
+                None => {
+                    let sistema = if quadro { foto::SISTEMA_QUADRO } else { foto::SISTEMA_TEXTO };
+                    return pedir(protocolo::pedido_completar_com_imagens(&e, sistema, &foto::montar(a.imagens.len()), &a.imagens), 0);
+                }
+                Some(r) => protocolo::ler_completar(e.provedor.tipo, &protocolo::ler_resposta(r.situacao, &r.corpo)?)?,
+            };
+            let (html, quadro) = if quadro {
+                match foto::ler_quadro(&resposta) {
+                    Some(v) => (String::new(), Some(v)),
+                    None => return Err(protocolo::erro("resposta", "A IA não respondeu no formato combinado. Tente de novo ou escolha \"Documento de texto\".")),
+                }
+            } else {
+                (caderno::limpar(&resposta), None)
+            };
+            if quadro.as_ref().map_or_else(|| foto::vazio(&html), |v| v["itens"].as_array().is_none_or(|l| l.is_empty())) {
+                return Err(protocolo::erro("vazia", "Não achei nada escrito nesta foto. Tente uma foto mais de perto, sem reflexo."));
+            }
+            pronto(Leitura { html, quadro, provedor: e.provedor.nome.clone(), local: e.provedor.local() })
+        }
         "ia_caderno_agir" => {
             #[derive(Deserialize)]
             struct A {
@@ -513,6 +558,25 @@ mod testes {
         // Imagem que não é data: URL não vai.
         let ruim = json!({"pedido": "x", "imagens": ["https://exemplo.com/a.png"], "sensivel": false}).to_string();
         assert!(matches!(avancar(&conn, "ia_caderno", &ruim, None), Err(Erro::Ia { motivo: "grande", .. })));
+    }
+
+    #[test]
+    fn le_a_foto_como_texto_e_como_quadro() {
+        let (_pasta, conn) = banco_de_teste();
+        salvar_provedor(&conn, provedor(TipoProvedor::Claude, "Claude", "https://api.anthropic.com"), Some("sk-segredo")).unwrap();
+        let args = |modo: &str| json!({"imagens": ["data:image/jpeg;base64,QUJD"], "modo": modo}).to_string();
+        let fala = |t: &str| resposta(0, 200, json!({"content":[{"type":"text","text":t}]}));
+        let (p, _) = pedido(avancar(&conn, "ler_foto_ia", &args("texto"), None).unwrap());
+        let corpo: Value = serde_json::from_str(&p.corpo.unwrap()).unwrap();
+        assert_eq!(corpo["messages"][0]["content"][0]["source"]["data"], "QUJD");
+        assert!(corpo["system"].to_string().contains("data-caixa"));
+        let v = valor(avancar(&conn, "ler_foto_ia", &args("texto"), Some(&fala("<h1>Sono</h1>"))).unwrap());
+        assert_eq!(v["html"], "<h1>Sono</h1>");
+        let v = valor(avancar(&conn, "ler_foto_ia", &args("quadro"), Some(&fala("{\"titulo\":\"Sono\",\"itens\":[{\"id\":1,\"texto\":\"a\",\"caixa\":[0,0,9,9]}]}"))).unwrap());
+        assert_eq!(v["quadro"]["itens"][0]["texto"], "a");
+        // Nada escrito, ou formato errado: diz isso, sem criar nada.
+        assert!(matches!(avancar(&conn, "ler_foto_ia", &args("texto"), Some(&fala("VAZIO"))), Err(Erro::Ia { motivo: "vazia", .. })));
+        assert!(matches!(avancar(&conn, "ler_foto_ia", &args("quadro"), Some(&fala("não sei"))), Err(Erro::Ia { motivo: "resposta", .. })));
     }
 
     #[test]

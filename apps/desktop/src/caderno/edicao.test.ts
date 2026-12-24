@@ -76,5 +76,8 @@ describe("o que chegou do cofre depois de a pessoa já ter escrito", () => {
     expect(juntarCenas({ elementos: [el("a"), el("b")], documento: "<p>x</p>" }, { elementos: [el("b"), el("c")] })).toEqual({ elementos: [el("a"), el("b"), el("c")], documento: "<p>x</p>" });
     const lida = { elementos: [el("a")] };
     expect(juntarCenas(lida, undefined)).toBe(lida);
+    // Texto vazio de uma página que ainda carregava não apaga o que estava escrito.
+    expect(juntarCenas({ elementos: [], documento: "<p>x</p>" }, { elementos: [], documento: "<p></p>" }).documento).toBe("<p>x</p>");
+    expect(juntarCenas({ elementos: [], documento: "<p>x</p>" }, { elementos: [], documento: "<p>y</p>" }).documento).toBe("<p>y</p>");
   });
 });

@@ -87,16 +87,21 @@ export function CamadaDocumento({ html, editavel, escala, largura, altura, slot,
     editorProps: { attributes: { class: "caderno-doc-conteudo doc-conteudo", "aria-label": t.campo, spellcheck: "true", lang: "pt-BR" } },
     onUpdate: ({ editor: e }) => {
       clearTimeout(timer.current);
-      timer.current = setTimeout(() => aoMudarRef.current(e.getHTML()), 400);
+      timer.current = setTimeout(() => { timer.current = undefined; aoMudarRef.current(e.getHTML()); }, 400);
     },
   });
   useEffect(() => () => {
-    // Ao sair (trocar de página, fechar), grava o que faltava.
+    // Ao sair (trocar de página, fechar), grava o que faltava. Sem mudança pendente não grava:
+    // a página pode nem ter carregado ainda, e o vazio passaria por cima do texto dela.
+    if (timer.current === undefined) return;
     clearTimeout(timer.current);
+    timer.current = undefined;
     if (editor && !editor.isDestroyed) aoMudarRef.current(editor.getHTML());
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [editor]);
-  useEffect(() => { editor?.setEditable(editavel); }, [editor, editavel]);
+  // `false`: trocar de ferramenta não é mudança no texto. Sem isso, a página que ainda não carregou
+  // gravava "vazio" por cima do que estava escrito.
+  useEffect(() => { editor?.setEditable(editavel, false); }, [editor, editavel]);
   // Mudou de fora (desfazer do caderno, sincronização): atualiza sem perder o cursor à toa.
   useEffect(() => {
     if (!editor || editor.isFocused) return;
@@ -121,6 +126,7 @@ export function CamadaDocumento({ html, editavel, escala, largura, altura, slot,
     const resto = cortarNoFim(editor, el, escala, altura);
     if (resto === null) { setPassou(false); return; }
     clearTimeout(timer.current);
+    timer.current = undefined;
     aoMudarRef.current(editor.getHTML());
     aoContinuar(resto);
   };

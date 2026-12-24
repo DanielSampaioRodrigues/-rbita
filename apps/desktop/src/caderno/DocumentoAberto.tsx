@@ -5,11 +5,16 @@
 // (`papel.documento`), sem mudar o banco.
 import { lerCena, serializarCena, type Cena } from "@orbita/caderno";
 import { EditorContent, useEditor, type Editor } from "@tiptap/react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useReducer, useRef, useState } from "react";
 import { api, type Caderno, type PaginaCaderno } from "../api";
 import { Aviso } from "../componentes/Campo";
 import { ABRIR_MENU, useEntrarImersivo } from "../app/Imersivo";
+import { avisarMudanca } from "../dados";
+import { reduzirImagem } from "../fundo";
 import { AbasCadernos } from "./AbasCadernos";
+import { criarDaFoto, ehRecente, fotosDe, guardarFotos, marcarLida } from "./criarDaFoto";
+import { textoDaFoto } from "./foto";
+import { ConferirFoto, useFoto } from "./FotoLida";
 import { Balao, BotaoCad, Fileira, LADOS_MARGEM, LinhaBalao, useBalao, useLadoMargem } from "./Margem";
 import { textos } from "../textos/pt-BR";
 import { MargemTexto } from "./editor/MargemTexto";
@@ -263,6 +268,22 @@ export function DocumentoAberto({ caderno, abas, aoTrocar, aoFecharAba, aoFechar
     return () => clearTimeout(id);
   }, [caderno.id, pagina, onde, posta]);
 
+  // Foto da lousa: o texto entra onde o cursor está, ou vira outro documento ou quadro.
+  const [, refazerFoto] = useReducer((n: number) => n + 1, 0);
+  const foto = useFoto({
+    onde: "documento",
+    aoUsar: async (destino, leitura, fotos) => {
+      if (!editor || !pagina) return;
+      if (destino === "foto") { for (const f of fotos) editor.chain().focus().setImage({ src: await reduzirImagem(f.url, 1400), alt: f.nome.replace(/\.[^.]+$/, "") }).run(); return; }
+      if (destino !== "aqui") { const c = await criarDaFoto(destino, leitura, fotos, { cor: caderno.capa.tipo === "cor" ? caderno.capa.valor : "ceu", pastaId: caderno.pastaId }); avisarMudanca(); aoTrocar(c); return; }
+      const guardadas = await guardarFotos(caderno.id, fotos);
+      const nova = { ...pagina, papel: { ...(pagina.papel as object), texto: true, fotos: [...fotosDe(pagina.papel), ...guardadas.map((f) => f.anexoId)] } };
+      await api.salvarPaginaCaderno(nova);
+      setPagina(nova);
+      editor.chain().focus().insertContent(textoDaFoto(leitura!.html, guardadas).html).run();
+      marcarLida(pagina.id);
+    },
+  });
   const verPartes = () => {
     if (!editor || editor.isDestroyed) return null;
     const partes = partesDoTexto(editor), aqui = parteEm(partes, onde.pos + 1);
@@ -313,6 +334,7 @@ export function DocumentoAberto({ caderno, abas, aoTrocar, aoFecharAba, aoFechar
           <div className="cad-lista">
             {!estreita && <LinhaBalao desenho="duas" nome={te.pagina.inteiras} ajuda={te.baloes.inteirasAjuda} ligado={inteiras} aoTocar={() => verInteiras(!inteiras)} />}
             <LinhaBalao desenho="lupa" nome={te.baloes.procurar} aoTocar={() => { fechar(); abrirParte.current?.("procurar"); }} />
+            {fotosDe(pagina?.papel).length > 0 && <LinhaBalao desenho="foto" nome={t.foto.deOnde} ajuda={t.foto.deOndeAjuda} aoTocar={() => { fechar(); marcarLida(pagina!.id); refazerFoto(); }} />}
             <LinhaBalao desenho="inteira" nome={te.baloes.folha} ajuda={te.baloes.folhaAjuda} aoTocar={() => { fechar(); abrirParte.current?.("folha"); }} />
             {estreita && <LinhaBalao desenho="cheia" nome={te.soTexto} aoTocar={() => { fechar(); setSoFolha(true); }} />}
             <LinhaBalao desenho="tudo" nome={tm.menuApp} aoTocar={() => { fechar(); window.dispatchEvent(new Event(ABRIR_MENU)); }} />
@@ -328,6 +350,8 @@ export function DocumentoAberto({ caderno, abas, aoTrocar, aoFecharAba, aoFechar
         </Balao>
       )}
       {envio.janelas}
+      {foto.tela}
+      {pagina && <ConferirFoto raiz={tela} pagina={pagina.id} fotos={fotosDe(pagina.papel)} aberto={ehRecente(pagina.id)} aoFechar={refazerFoto} />}
       {editor && <JanelaFormatar editor={editor} aberta={formatando} aoFechar={() => setFormatando(false)} config={vista} aoConfig={mudarConfig} />}
       {erro && <div className="leitor-aviso"><Aviso>{erro}</Aviso></div>}
       <div className={`caderno-miolo pos-${lado}`}>
@@ -340,7 +364,7 @@ export function DocumentoAberto({ caderno, abas, aoTrocar, aoFecharAba, aoFechar
         </div>
         {editor && (
           <MargemTexto editor={editor} lado={lado} estreita={estreita} oculta={soFolha} abrirDeFora={abrirParte}
-            doc={{ config: vista, aoConfig: mudarConfig, inteiras, aoInteiras: estreita ? undefined : verInteiras, aoFormatar: () => setFormatando(true) }} />
+            doc={{ config: vista, aoConfig: mudarConfig, inteiras, aoInteiras: estreita ? undefined : verInteiras, aoFormatar: () => setFormatando(true), aoFoto: foto.escolher }} />
         )}
       </div>
       {soFolha && <BotaoCad desenho="estilo" nome={tm.sairCheia} className="cad-volta" aoTocar={() => setSoFolha(false)} />}

@@ -29,6 +29,8 @@ export interface OpcoesDocumento {
   aoInteiras?: (v: boolean) => void;
   /** Abre a janela de formatar em ABNT ou APA. */
   aoFormatar: () => void;
+  /** Escolher uma foto para a IA ler. */
+  aoFoto: () => void;
 }
 
 const CORES_TEXTO = ["#1f2937", "#6b7280", "#991b1b", "#dc2626", "#c2410c", "#ca8a04", "#15803d", "#0f766e", "#0e7490", "#1d4ed8", "#4338ca", "#7e22ce", "#be185d", "#ffffff"];
@@ -171,6 +173,7 @@ export function BaloesTexto({ f, aberto, lado, doc, evitar, aoTrocar, aoFechar }
     por: { nome: tb.por, corpo: () => (
       <div className="cad-lista">
         {e.tabela && <LinhaBalao desenho="tabela" nome={tb.mexerTabela} ajuda={tb.mexerTabelaAjuda} aoTocar={() => aoTrocar("tabela")} />}
+        {doc && <LinhaBalao desenho="foto" nome={textos.caderno.foto.menu} ajuda={textos.caderno.foto.menuAjuda} aoTocar={feito(doc.aoFoto)} />}
         <LinhaBalao desenho="imagem" nome={t.imagem} aoTocar={feito(f.escolherImagem)} />
         {!e.tabela && <LinhaBalao desenho="tabela" nome={t.tabela.titulo} aoTocar={feito(() => c().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run())} />}
         <LinhaBalao desenho="link" nome={t.link} aoTocar={() => aoTrocar("link")} />

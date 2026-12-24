@@ -26,9 +26,9 @@ type Ordem = "criacao" | "nome" | "recente";
 const ORDENS: Ordem[] = ["criacao", "recente", "nome"];
 const medidaLarga = (pg: PaginaCaderno, medidaDe: (t: string) => { largura: number; altura: number }) => medidaDe(pg.tamanho);
 
-export function Estante({ cadernos, pastas, Miniatura, medidaDe, papelDe, aoAbrir, aoNovo, aoNovaPasta, aoEditar, aoExcluir, aoEditarPasta, aoExcluirPasta, aoMover }: {
+export function Estante({ cadernos, pastas, Miniatura, medidaDe, papelDe, aoAbrir, aoNovo, aoFoto, aoNovaPasta, aoEditar, aoExcluir, aoEditarPasta, aoExcluirPasta, aoMover }: {
   cadernos: Caderno[]; pastas: PastaCaderno[]; Miniatura: Miniatura; medidaDe: (tamanho: string) => { largura: number; altura: number }; papelDe: (pg: PaginaCaderno) => string;
-  aoAbrir: (c: Caderno) => void; aoNovo: (modo: Caderno["modo"], pastaId: string) => void; aoNovaPasta: () => void;
+  aoAbrir: (c: Caderno) => void; aoNovo: (modo: Caderno["modo"], pastaId: string) => void; aoFoto: (pastaId: string) => void; aoNovaPasta: () => void;
   aoEditar: (c: Caderno) => void; aoExcluir: (c: Caderno) => void; aoEditarPasta: (p: PastaCaderno) => void; aoExcluirPasta: (p: PastaCaderno) => void;
   aoMover: (c: Caderno, pastaId: string) => void;
 }) {
@@ -56,10 +56,11 @@ export function Estante({ cadernos, pastas, Miniatura, medidaDe, papelDe, aoAbri
         <MenuTrigger>
           <Button className="estante-novo"><Nanquim desenho="mais" className="cad-ic" />{te.novo}</Button>
           <Popover className="menu-popover cad-menu" placement="bottom end">
-            <Menu aria-label={te.novo} onAction={(k) => { if (k === "pasta") aoNovaPasta(); else aoNovo(k as Caderno["modo"], pasta?.id ?? ""); }}>
+            <Menu aria-label={te.novo} onAction={(k) => { if (k === "pasta") aoNovaPasta(); else if (k === "foto") aoFoto(pasta?.id ?? ""); else aoNovo(k as Caderno["modo"], pasta?.id ?? ""); }}>
               <ItemMenu id="caderno" desenho="caderno" nome={t.modos.caderno} ajuda={te.ajuda.caderno} />
               <ItemMenu id="infinito" desenho="quadro" nome={t.modos.infinito} ajuda={te.ajuda.infinito} />
               <ItemMenu id="documento" desenho="papel" nome={t.modos.documento} ajuda={te.ajuda.documento} />
+              <ItemMenu id="foto" desenho="foto" nome={t.foto.novo} ajuda={t.foto.novoAjuda} />
               <Separator className="cad-menu-fio" />
               <ItemMenu id="pasta" desenho="organizacao" nome={t.novaPasta} />
             </Menu>

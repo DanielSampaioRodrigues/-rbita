@@ -40,7 +40,8 @@ export function elementoNoPonto(el: Elemento, x: number, y: number, tol: number,
 export function juntarCenas(lida: Cena, local: Cena | undefined): Cena {
   if (!local) return lida;
   const ids = new Set(local.elementos.map((e) => e.id));
-  const documento = local.documento ?? lida.documento;
+  // Texto vazio não vence o que estava guardado: ninguém apaga o que ainda não viu na tela.
+  const documento = local.documento?.replace(/<\/?p>/g, "") ? local.documento : (lida.documento ?? local.documento);
   return { ...lida, elementos: [...lida.elementos.filter((e) => !ids.has(e.id)), ...local.elementos], ...(documento === undefined ? {} : { documento }) };
 }
 
