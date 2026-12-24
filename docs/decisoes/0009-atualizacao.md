@@ -4,7 +4,7 @@
 
 **Plugin oficial de atualização do Tauri**, com assinatura própria. Cada instalador é assinado no GitHub com uma chave privada que fica só nos segredos do repositório (e numa cópia guardada por Dan). A chave pública vai no app (`tauri.conf.json`). O Órbita só instala uma versão se a assinatura conferir; um instalador trocado no caminho é recusado.
 
-**Instaladores num repositório público à parte** (`orbita-versoes`). O código continua privado no `-rbita`; o app precisa baixar sem login, então os arquivos de versão ficam públicos. O GitHub do `-rbita` publica lá com uma chave de acesso que só escreve nesse repositório (`TOKEN_VERSOES`).
+**Instaladores num repositório público à parte** (`orbita-versoes`). Quando isto foi decidido, o código era privado no `-rbita`, e o app precisa baixar sem login. O código também é público desde a escolha da licença GPL-3.0 (conferido em 24/12/2026), mas os instaladores continuam à parte, porque o app já instalado procura lá. Cada versão leva também uma cópia do instalador com nome fixo, `Orbita-para-Windows.exe`, para o link da página não mudar. O GitHub do `-rbita` publica lá com uma chave de acesso que só escreve nesse repositório (`TOKEN_VERSOES`).
 
 **Publica só quando a versão muda.** Todo envio de código ainda monta o instalador para teste (em Artifacts); a publicação acontece quando a versão do `tauri.conf.json` ainda não existe no `orbita-versoes`. As notas vêm de `apps/desktop/notas-da-versao.md`, que deve ser atualizado junto com a versão.
 

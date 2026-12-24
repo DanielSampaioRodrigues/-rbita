@@ -196,14 +196,16 @@ jobs:
           mkdir -p publicar
           cp "$EXE" "publicar/$NOME"
           node apps/desktop/scripts/latest-json.mjs "$VERSAO" "https://github.com/$REPO/releases/download/$TAG/$NOME" "$EXE.sig" apps/desktop/notas-da-versao.md > publicar/latest.json
-          gh release create "$TAG" "publicar/$NOME" publicar/latest.json -R "$REPO" --title "Órbita $VERSAO" --notes-file apps/desktop/notas-da-versao.md
+          # Cópia com nome fixo: é o link direto "Baixar para Windows" da página (releases/latest/download).
+          cp "$EXE" publicar/Orbita-para-Windows.exe
+          gh release create "$TAG" "publicar/$NOME" publicar/Orbita-para-Windows.exe publicar/latest.json -R "$REPO" --title "Órbita $VERSAO" --notes-file apps/desktop/notas-da-versao.md
 
   # Versão de navegador (iPad): publica os arquivos prontos do app no
   # repositório público orbita-versoes, na subpasta app/ da branch que o
   # GitHub Pages já serve (a mesma da página inicial e da de privacidade):
   # https://danielsampaiorodrigues.github.io/orbita-versoes/app/
   # Só troca a pasta app/; o resto do site fica como está. O código-fonte
-  # continua aqui, no privado; os dados de quem usa ficam no próprio aparelho.
+  # continua aqui; os dados de quem usa ficam no próprio aparelho.
   # Não mexe nas versões do Windows (que vêm das Releases).
   navegador:
     if: github.event_name == 'workflow_dispatch' && (inputs.alvo == 'navegador' || inputs.alvo == 'ambos')

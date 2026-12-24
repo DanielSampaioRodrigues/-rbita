@@ -6,26 +6,28 @@ Este é o repositório público do código-fonte do Órbita. Para baixar o aplic
 
 ## O que é
 
-O Órbita ajuda quem tem muitas ideias e muitas frentes ao mesmo tempo a capturar, priorizar, pausar sem culpa e retomar, sem abrir mão da previsibilidade. Reúne ideias e projetos, tempo e rotina, energia, dinheiro, saúde, cuidado psicológico e psiquiátrico, vida acadêmica, hobbies, caderno infinito e leitura de livros.
+O Órbita ajuda quem tem muitas ideias e muitas frentes ao mesmo tempo a capturar, priorizar, pausar sem culpa e retomar, sem abrir mão da previsibilidade. Reúne ideias e projetos, tempo e rotina, energia, dinheiro, saúde, cuidado psicológico e psiquiátrico, vida acadêmica, lazer, compras, pets, caderno e leitura de livros.
 
 ## Documentos
 
 - [Especificação completa](docs/especificacao.md): visão, princípios de design, módulos, personalização, privacidade, IA, arquitetura e ondas de construção.
+- [O que falta](docs/o-que-falta.md): a lista conferida no código.
 - [CLAUDE.md](CLAUDE.md): orientações para o Claude Code trabalhar neste repositório.
 
-## Plataformas
+## Como usar
 
-Windows primeiro. Mac, Android, iOS e iPad a partir do mesmo código, depois dos testes.
+- **iPad, celular e outros computadores:** pelo navegador, em https://danielsampaiorodrigues.github.io/orbita-versoes/app/
+- **Windows:** pelo instalador da [versão mais recente](https://github.com/DanielSampaioRodrigues/orbita-versoes/releases/latest).
 
-## Como testar no Windows
+O Windows pode mostrar "O Windows protegeu o computador", porque o instalador ainda não tem assinatura digital: clique em **Mais informações** e depois em **Executar assim mesmo**.
 
-1. No GitHub, abra a aba **Actions** e clique na execução mais recente de **Instalador Windows** (com o sinal verde).
-2. No fim da página, em **Artifacts**, baixe **Orbita-instalador-windows** e descompacte o arquivo.
-3. Abra o arquivo `Órbita_..._x64-setup.exe`. O Windows pode mostrar "O Windows protegeu o computador", porque o instalador ainda não tem assinatura digital: clique em **Mais informações** e depois em **Executar assim mesmo**.
+## Onde está cada coisa
 
-## Status
-
-Onda 1 (base e coração, Windows): construída (versão 0.23.0, com os ajustes pedidos por Dan e as pendências fechadas, incluindo a atualização dentro do app). Agora é o portão: usar no dia a dia por algumas semanas antes da Onda 2. O que testar está em [docs/revisao-onda-1.md](docs/revisao-onda-1.md).
+- `apps/desktop`: o app (interface em React, parte nativa em Rust com Tauri 2).
+- `crates/motor-web`: o mesmo banco do Windows, compilado para o navegador.
+- `packages`: partes reaproveitáveis, como o leitor de livros.
+- `site`: as páginas públicas (início, como instalar, privacidade).
+- `docs`: especificação, decisões e o que falta.
 
 ## Licença
 
