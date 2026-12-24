@@ -8,7 +8,7 @@ import DOMPurify from "dompurify";
 import { memo, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { textos } from "../textos/pt-BR";
-import { FitaTexto } from "./editor/Fita";
+import { TiraTexto } from "./editor/MargemTexto";
 import { extensoesBase } from "./editor/extensoes";
 
 const t = textos.caderno.documento;
@@ -144,7 +144,7 @@ export function CamadaDocumento({ html, editavel, escala, largura, altura, slot,
           <span>{t.passou}</span>
           <button type="button" className="botao pequeno" onPointerDown={(e) => e.stopPropagation()} onClick={continuar}>{t.continuar}</button>
         </div>, slotAviso)}
-      {editor && editavel && slot && createPortal(<FitaTexto editor={editor} compacta />, slot)}
+      {editor && editavel && slot && createPortal(<TiraTexto editor={editor} />, slot)}
     </div>
   );
 }

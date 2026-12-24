@@ -15,7 +15,7 @@ import { capaIntocada, capaNaPagina, lerCenaCapa, temCapaCena } from "./capa";
 import { RenderCapaCena } from "./CapaEditor";
 import { estiloCapa, letraDaEtiqueta, motivoDe, PanoCapa, type CapaPintada } from "./capasProntas";
 import { gravarPref, lerPref } from "./ferramentas";
-import { lerOnde, quandoFoi, ultimoCaderno, type OndeParou } from "./onde";
+import { aPartirDe, lerOnde, quandoFoi, ultimoCaderno, type OndeParou } from "./onde";
 
 const t = textos.caderno;
 const te = t.estante;
@@ -170,6 +170,8 @@ function ParouAqui({ caderno, onde, Miniatura, medidaDe, papelDe, aoAbrir }: { c
   const { dado, imagemUrl } = usePaginaDoCaderno(caderno.id, (pgs) => pgs.find((p) => p.id === onde.pagina) ?? pgs[0]);
   const { ref, largura } = useLargura<HTMLSpanElement>();
   const pg = dado?.pagina;
+  // Documento: o texto a partir de onde a pessoa estava.
+  const cena = useMemo(() => (caderno.modo === "documento" && dado?.cena?.documento && onde.pos ? { ...dado.cena, documento: aPartirDe(dado.cena.documento, onde.pos) } : dado?.cena), [caderno.modo, dado, onde.pos]);
   const recorte = useMemo(() => {
     if (!pg || !largura) return null;
     const med = medidaLarga(pg, medidaDe), alt = ref.current?.clientHeight ?? 220;
@@ -183,7 +185,7 @@ function ParouAqui({ caderno, onde, Miniatura, medidaDe, papelDe, aoAbrir }: { c
     const y = fim ? (fim.y + fim.altura / 2) * k - alt / 2 : 0, x = caderno.modo === "infinito" && tudo ? (tudo.x + tudo.largura / 2) * k - largura / 2 : 0;
     return { k: med.largura * k, x: Math.max(0, Math.min(x, med.largura * k - largura)), y: Math.max(0, Math.min(y, med.altura * k - alt)) };
   }, [pg, dado, largura, medidaDe, caderno.modo, onde.vista, ref]);
-  const lugar = caderno.modo === "caderno" ? te.pagina(onde.n, quandoFoi(onde.quando)) : `${caderno.modo === "infinito" ? te.quadro : te.documento}, ${quandoFoi(onde.quando)}`;
+  const lugar = caderno.modo === "caderno" || (caderno.modo === "documento" && onde.total > 1) ? te.pagina(onde.n, quandoFoi(onde.quando)) : `${caderno.modo === "infinito" ? te.quadro : te.documento}, ${quandoFoi(onde.quando)}`;
   return (
     <button type="button" className="estante-parou" onClick={aoAbrir}>
       <span className="estante-parou-texto">
@@ -193,7 +195,7 @@ function ParouAqui({ caderno, onde, Miniatura, medidaDe, papelDe, aoAbrir }: { c
         <span className="estante-continuar">{te.continuar}</span>
       </span>
       <span ref={ref} className="estante-parou-folha" aria-hidden="true" style={pg ? { background: papelDe(pg) } : undefined}>
-        {pg && recorte && <span style={{ transform: `translate(${-recorte.x}px, ${-recorte.y}px)` }}><Miniatura pagina={pg} cena={dado?.cena} imagemUrl={imagemUrl} largura={recorte.k} /></span>}
+        {pg && recorte && <span style={{ transform: `translate(${-recorte.x}px, ${-recorte.y}px)` }}><Miniatura pagina={pg} cena={cena} imagemUrl={imagemUrl} largura={recorte.k} /></span>}
       </span>
     </button>
   );

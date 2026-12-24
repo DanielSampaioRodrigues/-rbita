@@ -24,7 +24,7 @@ import { Aviso, Campo } from "../componentes/Campo";
 import { Interruptor } from "../componentes/Interruptor";
 import { Confirmar, Janela } from "../componentes/Janela";
 import { Segmentado } from "../componentes/Segmentado";
-import { Bold, Bookmark, FileUp, GripVertical, MoreHorizontal, ChevronLeft, ChevronRight, ImagePlus, PenLine, Plus, Ruler, Sparkles, Trash2 } from "../icones";
+import { Bold, Bookmark, FileUp, GripVertical, MoreHorizontal, ChevronLeft, ChevronRight, ImagePlus, PenLine, Plus, Ruler, Sparkles } from "../icones";
 import { ADESIVOS, urlAdesivo, urlCapaArte } from "./galeria";
 import { RenderCapaCena } from "./CapaEditor";
 import { CORES_LINHA, CORES_PAPEL, SeletorCor } from "./SeletorCor";
@@ -53,8 +53,9 @@ import { cenaParaGuardar, copiarElementos, guardarNaBiblioteca, normalizarObjeto
 import { useEnviar, type ArquivoPronto } from "../exportar/MenuEnviar";
 import { nomeDeArquivo } from "../exportar/entregar";
 import { medir, type PaginaMedida } from "../exportar/medir";
-import { useTemaCaderno } from "./temaCaderno";
-import { FitaTexto } from "./editor/Fita";
+import { useCorDoPapel, useTemaCaderno } from "./temaCaderno";
+import { andarNoTexto, useTextoAtivo } from "./editor/ativo";
+import { TiraTexto } from "./editor/MargemTexto";
 import { extensoesBase } from "./editor/extensoes";
 import { acaoDoGesto, criarDetectorDeToques, type AcaoGesto } from "./gestos";
 import { comPasso, comTextoPronto, paginaDoPasso, type Historia } from "./historia";
@@ -69,12 +70,11 @@ import { NOMES_DESENHO_CAPA } from "./desenhosCapa";
 import { CAPA_NA_PAGINA, capaIntocada, capaJaDecidida, capaNaPagina, SEM_CAPA, cenaDaCapaAntiga, lerCenaCapa, temCapaCena, tituloDaCapa } from "./capa";
 import { FONTES } from "../preferencias";
 import { avisarMudanca, useMudancas } from "../dados";
-import { contraste } from "@orbita/temas";
 import { corContraste, CORES_PASTA, NOMES_COR_PASTA } from "../componentes/coresPasta";
 import { ABRIR_MENU, useEntrarImersivo } from "../app/Imersivo";
 import { useRecado } from "../app/Recado";
 import { Nanquim } from "../app/secoes";
-import { Balao, BotaoCad, EscolhasBalao, Gota, Grossuras, LADOS_MARGEM, LinhaBalao, nomeDaCor, Tintas, useBalao, useTelaEstreita, type LadoMargem } from "./Margem";
+import { Balao, BotaoCad, EscolhasBalao, Gota, Grossuras, LADOS_MARGEM, LinhaBalao, nomeDaCor, Tintas, useBalao, useLadoMargem, type LadoMargem } from "./Margem";
 import { DESENHO_ESCRITA, MargemCaderno, type QualBalao } from "./MargemCaderno";
 import { comCor, ehEscrita, ESCRITAS, FORMAS, gravarPref, gravarTintas, grupoDe, lerPref, lerTintas, type Escrita, type FerramentaUI, type ModoBorracha } from "./ferramentas";
 import { textos } from "../textos/pt-BR";
@@ -973,10 +973,7 @@ function CadernoAberto({ caderno, abas, aoTrocar, aoFecharAba, aoFechar }: { cad
   };
   const [ajustando, setAjustando] = useState<FerramentaUI | null>(null);
   // As ferramentas ficam na margem da folha. A pessoa escolhe o lado; no celular, sempre no pé.
-  const estreita = useTelaEstreita();
-  const [ladoEscolhido, setLadoEscolhido] = useState<LadoMargem>(() => { const v = lerPref("caderno-lado") as LadoMargem; return LADOS_MARGEM.includes(v) ? v : "esquerda"; });
-  const mudarLado = (l: LadoMargem) => { setLadoEscolhido(l); gravarPref("caderno-lado", l); };
-  const lado: LadoMargem = estreita ? "baixo" : ladoEscolhido;
+  const { lado, escolhido: ladoEscolhido, mudar: mudarLado, estreita } = useLadoMargem();
   // Um balão por vez, ao lado do que foi tocado.
   const { aberto: balao, abrir: abrirBalao, fechar: fecharBalao } = useBalao<QualBalao>();
   // Dica da primeira vez, lembrada depois do "Entendi" (ou de abrir o primeiro balão).
@@ -1975,6 +1972,7 @@ function CadernoAberto({ caderno, abas, aoTrocar, aoFecharAba, aoFechar }: { cad
   const paraDesfazer = paginaDoPasso(historia, -1);
   const paraRefazer = paginaDoPasso(historia, 1);
   const andar = (passo: -1 | 1) => {
+    if (andarNoTexto(passo)) return;
     const pid = passo < 0 ? paraDesfazer : paraRefazer;
     const h = pid ? historia[pid] : undefined;
     if (!pid || !h) return;
@@ -1985,8 +1983,10 @@ function CadernoAberto({ caderno, abas, aoTrocar, aoFecharAba, aoFechar }: { cad
     agendarSalvarCena(pid, nova);
     if (pid !== selId) irParaRef.current(pid);
   };
-  const podeDesfazer = paraDesfazer !== null;
-  const podeRefazer = paraRefazer !== null;
+  // Enquanto a pessoa digita, o Desfazer é primeiro o do texto.
+  const textoAtivo = useTextoAtivo();
+  const podeDesfazer = !!textoAtivo?.desfazer || paraDesfazer !== null;
+  const podeRefazer = !!textoAtivo?.refazer || paraRefazer !== null;
 
   const salvar = async (pg: PaginaCaderno) => {
     setPaginas((ps) => ps.map((x) => (x.id === pg.id ? pg : x)));
@@ -3029,13 +3029,7 @@ function CadernoAberto({ caderno, abas, aoTrocar, aoFecharAba, aoFechar }: { cad
   const telaRef = useRef<HTMLDivElement>(null);
   const folhaBase = modeloDeFolha(paginas[0], paginas);
   const corDoPapel = folhaBase ? resolverCorFolha(folhaDe(folhaBase).corPapel, "#ffffff") : "";
-  useLayoutEffect(() => {
-    const el = telaRef.current;
-    if (!el) return;
-    const rgb = /(\d+), (\d+), (\d+)/.exec(getComputedStyle(el).color);
-    const tinta = rgb ? `#${rgb.slice(1).map((n) => Number(n).toString(16).padStart(2, "0")).join("")}` : "";
-    el.style.setProperty("--cad-papel", corDoPapel && tinta && contraste(tinta, corDoPapel) >= 7 ? corDoPapel : "var(--cor-fundo)");
-  });
+  useCorDoPapel(telaRef, corDoPapel);
 
   return (
     <div ref={telaRef} className={`caderno-tela lado-${lado}${apresentando ? " apresentando" : ""}${telaLimpa ? " so-folha" : ""}`} style={temaCaderno.estilo}>
@@ -3939,22 +3933,23 @@ function CaixaEditor({ tx, estilo, slot, negritoPadrao, aoTamPadrao, aoPatch, ao
   // A barra é a mesma do editor completo; aqui só entram as coisas da caixa: o
   // tamanho base da letra da caixa, o fundo da nota, o ditado, a IA, apagar e "Pronto".
   const controles = (
-    <FitaTexto editor={editor} compacta tamanhoCss={(n) => `calc(${(n / 0.75).toFixed(2)}px * var(--caderno-escala, 1))`}
+    <TiraTexto editor={editor} tamanhoCss={(n) => `calc(${(n / 0.75).toFixed(2)}px * var(--caderno-escala, 1))`}
       extra={(
-        <span className="fita-grupo">
-          <button type="button" className="fita-botao" onClick={() => mudarTam(-2)} aria-label={t.texto.diminuirCaixa} title={t.texto.diminuirCaixa}><span className="fita-botao-texto">a−</span></button>
-          <span className="fita-info" aria-live="polite">{t.texto.tamanhoAtual(tx.tamanho)}</span>
-          <button type="button" className="fita-botao" onClick={() => mudarTam(2)} aria-label={t.texto.aumentarCaixa} title={t.texto.aumentarCaixa}><span className="fita-botao-texto">a+</span></button>
+        <>
+          <span className="cad-tira-fio" aria-hidden="true" />
+          <BotaoCad className="so-largo" nome={t.texto.diminuirCaixa} aoTocar={() => mudarTam(-2)}><span className="cad-tira-a">A<small>−</small></span></BotaoCad>
+          <BotaoCad className="so-largo" nome={t.texto.aumentarCaixa} aoTocar={() => mudarTam(2)}><span className="cad-tira-a maior">A<small>+</small></span></BotaoCad>
+          <span className="visualmente-oculto" aria-live="polite">{t.texto.tamanhoAtual(tx.tamanho)}</span>
           {ditado.botao && <span className="caderno-fmt-ditado">{ditado.botao}</span>}
           {tx.fundo && (
-            <button type="button" className="fita-botao" onClick={() => aoPatch({ fundo: FUNDOS_NOTA[(FUNDOS_NOTA.indexOf(tx.fundo!) + 1) % FUNDOS_NOTA.length] })} aria-label={t.texto.fundo} title={t.texto.fundo}>
+            <BotaoCad nome={t.texto.fundo} aoTocar={() => aoPatch({ fundo: FUNDOS_NOTA[(FUNDOS_NOTA.indexOf(tx.fundo!) + 1) % FUNDOS_NOTA.length] })}>
               <span className="caderno-fmt-fundo" style={{ background: tx.fundo }} aria-hidden="true" />
-            </button>
+            </BotaoCad>
           )}
           {revisar.botao}
-          <button type="button" className="fita-botao" onClick={aoApagar} aria-label={t.texto.apagar} title={t.texto.apagar}><Trash2 size="1em" aria-hidden="true" /></button>
-          <button type="button" className="fita-botao largo caderno-fmt-pronto" onClick={aoFim}>{t.texto.pronto}</button>
-        </span>
+          <BotaoCad desenho="lixeira" nome={t.texto.apagar} aoTocar={aoApagar} />
+          <button type="button" className="cad-tira-pronto" onMouseDown={(e) => e.preventDefault()} onClick={aoFim}>{t.texto.pronto}</button>
+        </>
       )} />
   );
   return (

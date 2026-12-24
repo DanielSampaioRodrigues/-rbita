@@ -1,5 +1,6 @@
+// @vitest-environment jsdom
 import { describe, expect, it } from "vitest";
-import { gravarOnde, lerOnde, quandoFoi, ultimoCaderno } from "./onde";
+import { aPartirDe, gravarOnde, lerOnde, quandoFoi, ultimoCaderno } from "./onde";
 
 describe("onde parei em cada caderno", () => {
   it("guarda um por caderno, mesmo com duas trocas ao mesmo tempo", async () => {
@@ -13,6 +14,21 @@ describe("onde parei em cada caderno", () => {
     expect(ultimoCaderno(o, ["a", "b", "c"])).toBe("b");
     expect(ultimoCaderno(o, ["a"])).toBe("a");
     expect(ultimoCaderno(o, ["c"])).toBeNull();
+  });
+});
+
+describe("o trecho do documento em que a pessoa parou", () => {
+  const html = "<h1>Um</h1><p>dois</p><ul><li><p>a</p></li><li><p>b</p></li></ul><p>fim</p>";
+  // Tamanhos no editor: h1 4, p 6, lista 2 + (2+3) + (2+3) = 12.
+  it("começa no bloco em que a posição cai", () => {
+    expect(aPartirDe(html, 0)).toBe(html);
+    expect(aPartirDe(html, 5)).toMatch(/^<p>dois/);
+    expect(aPartirDe(html, 12)).toMatch(/^<ul>/);
+    expect(aPartirDe(html, 23)).toBe("<p>fim</p>");
+  });
+  it("posição depois do fim mostra o último bloco", () => {
+    expect(aPartirDe(html, 999)).toBe("<p>fim</p>");
+    expect(aPartirDe("", 5)).toBe("");
   });
 });
 

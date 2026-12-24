@@ -2,8 +2,8 @@
 // Órbita; quem quiser escolhe outro tema e/ou outro modo de cor só para o caderno.
 // As cores valem só dentro da tela do caderno (variáveis CSS no elemento dela).
 // Fica no aparelho, como as outras preferências do caderno.
-import { ajustarPaleta, lerHex, paletaFinal, TEMAS, variaveisDaPaleta, type Tema } from "@orbita/temas";
-import { useState } from "react";
+import { ajustarPaleta, contraste, lerHex, paletaFinal, TEMAS, variaveisDaPaleta, type Tema } from "@orbita/temas";
+import { useLayoutEffect, useState, type RefObject } from "react";
 import { comTrava, modoEfetivo } from "../aparencia";
 import { usePreferencias } from "../estado";
 
@@ -47,4 +47,15 @@ export function useTemaCaderno() {
     };
   }
   return { escolha, mudar, estilo, temas };
+}
+
+/** A tela inteira fica da cor do papel, quando a letra do app continua fácil de ler sobre ela. */
+export function useCorDoPapel(tela: RefObject<HTMLElement | null>, papel: string) {
+  useLayoutEffect(() => {
+    const el = tela.current;
+    if (!el) return;
+    const rgb = /(\d+), (\d+), (\d+)/.exec(getComputedStyle(el).color);
+    const tinta = rgb ? `#${rgb.slice(1).map((n) => Number(n).toString(16).padStart(2, "0")).join("")}` : "";
+    el.style.setProperty("--cad-papel", papel && tinta && contraste(tinta, papel) >= 7 ? papel : "var(--cor-fundo)");
+  });
 }

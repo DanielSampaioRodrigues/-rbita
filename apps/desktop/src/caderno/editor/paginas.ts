@@ -271,7 +271,10 @@ export function paginarAgora(editor: Editor): EstadoPaginas {
   const igual = (a: EstadoPaginas, b: EstadoPaginas) =>
     a.quebras.length === b.quebras.length && a.quebras.every((q, i) => q.pos === b.quebras[i].pos && q.onde === b.quebras[i].onde && Math.abs(q.sobra - b.quebras[i].sobra) < 0.6)
     && a.alturas.length === b.alturas.length && a.alturas.every((h, i) => Math.abs(h - b.alturas[i]) < 0.6);
-  if (!igual(antes, novo)) view.dispatch(view.state.tr.setMeta(chavePaginas, novo).setMeta("addToHistory", false));
+  // Trocar o tipo do parágrafo que abre a página (virar título) leva embora o vão preso a ele:
+  // a divisão é a mesma, mas o espaço precisa voltar.
+  const vaos = chavePaginas.getState(view.state)?.decos.find().length ?? 0;
+  if (vaos !== novo.quebras.length || !igual(antes, novo)) view.dispatch(view.state.tr.setMeta(chavePaginas, novo).setMeta("addToHistory", false));
   return novo;
 }
 

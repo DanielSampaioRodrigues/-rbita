@@ -10,15 +10,18 @@ import { api, type Caderno, type PaginaCaderno } from "../api";
 import { Aviso } from "../componentes/Campo";
 import { ABRIR_MENU, useEntrarImersivo } from "../app/Imersivo";
 import { AbasCadernos } from "./AbasCadernos";
-import { Balao, BotaoCad, LinhaBalao, useBalao } from "./Margem";
+import { Balao, BotaoCad, Fileira, LADOS_MARGEM, LinhaBalao, useBalao, useLadoMargem } from "./Margem";
 import { textos } from "../textos/pt-BR";
-import { FitaTexto } from "./editor/Fita";
+import { MargemTexto } from "./editor/MargemTexto";
+import type { QualTexto } from "./editor/BaloesTexto";
+import { parteEm, partesDoTexto, rolarAte, useOndeNoTexto } from "./editor/partes";
 import { manterSumario } from "./editor/sumario";
 import { JanelaFormatar } from "./normas/JanelaFormatar";
 import { cm, configPaginas, lerConfigDocumento, medidaDocumento, varsDoDocumento, type ConfigDocumento } from "./editor/estilos";
 import { estadoDasPaginas, numerosDasPaginas, Paginas } from "./editor/paginas";
 import { extensoesBase } from "./editor/extensoes";
-import { useTemaCaderno } from "./temaCaderno";
+import { gravarOnde, lerOnde, type OndeParou } from "./onde";
+import { useCorDoPapel, useTemaCaderno } from "./temaCaderno";
 import { markdown, medirDocumento, textoSimples } from "../exportar/documento";
 import { useEnviar, type ArquivoPronto } from "../exportar/MenuEnviar";
 import { useMeusEstilos } from "./editor/meusEstilos";
@@ -217,18 +220,89 @@ export function DocumentoAberto({ caderno, abas, aoTrocar, aoFecharAba, aoFechar
     };
   };
   const envio = useEnviar({ opcoes: [{ id: "pdf", nome: te2.pdf }, { id: "word", nome: te2.word }, { id: "txt", nome: te2.txt }, { id: "md", nome: te2.md }], aoEscolher: exportar, google: { pdf: "pdf", word: "word" } });
-  const { aberto: balao, abrir, fechar } = useBalao<"menu">();
+  const { aberto: balao, abrir, fechar } = useBalao<"menu" | "partes">();
   const vars = varsDoDocumento(vista) as React.CSSProperties;
 
+  // As ferramentas na margem, como na folha do caderno (no celular, no pé, e o texto só corre).
+  const { lado, escolhido, mudar: mudarLado, estreita } = useLadoMargem();
+  const [soFolha, setSoFolha] = useState(false);
+  const abrirParte = useRef<((q: QualTexto) => void) | null>(null);
+  const tela = useRef<HTMLDivElement>(null), rolagem = useRef<HTMLDivElement>(null);
+  const emFolhas = inteiras && !estreita;
+  useCorDoPapel(tela, emFolhas ? "" : "#ffffff");
+  useEffect(() => {
+    const tecla = (e: KeyboardEvent) => {
+      if ((e.target as HTMLElement | null)?.closest?.(".react-aria-ModalOverlay")) return;
+      const ctrl = (e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey, k = e.key.toLowerCase();
+      if (ctrl && (k === "f" || k === "h")) { e.preventDefault(); e.stopPropagation(); abrirParte.current?.("procurar"); }
+      // Com a barrinha do trecho à vista, o primeiro Esc é dela.
+      else if (e.key === "Escape" && soFolha && !document.querySelector(".menu-flutuante") && !(e.target as HTMLElement | null)?.closest?.("[role='dialog']")) setSoFolha(false);
+    };
+    window.addEventListener("keydown", tecla);
+    return () => window.removeEventListener("keydown", tecla);
+  }, [soFolha]);
+
+  // Abre onde a pessoa parou, e vai guardando onde ela está.
+  const onde = useOndeNoTexto(editor, rolagem, estreita);
+  const [parou, setParou] = useState<OndeParou | null | undefined>(undefined);
+  const [posta, setPosta] = useState(false), mexeu = useRef(false);
+  useEffect(() => { let vivo = true; void lerOnde().then((o) => { if (vivo) setParou(o[caderno.id] ?? null); }); return () => { vivo = false; }; }, [caderno.id]);
+  useEffect(() => {
+    if (!editor || parou === undefined) return;
+    const ir = () => { if (!mexeu.current && !editor.isDestroyed && rolagem.current && parou?.pos) rolarAte(editor, rolagem.current, parou.pos); };
+    if (parou?.pos && !editor.isDestroyed) editor.commands.setTextSelection(Math.min(parou.pos, editor.state.doc.content.size));
+    ir();
+    // As letras e as páginas ainda estão se ajeitando: acerta de novo, se a pessoa não mexeu.
+    const ids = [250, 700].map((ms) => setTimeout(ir, ms));
+    const fim = setTimeout(() => setPosta(true), 750);
+    return () => { ids.forEach(clearTimeout); clearTimeout(fim); };
+  }, [editor, parou]);
+  useEffect(() => {
+    if (!pagina || !posta) return;
+    const id = setTimeout(() => void gravarOnde(caderno.id, { pagina: pagina.id, n: onde.pagina, total: onde.total, quando: Date.now(), pos: onde.pos }).catch(() => {}), 900);
+    return () => clearTimeout(id);
+  }, [caderno.id, pagina, onde, posta]);
+
+  const verPartes = () => {
+    if (!editor || editor.isDestroyed) return null;
+    const partes = partesDoTexto(editor), aqui = parteEm(partes, onde.pos + 1);
+    const texto = editor.state.doc.textBetween(0, editor.state.doc.content.size, " ", " ");
+    const palavras = (texto.match(/[\p{L}\p{N}][\p{L}\p{N}'’-]*/gu) ?? []).length, letras = texto.replace(/\s+/g, " ").trim().length;
+    return (
+      <>
+        <h2>{te.partes.titulo}</h2>
+        {partes.length > 0 && (
+          <div className="cad-lista doc-partes">
+            {partes.map((p, i) => (
+              <button key={p.pos} type="button" className={i === aqui ? "cad-linha ligada" : "cad-linha"} data-nivel={p.nivel} aria-current={i === aqui || undefined}
+                onClick={() => { fechar(); mexeu.current = true; editor.commands.setTextSelection(p.pos + 1); if (rolagem.current) rolarAte(editor, rolagem.current, p.pos + 1); }}>
+                <span>{p.numero ? `${p.numero} ` : ""}{p.texto}</span>{!estreita && <small>{p.pagina}</small>}
+              </button>
+            ))}
+          </div>
+        )}
+        {!partes.length && <p className="cad-ajuda">{te.partes.vazio}</p>}
+        <p className="cad-ajuda">{te.partes.palavras(palavras)} {te.partes.letras(letras)}</p>
+      </>
+    );
+  };
+
   return (
-    <div className="documento-tela" style={temaCaderno.estilo}>
-      <div className="cad-alto">
+    <div ref={tela} className={`documento-tela lado-${lado}${emFolhas ? " em-folhas" : ""}${soFolha ? " so-folha" : ""}`} style={temaCaderno.estilo} onPointerDownCapture={() => { mexeu.current = true; }} onWheelCapture={() => { mexeu.current = true; }} onKeyDownCapture={() => { mexeu.current = true; }}>
+      {!soFolha && <div className="cad-alto">
         <BotaoCad desenho="voltar" nome={t.voltarEstante} className="cad-voltar" aoTocar={aoFechar} />
         <AbasCadernos abas={abas} atual={caderno} aoTrocar={aoTrocar} aoFecharAba={aoFecharAba} />
         {zoom !== 1 && <button type="button" className="cad-onde" onClick={() => mudarZoom(1)} aria-label={t.zoom.voltar(Math.round(zoom * 100))}>{tm.zoom(Math.round(zoom * 100))}</button>}
+        {editor && (
+          <button type="button" className="cad-onde" aria-haspopup="dialog" aria-expanded={balao?.qual === "partes"} aria-label={estreita ? te.partes.titulo : te.partes.pagina(onde.pagina, onde.total)} onMouseDown={(e) => e.preventDefault()} onClick={(e) => abrir("partes", e)}>
+            {estreita ? <b>{te.partes.semPaginas}</b> : <>{tm.paginaAntes}<b>{onde.pagina}</b>{tm.paginaDepois(onde.total)}</>}
+          </button>
+        )}
         <BotaoCad desenho="pontos" nome={tm.menu} balao aberto={balao?.qual === "menu"} aoTocar={(e) => abrir("menu", e)} />
-      </div>
-      {balao && (
+        <BotaoCad desenho="cheia" nome={te.soTexto} className="so-largo" aoTocar={() => { fechar(); setSoFolha(true); }} />
+      </div>}
+      {balao?.qual === "partes" && <Balao aberto={balao} lado="cima" rotulo={te.partes.titulo} aoFechar={fechar}>{verPartes()}</Balao>}
+      {balao?.qual === "menu" && (
         <Balao aberto={balao} lado="cima" rotulo={tm.menu} aoFechar={fechar}>
           <h2>{tm.tamanhoNaTela}</h2>
           <div className="cad-zoom">
@@ -237,22 +311,39 @@ export function DocumentoAberto({ caderno, abas, aoTrocar, aoFecharAba, aoFechar
             <BotaoCad desenho="mais" nome={te.zoomMais} desligado={zoom >= 2} aoTocar={() => mudarZoom(zoom + 0.1)} />
           </div>
           <div className="cad-lista">
-            <LinhaBalao desenho="inteira" nome={te.pagina.inteiras} ligado={inteiras} aoTocar={() => verInteiras(!inteiras)} />
+            {!estreita && <LinhaBalao desenho="duas" nome={te.pagina.inteiras} ajuda={te.baloes.inteirasAjuda} ligado={inteiras} aoTocar={() => verInteiras(!inteiras)} />}
+            <LinhaBalao desenho="lupa" nome={te.baloes.procurar} aoTocar={() => { fechar(); abrirParte.current?.("procurar"); }} />
+            <LinhaBalao desenho="inteira" nome={te.baloes.folha} ajuda={te.baloes.folhaAjuda} aoTocar={() => { fechar(); abrirParte.current?.("folha"); }} />
+            {estreita && <LinhaBalao desenho="cheia" nome={te.soTexto} aoTocar={() => { fechar(); setSoFolha(true); }} />}
             <LinhaBalao desenho="tudo" nome={tm.menuApp} aoTocar={() => { fechar(); window.dispatchEvent(new Event(ABRIR_MENU)); }} />
           </div>
+          {!estreita && (
+            <>
+              <h2>{t.config.posBarra}</h2>
+              <Fileira rotulo={t.config.posBarra} valor={escolhido} aoMudar={mudarLado} opcoes={LADOS_MARGEM.map((l) => ({ valor: l, nome: t.config.posicoes[l] }))} />
+            </>
+          )}
           <h2>{tm.enviar}</h2>
           <div className="cad-lista">{envio.itens.map((o) => <LinhaBalao key={o.id} desenho="enviar" nome={o.nome} desligado={envio.ocupado || !editor} aoTocar={() => { fechar(); envio.escolher(o.id); }} />)}</div>
         </Balao>
       )}
       {envio.janelas}
-      {editor && <div className="documento-fita"><FitaTexto editor={editor} config={vista} aoConfig={mudarConfig} inteiras={inteiras} aoInteiras={verInteiras} aoFormatar={() => setFormatando(true)} /></div>}
       {editor && <JanelaFormatar editor={editor} aberta={formatando} aoFechar={() => setFormatando(false)} config={vista} aoConfig={mudarConfig} />}
       {erro && <div className="leitor-aviso"><Aviso>{erro}</Aviso></div>}
-      <div className="documento-rolagem">
-        <div className="documento-folhas" style={{ ...vars, zoom }}>
-          {cena && pagina && <EditorPaginado key={pagina.id} html={htmlRef.current} config={vista} inteiras={inteiras} corrida={false} aoMudar={guardarTexto} aoEditor={setEditor} />}
+      <div className={`caderno-miolo pos-${lado}`}>
+        <div className="documento-area">
+          <div ref={rolagem} className="documento-rolagem">
+            <div className={estreita ? "documento-folhas corridas" : "documento-folhas"} style={{ ...vars, zoom }}>
+              {cena && pagina && <EditorPaginado key={pagina.id} html={htmlRef.current} config={vista} inteiras={inteiras} corrida={estreita} aoMudar={guardarTexto} aoEditor={setEditor} />}
+            </div>
+          </div>
         </div>
+        {editor && (
+          <MargemTexto editor={editor} lado={lado} estreita={estreita} oculta={soFolha} abrirDeFora={abrirParte}
+            doc={{ config: vista, aoConfig: mudarConfig, inteiras, aoInteiras: estreita ? undefined : verInteiras, aoFormatar: () => setFormatando(true) }} />
+        )}
       </div>
+      {soFolha && <BotaoCad desenho="estilo" nome={tm.sairCheia} className="cad-volta" aoTocar={() => setSoFolha(false)} />}
     </div>
   );
 }

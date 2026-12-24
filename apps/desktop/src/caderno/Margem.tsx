@@ -6,6 +6,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "re
 import { Nanquim } from "../app/secoes";
 import type { DesenhoNanquim } from "../icones/nanquim";
 import { textos } from "../textos/pt-BR";
+import { gravarPref, lerPref } from "./ferramentas";
 
 const t = textos.caderno;
 
@@ -28,6 +29,14 @@ export function useTelaEstreita(): boolean {
   return v;
 }
 
+/** O lado das ferramentas que a pessoa escolheu (vale para a folha, o quadro e o documento). */
+export function useLadoMargem(): { lado: LadoMargem; escolhido: LadoMargem; mudar: (l: LadoMargem) => void; estreita: boolean } {
+  const estreita = useTelaEstreita();
+  const [escolhido, setEscolhido] = useState<LadoMargem>(() => { const v = lerPref("caderno-lado") as LadoMargem; return LADOS_MARGEM.includes(v) ? v : "esquerda"; });
+  const mudar = (l: LadoMargem) => { setEscolhido(l); gravarPref("caderno-lado", l); };
+  return { lado: estreita ? "baixo" : escolhido, escolhido, mudar, estreita };
+}
+
 /** O balão aberto: qual é, de que botão ele saiu e se abriu pelo teclado. */
 export interface BalaoAberto<T extends string> { qual: T; de: HTMLElement; teclado: boolean }
 
@@ -38,19 +47,25 @@ export function useBalao<T extends string>() {
     const de = e.currentTarget, teclado = e.detail === 0;
     setAberto((a) => (a?.qual === qual && a.de === de ? null : { qual, de, teclado }));
   };
+  /** Abre a partir de um botão sem ter sido tocado (atalho, ou um item de outro menu). */
+  const abrirEm = (qual: T, de: HTMLElement, teclado = false) => setAberto({ qual, de, teclado });
   const fechar = () => setAberto(null);
-  return { aberto, abrir, fechar };
+  /** Passa para outro balão no mesmo lugar (as partes de um assunto maior). */
+  const trocar = (qual: T) => setAberto((a) => a && { ...a, qual });
+  return { aberto, abrir, abrirEm, fechar, trocar };
 }
 
 /** Um botão da margem ou do alto: o desenho em nanquim, com a mancha quando está em uso. */
-export function BotaoCad({ desenho, nome, ativo, aberto, desligado, className, estilo, balao, aoTocar, children }: {
+export function BotaoCad({ desenho, nome, ativo, aberto, desligado, className, estilo, balao, parte, aoTocar, children }: {
   desenho?: DesenhoNanquim; nome: string; ativo?: boolean; aberto?: boolean; desligado?: boolean; className?: string; estilo?: React.CSSProperties;
   /** Abre um balão (o leitor de tela avisa). */
   balao?: boolean;
+  /** Um nome para achar o botão pela tela. */
+  parte?: string;
   aoTocar: (e: React.MouseEvent<HTMLButtonElement>) => void; children?: ReactNode;
 }) {
   return (
-    <button type="button" className={`cad-b${ativo ? " ativo" : ""}${className ? ` ${className}` : ""}`} style={estilo} aria-label={nome} title={nome} disabled={desligado}
+    <button type="button" className={`cad-b${ativo ? " ativo" : ""}${className ? ` ${className}` : ""}`} style={estilo} data-parte={parte} aria-label={nome} title={nome} disabled={desligado}
       aria-pressed={ativo === undefined ? undefined : ativo} aria-haspopup={balao ? "dialog" : undefined} aria-expanded={balao ? !!aberto : undefined}
       onMouseDown={(e) => e.preventDefault() /* não tira o cursor do texto em edição */} onClick={aoTocar}>
       {children ?? (desenho && <Nanquim desenho={desenho} className="cad-ic" />)}
@@ -60,8 +75,10 @@ export function BotaoCad({ desenho, nome, ativo, aberto, desligado, className, e
 
 /** O balão: abre encostado no botão tocado, dentro da tela do caderno. Esc ou tocar fora
  *  fecham, e tocar na folha já escreve (o balão não prende o toque). */
-export function Balao({ aberto, lado, rotulo, className, aoFechar, children }: {
+export function Balao({ aberto, lado, rotulo, className, evitar, aoFechar, children }: {
   aberto: BalaoAberto<string>; lado: LadoMargem; rotulo: string; className?: string; aoFechar: () => void; children: ReactNode;
+  /** O que o balão não pode cobrir, no lugar da margem ou do alto (o trecho escolhido, por exemplo). */
+  evitar?: () => { left: number; right: number; top: number; bottom: number } | null;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const [pos, setPos] = useState<{ x: number; y: number } | null>(null);
@@ -74,12 +91,17 @@ export function Balao({ aberto, lado, rotulo, className, aoFechar, children }: {
     const por = () => {
       const a = de.getBoundingClientRect(), c = caixa.getBoundingClientRect(), w = el.offsetWidth, h = el.offsetHeight, f = 10;
       // Encosta na beirada da margem (ou do alto), não em cima dela.
-      const m = de.closest(".cad-margem, .cad-alto")?.getBoundingClientRect() ?? a;
+      const m = evitar?.() ?? de.closest(".cad-margem, .cad-alto, .cad-tira")?.getBoundingClientRect() ?? a;
       let x = a.left - c.left + a.width / 2 - w / 2, y = a.top - c.top - f;
       if (lado === "esquerda") x = m.right - c.left + f;
       else if (lado === "direita") x = m.left - c.left - f - w;
-      else if (lado === "baixo") y = m.top - c.top - f - h;
-      else y = m.bottom - c.top + 2;
+      else {
+        const acima = m.top - c.top - f - h, abaixo = m.bottom - c.top + (evitar ? f : 2);
+        y = lado === "baixo" ? acima : abaixo;
+        // Sem lugar do lado pedido, vai para o outro (se lá couber).
+        if (evitar && lado === "baixo" && acima < 8 && abaixo + h <= c.height - 8) y = abaixo;
+        if (evitar && lado === "cima" && abaixo + h > c.height - 8 && acima >= 8) y = acima;
+      }
       x = Math.max(8, Math.min(x, c.width - w - 8));
       y = Math.max(8, Math.min(y, c.height - h - 8));
       setPos((p) => (p && Math.abs(p.x - x) < 0.5 && Math.abs(p.y - y) < 0.5 ? p : { x, y }));
@@ -105,7 +127,9 @@ export function Balao({ aberto, lado, rotulo, className, aoFechar, children }: {
   const pronto = pos !== null; // antes de ter lugar na tela, o balão não recebe foco
   useEffect(() => {
     const el = ref.current;
-    if (pronto && aberto.teclado) (el?.querySelector<HTMLElement>("[aria-checked=true], [aria-pressed=true]") ?? el?.querySelector<HTMLElement>("button, input, select, [tabindex]"))?.focus();
+    const campo = pronto ? el?.querySelector<HTMLElement>("[data-foco]") : null;
+    if (campo) campo.focus();
+    else if (pronto && aberto.teclado) (el?.querySelector<HTMLElement>("[aria-checked=true], [aria-pressed=true]") ?? el?.querySelector<HTMLElement>("button, input, select, [tabindex]"))?.focus();
     return () => { if (el?.contains(document.activeElement)) de.focus(); };
   }, [aberto.teclado, de, pronto]);
   return (
@@ -125,6 +149,15 @@ export function LinhaBalao({ desenho, nome, ajuda, ligado, desligado, aoTocar }:
       <span>{nome}{ajuda && <small>{ajuda}</small>}</span>
       {ligado && <span className="cad-linha-sim">{t.margem.ligado}</span>}
     </button>
+  );
+}
+
+/** Escolhas curtas numa linha só (espaço entre linhas, lado das ferramentas). */
+export function Fileira<T extends string | number>({ rotulo, valor, opcoes, aoMudar }: { rotulo: string; valor: T; opcoes: { valor: T; nome: ReactNode; dito?: string }[]; aoMudar: (v: T) => void }) {
+  return (
+    <div className="cad-fileira" role="radiogroup" aria-label={rotulo}>
+      {opcoes.map((o) => <button key={o.valor} type="button" role="radio" aria-checked={o.valor === valor} aria-label={o.dito} onMouseDown={(e) => e.preventDefault()} onClick={() => aoMudar(o.valor)}>{o.nome}</button>)}
+    </div>
   );
 }
 

@@ -123,9 +123,81 @@
 /* ---------- A formatação do texto: fixa no alto da página de texto, solta perto da caixa ---------- */
 .cad-tira { position: absolute; z-index: 5; }
 .cad-tira:not(.fixa, .solta) { display: none; }
-.cad-tira.fixa { position: absolute; inset: 0 0 auto; padding: 4px 12px; border-bottom: 1px solid var(--cad-fio); background: var(--cad-papel); }
-.cad-tira.solta { max-width: calc(100% - 12px); padding: 4px 8px; border: 1px solid var(--cor-borda); border-radius: 14px; background: var(--cor-superficie); }
+.cad-tira.fixa { position: absolute; inset: 0 0 auto; padding: 3px 12px; border-bottom: 1px solid var(--cad-fio); background: var(--cad-papel); }
+.cad-tira.solta { max-width: calc(100% - 12px); padding: 3px 6px; border: 1px solid var(--cor-borda); border-radius: 14px; background: var(--cor-superficie); }
+/* Uma linha só: no aperto, ela rola para o lado. */
+.cad-tira-linha { display: flex; align-items: center; gap: 1px; overflow-x: auto; scrollbar-width: none; }
+.cad-tira-linha::-webkit-scrollbar { display: none; }
+.cad-tira.fixa .cad-tira-linha { justify-content: safe center; }
+.cad-tira-linha .cad-b { width: 42px; height: 42px; }
+.cad-tira-linha .cad-b .cad-ic { width: 24px; height: 24px; }
+.cad-tira-linha .cad-b.ativo { background: color-mix(in srgb, var(--cor-texto) 9%, transparent); border-radius: 47% 53% 44% 56% / 55% 46% 54% 45%; }
+.cad-tira-fio { flex: none; width: 1px; height: 24px; margin: 0 5px; background: var(--cor-borda); }
+.cad-tira-a { font-family: var(--fonte-titulo); font-weight: 700; font-size: 0.98rem; white-space: nowrap; }
+.cad-tira-a.maior { font-size: 1.25rem; }
+.cad-tira-a small { font-size: 0.85rem; }
+.cad-tira-pronto { flex: none; min-height: 42px; padding: 0 12px; border: none; background: none; color: var(--cor-texto); font: inherit; font-weight: 700; cursor: pointer; }
+.cad-tira-pronto:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.cad-tira-pronto:focus-visible { outline: 2px solid var(--cor-foco); outline-offset: -2px; border-radius: 8px; }
 .cad-tira:has(.cad-tira-slot:empty) { display: none; }
+
+/* ---------- Os balões do texto ---------- */
+.cad-balao.de-texto { width: min(21.5rem, calc(100% - 16px)); }
+.cad-parte { display: flex; align-items: center; gap: 4px; margin: -8px 0 6px -10px; }
+.cad-parte h2 { margin: 0; }
+.cad-parte .cad-b .cad-ic { width: 22px; height: 22px; }
+/* Cada estilo aparece do jeito que fica no texto. */
+.cad-estilos { display: grid; }
+.cad-estilo { position: relative; min-height: 44px; padding: 5px 0 5px 14px; border: none; border-top: 1px solid var(--cor-borda); background: none; color: inherit; font: inherit; font-size: 1.02rem; line-height: 1.2; text-align: left; overflow-wrap: anywhere; cursor: pointer; }
+.cad-estilo:first-child { border-top: none; }
+.cad-estilo:hover { background: color-mix(in srgb, var(--cor-texto) 4%, transparent); }
+.cad-estilo[aria-pressed="true"]::before { content: ""; position: absolute; left: 0; top: 9px; bottom: 9px; width: 4px; background: currentColor; border-radius: 40% 60% 55% 45%; }
+.cad-estilo[data-estilo="titulo"] { font-family: var(--fonte-titulo); font-weight: 700; font-size: 1.5rem; }
+.cad-estilo[data-estilo="h1"] { font-family: var(--fonte-titulo); font-weight: 700; font-size: 1.28rem; }
+.cad-estilo[data-estilo="h2"] { font-family: var(--fonte-titulo); font-weight: 700; font-size: 1.12rem; }
+.cad-estilo:is([data-estilo="h3"], [data-estilo="h4"]) { font-weight: 700; }
+.cad-estilo[data-estilo="subtitulo"] { font-size: 1.15rem; color: var(--cor-texto-suave); }
+.cad-estilo[data-estilo="citacao"] { padding-left: 2.4rem; font-style: italic; }
+.cad-estilo:is([data-estilo="legenda"], [data-estilo="referencia"]) { font-size: 0.92rem; }
+.cad-fileira { display: flex; flex-wrap: wrap; gap: 2px; margin-inline: -6px; }
+.cad-fileira button { flex: 1 1 auto; min-width: 42px; min-height: 44px; padding: 0 9px; border: none; border-radius: 10px; background: none; color: var(--cor-texto-suave); font: inherit; white-space: nowrap; cursor: pointer; }
+.cad-fileira button:hover { color: var(--cor-texto); }
+.cad-fileira [aria-checked="true"], .cad-fileira [aria-pressed="true"] { background: var(--cor-superficie-alternativa); color: var(--cor-texto); font-weight: 700; }
+.cad-fileira.jeitos { margin-top: 6px; }
+.cad-fileira.jeitos button { display: grid; place-items: center; color: var(--cor-texto); font-size: 1.15rem; font-weight: 400; }
+.cad-fileira .cad-ic { width: 23px; height: 23px; }
+.cad-fileira.jeitos sup, .cad-fileira.jeitos sub { font-size: 0.7em; line-height: 0; }
+.cad-campo { display: grid; gap: 4px; margin-top: 12px; }
+.cad-campo > span { color: var(--cor-texto-suave); font-size: 0.94rem; }
+.cad-balao h2 + .cad-campo, .cad-parte + .cad-campo, .cad-procurar > .cad-campo:first-child { margin-top: 0; }
+.cad-balao :is(.fita-select, .entrada-texto) { box-sizing: border-box; width: 100%; max-width: none; min-height: 44px; padding: 0 10px; border: 1px solid var(--cor-borda-controle); border-radius: 10px; background: var(--cor-superficie); color: var(--cor-texto); font: inherit; font-size: 1rem; }
+.cad-tamanho { display: flex; align-items: center; gap: 4px; margin-top: 6px; }
+.cad-tamanho .fita-select { flex: 1; text-align: center; text-align-last: center; }
+.cad-procurar-acoes { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.cad-balao .fita-letra-amostra { background: none; color: inherit; }
+/* As partes do texto: os títulos, com o número da página. */
+.doc-partes .cad-linha { min-height: 44px; }
+.doc-partes .cad-linha > small { flex: none; font-variant-numeric: tabular-nums; }
+.doc-partes .cad-linha > span { overflow-wrap: anywhere; line-height: 1.25; }
+.doc-partes [data-nivel="0"] { font-family: var(--fonte-titulo); font-size: 1.1rem; }
+.doc-partes [data-nivel="2"] { padding-left: 16px; }
+.doc-partes [data-nivel="3"] { padding-left: 32px; }
+.doc-partes [data-nivel="4"] { padding-left: 46px; }
+
+/* A barrinha do trecho escolhido. Sem animação. */
+.menu-flutuante { z-index: 60; }
+.menu-flutuante .cad-sel-b[aria-pressed="true"] { background: color-mix(in srgb, var(--cor-texto) 10%, transparent); }
+/* Um balão que nasceu na barrinha fica por cima dela. */
+.cad-baloes-texto .cad-balao { z-index: 61; }
+
+/* ---------- O documento ---------- */
+.documento-area { position: relative; flex: 1; min-width: 0; min-height: 0; display: flex; }
+.documento-rolagem { flex: 1; min-width: 0; min-height: 0; overflow: auto; background: var(--cad-papel); scrollbar-width: thin; scrollbar-color: var(--cad-fio) transparent; }
+.documento-folhas { width: max-content; min-height: 100%; margin: 0 auto; }
+.documento-folhas.corridas { width: 100%; }
+/* As folhas inteiras: papel sobre um fundo um pouco mais escuro. */
+.em-folhas .documento-rolagem { background: color-mix(in srgb, var(--cor-texto) 9%, var(--cad-papel)); }
+.em-folhas .documento-folhas { padding: 24px 16px 40px; }
 
 /* ---------- Apresentar: só a página; os controles ficam apagados até a pessoa chegar perto ---------- */
 .caderno-tela.apresentando .caderno-rolagem { background: #000; }
@@ -147,6 +219,12 @@
   .cad-margem :is(.cad-b, .cad-tinta) { flex: 1 1 0; min-width: 0; max-width: 48px; }
   .cad-margem .cad-folga { display: none; }
   .cad-dica { flex-wrap: wrap; gap: 4px 16px; }
+  /* No celular, o balão do texto deixa ver um pedaço do que se escreve. */
+  .cad-balao.de-texto { width: calc(100% - 16px); max-width: none; max-height: 58%; }
+  .cad-tira.solta { padding-inline: 2px; }
+  .cad-tira-linha .cad-b { width: 39px; }
+  .cad-tira-fio { display: none; }
+  .cad-tira-pronto { padding: 0 9px; }
 }
 
 
