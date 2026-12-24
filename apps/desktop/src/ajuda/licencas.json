@@ -632,12 +632,6 @@
   },
   {
    "nome": "@xmldom/xmldom",
-   "versao": "0.7.13",
-   "licenca": "MIT",
-   "texto": 48
-  },
-  {
-   "nome": "@xmldom/xmldom",
    "versao": "0.8.15",
    "licenca": "MIT",
    "texto": 48
@@ -1088,7 +1082,7 @@
   },
   {
    "nome": "dompurify",
-   "versao": "3.4.17",
+   "versao": "3.5.2",
    "licenca": "(MPL-2.0 OR Apache-2.0)",
    "texto": 110
   },

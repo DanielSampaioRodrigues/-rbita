@@ -1,3 +1,7 @@
 packages:
   - apps/*
   - packages/*
+
+# epubjs pede uma versão antiga do leitor de XML, com falhas de segurança conhecidas.
+overrides:
+  "@xmldom/xmldom": "^0.8.15"
