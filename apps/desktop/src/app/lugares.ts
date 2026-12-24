@@ -1,8 +1,8 @@
 // O campo do alto guarda em vários lugares. O palpite usa só palavras (sem IA, sem internet)
 // e a pessoa vê e troca antes de guardar.
-import { somarDias } from "../agenda/datas";
 import { api, type TipoRegistroSaude } from "../api";
 import { porNaLista } from "../compras/lista";
+import { lerObra, obraNova } from "../lazer/listaObras";
 import { maiuscula, semAcento } from "../fichas";
 import type { SecaoMenu } from "../preferencias";
 import { textos } from "../textos/pt-BR";
@@ -10,7 +10,7 @@ import { lerCompromisso } from "./compromisso";
 
 const t = textos.guardar;
 
-export const LUGARES = ["ideias", "compras", "agenda", "saude"] as const;
+export const LUGARES = ["ideias", "compras", "agenda", "saude", "hobbies"] as const;
 export type LugarDeGuardar = (typeof LUGARES)[number];
 
 const COMPRAR = /^(preciso )?(comprar|compra) /;
@@ -23,6 +23,7 @@ export function palpite(texto: string, agora: Date, jaComprados: string[] = []):
   const q = semAcento(texto);
   if (q.length > 90) return "ideias";
   if (COMPRAR.test(q)) return "compras";
+  if (lerObra(texto) && !lerCompromisso(texto, agora)) return "hobbies";
   if (SONO.test(q) || (SINTOMA.test(q) && !lerCompromisso(texto, agora))) return "saude";
   if (lerCompromisso(texto, agora)) return "agenda";
   if (PRODUTOS.test(q) || jaComprados.includes(q)) return "compras";
@@ -41,8 +42,7 @@ export async function guardarEm(lugar: LugarDeGuardar, texto: string, agora = ne
   if (lugar === "agenda") {
     // Sem dia nem hora no texto, entra hoje, de dia inteiro, e o recado diz isso.
     const c = lerCompromisso(v, agora) ?? { titulo: maiuscula(v), inicio: new Date(agora.getFullYear(), agora.getMonth(), agora.getDate()), diaInteiro: true };
-    const fim = c.diaInteiro ? somarDias(c.inicio, 1) : new Date(c.inicio.getTime() + 3_600_000);
-    await api.salvarEvento({ id: "", titulo: c.titulo, inicio: c.inicio.getTime(), fim: fim.getTime(), diaInteiro: c.diaInteiro, repeticao: null, modelo: false, notas: "", excecoes: [], cor: null });
+    await api.salvarEvento({ id: "", titulo: c.titulo, inicio: c.inicio.getTime(), fim: c.diaInteiro ? null : c.inicio.getTime() + 3_600_000, diaInteiro: c.diaInteiro, repeticao: null, modelo: false, notas: "", excecoes: [], cor: null });
     const hora = c.diaInteiro ? null : `${String(c.inicio.getHours()).padStart(2, "0")}:${String(c.inicio.getMinutes()).padStart(2, "0")}`;
     return t.naAgenda(c.titulo, fmtDia.format(c.inicio), hora);
   }
@@ -50,6 +50,12 @@ export async function guardarEm(lugar: LugarDeGuardar, texto: string, agora = ne
     const tipo: TipoRegistroSaude = SONO.test(semAcento(v)) ? "sono" : "sintoma";
     await api.registrarSaude(tipo, null, v);
     return t.naSaude(tipo === "sono");
+  }
+  if (lugar === "hobbies") {
+    // Sem dizer o que é, entra como filme: dá para trocar com um toque na capa.
+    const o = lerObra(v) ?? { titulo: maiuscula(v), especie: "filme" as const, indicou: "" };
+    await api.salvarFicha(obraNova(o.especie, o.titulo, { indicou: o.indicou }));
+    return t.noLazer(o.titulo, textos.lazer.especies[o.especie]);
   }
   await api.criarIdeia(v);
   return textos.moldura.guardado;

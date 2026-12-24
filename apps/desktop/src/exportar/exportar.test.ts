@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { Evento, Gasto, Grupo, RegistroSaude } from "../api";
+import type { EspecieFicha, Evento, Ficha, Gasto, Grupo, RegistroSaude } from "../api";
 import { eventosParaICS, gastosParaCSV, montarJSON, paraCSV, paraMarkdown, registrosSaudeParaCSV } from "./exportar";
 
 const evento = (e: Partial<Evento>): Evento => ({
@@ -109,6 +109,26 @@ describe("exportar (puro)", () => {
     const md = paraMarkdown({ projetos: [projeto, { ...projeto, id: "p2", titulo: "Horta", pastas: [] }], pastasDeProjetos });
     expect(md).toContain("- **Livro** (ativo) · 0/0 tarefas · pastas: Produtos da editora, Casa\n");
     expect(md).toContain("- **Horta** (ativo) · 0/0 tarefas\n");
+  });
+
+  it("as fichas de compras, saúde, pets e lazer saem legíveis", () => {
+    const f = (tipo: EspecieFicha, titulo: string, dados: Record<string, unknown>, x: Partial<Ficha> = {}): Ficha => ({ id: titulo, tipo, titulo, notas: "", estado: "", paiId: null, criadoEm: 0, alteradoEm: 0, ...x, dados });
+    const md = paraMarkdown({ fichas: [
+      f("compra", "Leite", { secao: "Mercado" }, { estado: "pegar" }),
+      f("exame", "Hemograma", { data: "2027-01-08", hora: "07:30", preparo: "jejum" }, { estado: "marcado" }),
+      f("vacina", "Tétano", { tomada: "2021-02-10", data: "2031-02-10", hora: "" }),
+      f("ciclo", "Ciclo", { inicio: "2026-12-13", fim: "2026-12-17" }),
+      f("pet", "Mel", { especie: "gato", nasceu: "2022-06-10", cartao: { comida: "Ração\n60 g" } }),
+      f("pet_vem", "Colírio", { data: "2026-12-01", hora: "19:00", repete: "diaria" }, { paiId: "Mel" }),
+      f("pet_cuidado", "Vermífugo", { vezes: ["2026-10-11"] }, { paiId: "Mel" }),
+      f("obra", "Bacurau", { especie: "filme", quem: "", indicou: "Bia", parei: "", cor: 0 }, { estado: "quero" }),
+    ] });
+    for (const linha of [
+      "- **Leite** · Mercado", "- **Hemograma** · marcado · 08/01/2027, 07:30 · preparo: jejum", "- **Tétano** · tomada em 10/02/2021 · próxima dose em 10/02/2031",
+      "- começou em 13/12/2026, terminou em 17/12/2026", "- **Mel** · nasceu em 10/06/2022 · Ração / 60 g", "- **Colírio** · Mel · 01/12/2026, 19:00 · todo dia",
+      "- **Vermífugo** · Mel · feito em 11/10/2026", "- **Bacurau** · filme · quero conhecer · indicação de Bia",
+    ]) expect(md).toContain(`${linha}\n`);
+    expect(paraMarkdown({ fichas: [] })).not.toContain("## Pets");
   });
 
   it("JSON empacota com versão e data", () => {

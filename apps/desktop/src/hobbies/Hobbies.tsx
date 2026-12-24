@@ -34,11 +34,11 @@ function tipoDoAnexo(anexo: Anexo): TipoCartao {
   return EXT_AUDIO.includes(ext) ? "audio" : "arquivo";
 }
 
-export function PaginaHobbies() {
+/** Aba "Interesses" do Lazer: os hobbies e hiperfocos, cada um com o seu quadro livre. */
+export function Interesses({ aoAbrir }: { aoAbrir: (h: Hobby) => void }) {
   const [hobbies, setHobbies] = useState<Hobby[]>([]);
   const [editando, setEditando] = useState<Hobby | null>(null);
   const [excluindo, setExcluindo] = useState<Hobby | null>(null);
-  const [aberto, setAberto] = useState<Hobby | null>(null);
   const [erro, setErro] = useState<string | null>(null);
   const mudancas = useMudancas();
 
@@ -53,20 +53,11 @@ export function PaginaHobbies() {
     avisarMudanca();
   };
 
-  const abertoAtual = aberto ? hobbies.find((h) => h.id === aberto.id) ?? aberto : null;
-  if (abertoAtual) return <QuadroHobby hobby={abertoAtual} aoFechar={() => setAberto(null)} />;
-
   return (
-    <div className="pagina hobbies-pagina">
-      <header className="cabeca">
-        <div>
-          <h1>{t.titulo}</h1>
-          <p className="pagina-intro">{t.intro}</p>
-        </div>
-        <Button className="botao principal" onPress={() => setEditando({ id: "", nome: "", notas: "", criadoEm: 0 })}>
-          <Plus aria-hidden="true" size="1.1em" /> {t.adicionar}
-        </Button>
-      </header>
+    <div className="hobbies-pagina">
+      <div className="botoes">
+        <Button className="botao principal" onPress={() => setEditando({ id: "", nome: "", notas: "", criadoEm: 0 })}>{t.adicionar}</Button>
+      </div>
 
       <section className="bloco" aria-label={t.titulo}>
         {hobbies.length === 0 ? (
@@ -74,7 +65,7 @@ export function PaginaHobbies() {
         ) : (
           hobbies.map((h) => (
             <div key={h.id} className="linha dupla hobbies-linha" role="group" aria-labelledby={`hobby-${h.id}`}>
-              <Button className="abre" onPress={() => setAberto(h)} aria-label={`${t.abrirQuadro}: ${h.nome}`}>
+              <Button className="abre" onPress={() => aoAbrir(h)} aria-label={`${t.abrirQuadro}: ${h.nome}`}>
                 <Astro secao="hobbies" />
                 <span className="linha-txt">
                   <strong id={`hobby-${h.id}`}>{h.nome}</strong>
@@ -181,7 +172,7 @@ interface AcoesQuadro {
 }
 
 /** O quadro livre de um hobby: cartões soltos que a pessoa arrasta e organiza. */
-function QuadroHobby({ hobby, aoFechar }: { hobby: Hobby; aoFechar: () => void }) {
+export function QuadroHobby({ hobby, aoFechar }: { hobby: Hobby; aoFechar: () => void }) {
   const hobbyId = hobby.id;
   const [cartoes, setCartoes] = useState<CartaoQuadro[]>([]);
   const [erro, setErro] = useState<string | null>(null);
@@ -558,7 +549,7 @@ function QuadroHobby({ hobby, aoFechar }: { hobby: Hobby; aoFechar: () => void }
     <div className="quadro-hobby">
       <div className="leitor-barra">
         <Button className="botao-icone" onPress={aoFechar} aria-label={tq.voltar}><ChevronLeft aria-hidden="true" size="1.2em" /></Button>
-        <strong className="leitor-titulo quebra"><Sparkles aria-hidden="true" size="1em" /> {hobby.nome}</strong>
+        <strong className="leitor-titulo quebra"><Astro secao="hobbies" /> {hobby.nome}</strong>
         <div className="leitor-controles">
           <Button className="botao pequeno com-icone" onPress={() => void comOcupado(() => criarCartao("texto", {}))} isDisabled={ocupado}><StickyNote aria-hidden="true" size="1em" /> {tq.adicionarTexto}</Button>
           <Button className="botao pequeno com-icone" onPress={() => void adicionarArquivo(false)} isDisabled={ocupado}><FileText aria-hidden="true" size="1em" /> {tq.adicionarArquivo}</Button>

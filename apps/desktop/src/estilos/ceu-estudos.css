@@ -181,3 +181,24 @@
 /* Cartão de texto em edição: cresce para caber a barra de formatar e o botão de salvar. */
 .quadro-cartao-livre:has(.quadro-texto-editor) { min-width: min(24rem, 88vw); height: auto !important; min-height: 14rem; z-index: 5; }
 .quadro-cartao-livre:has(.quadro-texto-editor) .quadro-cartao-corpo { overflow: visible; }
+
+/* ---------- Lazer: as capas ---------- */
+.lazer-topo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.8rem 2rem; }
+.lazer-topo > .botoes:only-child { margin-left: 0; }
+.capas { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(10.25rem, 1fr)); gap: 2.1rem 1.75rem; align-items: end; }
+/* Capa numa faixa e legenda na outra: as capas ficam no mesmo chão mesmo com legenda de três linhas. */
+.capa { display: grid; grid-row: span 2; grid-template-rows: subgrid; row-gap: 0.6rem; }
+.capa > button { display: grid; grid-row: 1 / -1; grid-template-rows: subgrid; row-gap: 0.6rem; width: 100%; padding: 0; border: none; background: none; color: var(--cor-texto); font: inherit; text-align: left; cursor: pointer; }
+.capa-arte { align-self: end; display: flex; flex-direction: column; justify-content: space-between; gap: 0.6rem; aspect-ratio: 2 / 3; padding: 1rem 0.95rem; border-radius: 2px; color: #fff; overflow: hidden; }
+.capa-arte.disco { aspect-ratio: 1; }
+.capa-arte b { font-family: var(--fonte-titulo); font-weight: 700; font-size: 1.75rem; line-height: 1; letter-spacing: -0.01em; overflow-wrap: anywhere; hyphens: auto; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 6; overflow: hidden; }
+.capa-arte.disco b { -webkit-line-clamp: 3; }
+.capa-arte span { font-size: 0.88rem; }
+.capa small { align-self: start; min-height: 2.8em; color: var(--cor-texto-suave); font-size: 0.95rem; line-height: 1.4; }
+.capa.vez .capa-arte { outline: 3px solid var(--cor-texto); outline-offset: 5px; }
+.capa > button:hover small { color: var(--cor-texto); }
+.capa-cores { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.capa-cor { width: 2.75rem; height: 2.75rem; padding: 0; border: none; border-radius: 3px; cursor: pointer; }
+.capa-cor[aria-pressed="true"] { outline: 3px solid var(--cor-texto); outline-offset: 3px; }
+:root[data-baixo-estimulo="true"] .capa-arte { filter: saturate(0.35); }
+@media (max-width: 600px) { .capas { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.7rem 1.25rem; } .lazer-topo .botoes { flex-wrap: nowrap; } .lazer-topo .botao { padding-inline: 0.95rem; } .capa-arte b { font-size: 1.5rem; } }

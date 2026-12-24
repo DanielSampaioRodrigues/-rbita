@@ -22,9 +22,10 @@ export async function porNaAgenda(eventoId: string | null | undefined, c: { titu
   const dia = deChave(c.data);
   const [h, m] = c.hora.split(":").map(Number);
   const inicio = c.hora ? new Date(dia.getFullYear(), dia.getMonth(), dia.getDate(), h, m) : dia;
-  const fim = c.hora ? new Date(inicio.getTime() + (c.minutos ?? 60) * 60_000) : somarDias(dia, 1);
+  // Dia inteiro não leva fim, como no resto da Agenda (com fim, apareceria também no dia seguinte).
+  const fim = c.hora ? inicio.getTime() + (c.minutos ?? 60) * 60_000 : null;
   const evento: Evento = {
-    id: antigo?.id ?? "", titulo: c.titulo, inicio: inicio.getTime(), fim: fim.getTime(), diaInteiro: !c.hora,
+    id: antigo?.id ?? "", titulo: c.titulo, inicio: inicio.getTime(), fim, diaInteiro: !c.hora,
     repeticao: c.todoDia ? { frequencia: "diaria", dias: [], ate: null } : null, modelo: false, notas: c.notas, excecoes: antigo?.excecoes ?? [], cor: antigo?.cor ?? null,
   };
   return (await api.salvarEvento(evento)).id;

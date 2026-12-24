@@ -46,8 +46,8 @@ export function useCoisas(ativo: boolean): Coisa[] {
     const quieto = <T,>(p: Promise<T[]>) => p.catch(() => [] as T[]);
     void Promise.all([
       quieto(api.listarProjetos()), quieto(api.listarCadernos()), quieto(api.listarLivros()), quieto(api.listarIdeias()),
-      quieto(api.listarFichas("pet")), quieto(api.listarFichas("exame")), quieto(api.listarFichas("obra")),
-    ]).then(([projetos, cadernos, livros, ideias, pets, exames, obras]) => {
+      quieto(api.listarFichas("pet")), quieto(api.listarFichas("exame")), quieto(api.listarFichas("obra")), quieto(api.listarHobbies()),
+    ]).then(([projetos, cadernos, livros, ideias, pets, exames, obras, hobbies]) => {
       if (!vivo) return;
       setCoisas([
         ...projetos.map((p): Coisa => ({ id: `p${p.id}`, nome: p.titulo, tipo: t.tipos.projeto, secao: "projetos", projeto: p.id })),
@@ -55,7 +55,8 @@ export function useCoisas(ativo: boolean): Coisa[] {
         ...livros.map((l): Coisa => ({ id: `l${l.id}`, nome: l.titulo, tipo: t.tipos.livro, secao: "leitura", antes: () => pedirAbrir("livro", l.id) })),
         ...pets.map((p): Coisa => ({ id: `b${p.id}`, nome: p.titulo, tipo: t.tipos.pet, secao: "pets", antes: () => pedirAbrir("pet", p.id) })),
         ...exames.map((e): Coisa => ({ id: `e${e.id}`, nome: e.titulo, tipo: t.tipos.exame, secao: "saude", antes: () => pedirAbrir("abaSaude", "exames") })),
-        ...obras.map((o): Coisa => ({ id: `o${o.id}`, nome: o.titulo, tipo: t.tipos.obra, secao: "hobbies", antes: () => pedirAbrir("abaLazer", "obras") })),
+        ...obras.map((o): Coisa => ({ id: `o${o.id}`, nome: o.titulo, tipo: t.tipos.obra, secao: "hobbies", antes: () => pedirAbrir("obra", o.id) })),
+        ...hobbies.map((h): Coisa => ({ id: `h${h.id}`, nome: h.nome, tipo: t.tipos.interesse, secao: "hobbies", antes: () => pedirAbrir("hobby", h.id) })),
         ...ideias.map((i): Coisa => ({ id: `i${i.id}`, nome: i.texto, tipo: t.tipos.ideia, secao: "ideias" })),
       ]);
     });

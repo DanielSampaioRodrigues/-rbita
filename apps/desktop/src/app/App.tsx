@@ -25,7 +25,7 @@ import { JanelaPlanoDeCrise } from "../saude/PlanoDeCrise";
 import { PaginaCuidado } from "../cuidado/Cuidado";
 import { PaginaEstudos } from "../academico/Estudos";
 import { PaginaDinheiro } from "../dinheiro/Dinheiro";
-import { PaginaHobbies } from "../hobbies/Hobbies";
+import { PaginaLazer } from "../lazer/Lazer";
 import { PaginaOrganizacao } from "../organizacao/Organizacao";
 import { PaginaCaderno } from "../caderno/Caderno";
 import { ProvedorImersivo } from "./Imersivo";
@@ -223,7 +223,7 @@ export function App() {
     else if (secao === "dinheiro") pagina = <PaginaDinheiro />;
     else if (secao === "compras") pagina = <PaginaCompras />;
     else if (secao === "pets") pagina = <PaginaPets />;
-    else if (secao === "hobbies") pagina = <PaginaHobbies />;
+    else if (secao === "hobbies") pagina = <PaginaLazer />;
     else if (secao === "leitura") pagina = <PaginaLeitura />;
     else if (secao === "caderno") pagina = <PaginaCaderno />;
     else if (secao === "aparencia") pagina = <Aparencia />;

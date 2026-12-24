@@ -2,7 +2,7 @@
 // Tudo puro (sem DOM, sem relógio além do que entra por parâmetro), para testar.
 
 import type {
-  Atividade, Aula, Conta, Desejo, Evento, Gasto, Grupo, Hobby, Ideia, Livro,
+  Atividade, Aula, Conta, Desejo, EspecieFicha, Evento, Ficha, Gasto, Grupo, Hobby, Ideia, Livro,
   Materia, Meta, PastaProjeto, PlanoSaude, Profissional, Projeto, Quadro, RegistroSaude, Remedio,
 } from "../api";
 import { formatarMoeda } from "../dinheiro/moeda";
@@ -157,6 +157,8 @@ export interface DadosResumo {
   hobbies?: Hobby[];
   quadros?: Quadro[];
   livros?: Livro[];
+  /** Compras, exames, vacinas, ciclo, pets e obras (ver `fichas.ts`). */
+  fichas?: Ficha[];
 }
 
 const DIAS_SEMANA = ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"];
@@ -174,6 +176,33 @@ function dataBR(iso: string): string {
 function secao<T>(titulo: string, itens: T[] | undefined, linha: (x: T) => string): string {
   if (!itens || itens.length === 0) return "";
   return `## ${titulo}\n\n${itens.map((x) => `- ${linha(x)}`).join("\n")}\n`;
+}
+
+/** As fichas em linhas. Os nomes dos campos de `dados` são os de cada espaço (compras, saude, pets, lazer). */
+function secoesDasFichas(fichas: Ficha[]): string[] {
+  const de = (tipo: EspecieFicha) => fichas.filter((f) => f.tipo === tipo);
+  const campo = (f: Ficha, c: string) => (typeof f.dados[c] === "string" ? (f.dados[c] as string).trim() : "");
+  const quando = (f: Ficha) => [dataBR(campo(f, "data")), campo(f, "hora")].filter(Boolean).join(", ");
+  const juntar = (nome: string, ...x: (string | false)[]) => `**${nome}**${x.filter(Boolean).map((y) => ` · ${y}`).join("")}`;
+  const notas = (f: Ficha) => f.notas.trim().replace(/\s*\n\s*/g, " / ");
+  const pet = new Map(de("pet").map((p) => [p.id, p.titulo]));
+  const doPet = (f: Ficha) => pet.get(f.paiId ?? "") ?? "";
+  const EXAME: Record<string, string> = { marcado: "marcado", esperando: "esperando resultado", pronto: "com o resultado" };
+  const OBRA: Record<string, string> = { quero: "quero conhecer", indo: "no meio", feito: "já conheci", gostei: "gostei", favorito: "favorito" };
+  const ESPECIE: Record<string, string> = { filme: "filme", serie: "série", disco: "disco", livro: "livro" };
+  return [
+    secao("Compras", de("compra"), (f) => juntar(f.titulo, campo(f, "secao"), f.estado === "peguei" && "já peguei", notas(f))),
+    secao("Exames", de("exame"), (f) => juntar(f.titulo, EXAME[f.estado] ?? "", quando(f), campo(f, "preparo") && `preparo: ${campo(f, "preparo")}`, notas(f))),
+    secao("Vacinas", de("vacina"), (f) => juntar(f.titulo, campo(f, "tomada") && `tomada em ${dataBR(campo(f, "tomada"))}`, quando(f) && `próxima dose em ${quando(f)}`, notas(f))),
+    secao("Ciclo menstrual", de("ciclo"), (f) => `começou em ${dataBR(campo(f, "inicio"))}${campo(f, "fim") ? `, terminou em ${dataBR(campo(f, "fim"))}` : ""}`),
+    secao("Pets", de("pet"), (f) => {
+      const cartao = (f.dados.cartao ?? {}) as Record<string, string>;
+      return juntar(f.titulo, campo(f, "nasceu") && `nasceu em ${dataBR(campo(f, "nasceu"))}`, ...Object.values(cartao).map((v) => v.trim().replace(/\s*\n\s*/g, " / ")));
+    }),
+    secao("Vacinas, consultas e remédios dos pets", de("pet_vem"), (f) => juntar(f.titulo, doPet(f), quando(f), campo(f, "repete") === "diaria" && "todo dia", f.estado === "feito" && "já foi", notas(f))),
+    secao("Cuidados dos pets", de("pet_cuidado"), (f) => { const vezes = (f.dados.vezes ?? []) as string[]; return juntar(f.titulo, doPet(f), !!vezes.length && `feito em ${vezes.map(dataBR).join(", ")}`); }),
+    secao("Filmes, séries, discos e livros", de("obra"), (f) => juntar(f.titulo, ESPECIE[campo(f, "especie")] ?? "", OBRA[f.estado] ?? "", campo(f, "quem"), campo(f, "indicou") && `indicação de ${campo(f, "indicou")}`, campo(f, "parei") && `parei em: ${campo(f, "parei")}`, notas(f))),
+  ];
 }
 
 /**
@@ -202,9 +231,10 @@ export function paraMarkdown(dados: DadosResumo, agora = Date.now()): string {
     secao("Contas que se repetem", dados.contas, (c) => `**${c.nome}** — ${formatarMoeda(c.centavos)} · vence dia ${c.diaVencimento}`),
     secao("Metas de reserva", dados.metas, (m) => `**${m.nome}** — ${formatarMoeda(m.guardadoCentavos)} de ${formatarMoeda(m.alvoCentavos)}`),
     secao("Lista de espera", dados.desejos, (d) => `**${d.nome}**${d.centavos ? ` — ${formatarMoeda(d.centavos)}` : ""} (${d.estado})`),
-    secao("Hobbies e interesses", dados.hobbies, (h) => `**${h.nome}**${h.notas ? ` — ${h.notas}` : ""}`),
+    secao("Interesses", dados.hobbies, (h) => `**${h.nome}**${h.notas ? ` — ${h.notas}` : ""}`),
     secao("Minha organização", dados.quadros, (q) => `**${q.nome}** (${q.estilo})`),
     secao("Leitura", dados.livros, (l) => `**${l.titulo}**${l.autor ? ` — ${l.autor}` : ""} (${l.status})`),
+    ...secoesDasFichas(dados.fichas ?? []),
   ];
   return partes.filter(Boolean).join("\n") + "\n";
 }

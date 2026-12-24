@@ -203,7 +203,13 @@ Serve do ensino fundamental e médio à faculdade e à pós. O vocabulário e as
 
 *12/11/2026: as conexões com a Agenda e o Foco, o agendamento para trás ("comece em"), o trabalho como projeto, o estudo leve na baixa energia e as tarefas do Classroom nas matérias já existem (ver a lista de mudanças, "Estudos ligado à Agenda, ao Foco e ao Classroom"). A matéria já reúne os cadernos e as leituras ligados a ela; falta marcar grifos e páginas soltas.*
 
-### 8. Hobbies e interesses
+### 8. Lazer (antes, "Hobbies e interesses")
+
+Desde a 0.58.0 (Dan, 24/12/2026) o espaço se chama **Lazer** e tem duas abas. Por dentro, a chave continua `hobbies`: a barra, os escondidos e tudo o que já estava guardado seguem valendo. Quem já tinha interesses e ainda não usou as capas abre direto neles.
+
+- **Ver, ouvir e ler** (`src/lazer/`): filmes, séries, discos e livros como **capas feitas só de letra e cor**, sem buscar imagem na internet. Cada obra tem como está (quero, no meio com "onde parei", já conheci, gostei, favorito), quem indicou e anotações. Filtros por tipo e Favoritos; **"Escolhe um para mim"** sorteia entre o que a pessoa quer conhecer. Livro pode ir para a Leitura com um toque. O campo do alto entende "assistir Bacurau, indicação da Bia".
+- **Interesses**: os hobbies e hiperfocos de sempre, com o quadro livre.
+
 
 - Arquivo de interesses e hiperfocos, com notas, imagens e links.
 - Cada interesse abre num **quadro livre** com cartões soltos (texto, arquivo, imagem, link, áudio) que a pessoa arrasta, e uma **camada de desenho à mão** sobre o quadro todo (modo quadro branco: caneta com cores e espessura, borracha que apaga por partes, desfazer, limpar), reaproveitando o motor de traços do caderno.

@@ -42,6 +42,9 @@ describe("palpite de onde guardar", () => {
     expect(p("dentista sexta 10h")).toBe("agenda");
     expect(p("dor de cabeça forte")).toBe("saude");
     expect(p("dormi 5h")).toBe("saude");
+    expect(p("assistir Bacurau, indicação da Bia")).toBe("hobbies");
+    expect(p("filme Aquarius")).toBe("hobbies");
+    expect(p("ver o filme com a Bia sábado 20h")).toBe("agenda");
     expect(p("capa azul com um farol")).toBe("ideias");
   });
   it("aprende com o que já foi comprado e deixa texto comprido em Ideias", () => {
@@ -50,12 +53,14 @@ describe("palpite de onde guardar", () => {
     expect(p("amanhã eu queria começar a pensar com calma em como organizar as fotos da viagem, uma pasta por cidade")).toBe("ideias");
   });
   it("lugar escondido não é oferecido, mas Ideias sempre é", () => {
-    expect(lugaresVisiveis(["compras", "ideias"])).toEqual(["ideias", "agenda", "saude"]);
+    expect(lugaresVisiveis(["compras", "ideias"])).toEqual(["ideias", "agenda", "saude", "hobbies"]);
   });
   it("guarda no lugar certo e diz onde ficou", async () => {
     expect(await guardarEm("agenda", "dentista amanhã às 15h", AGORA)).toContain("sexta-feira, 25 de dezembro, às 15:00");
     const de = new Date(2026, 11, 25).getTime();
     expect((await api.listarEventos(de, de + 86_400_000)).some((e) => e.titulo === "Dentista" && !e.diaInteiro)).toBe(true);
+    expect(await guardarEm("hobbies", "disco Transa")).toContain("Transa");
+    expect((await api.listarFichas<{ especie: string }>("obra")).find((o) => o.titulo === "Transa")?.dados.especie).toBe("disco");
     await guardarEm("saude", "dormi mal");
     expect((await api.listarRegistrosSaude(0, Date.now() + 1000)).some((r) => r.tipo === "sono" && r.nota === "dormi mal")).toBe(true);
     await guardarEm("compras", "comprar leite");

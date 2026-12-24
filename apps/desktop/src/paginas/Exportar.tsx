@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Button } from "react-aria-components";
-import { api, escolherOndeExportar } from "../api";
+import { api, escolherOndeExportar, type EspecieFicha, type Ficha } from "../api";
 import { Aviso } from "../componentes/Campo";
 import { CalendarDays, Download, FileText, Wallet } from "../icones";
 import { eventosParaICS, gastosParaCSV, montarJSON, paraMarkdown, registrosSaudeParaCSV } from "../exportar/exportar";
@@ -8,6 +8,7 @@ import { textos } from "../textos/pt-BR";
 import { lerValoresParaExportar } from "../valores";
 
 const t = textos.exportar;
+const ESPECIES_DE_FICHA: EspecieFicha[] = ["compra", "exame", "vacina", "ciclo", "pet", "pet_vem", "pet_cuidado", "obra"];
 const hoje = () => new Date().toISOString().slice(0, 10);
 const INICIO = 0;
 const FIM = Date.now() + 10 * 365 * 86_400_000; // bem à frente, para pegar tudo
@@ -65,11 +66,12 @@ export function Exportar() {
       api.listarHobbies().catch(vazio), api.listarQuadros().catch(vazio), api.listarLivros().catch(vazio),
       api.listarGruposLivro().catch(vazio), api.listarRegistrosSaude(INICIO, FIM).catch(vazio),
     ]);
+    const fichas = (await Promise.all(ESPECIES_DE_FICHA.map((e) => api.listarFichas(e).catch(vazio)))).flat() as Ficha[];
     const pastasDeProjetos = await api.listarPastasProjeto().catch(vazio);
     // Cofre de valores: personalização das rotinas, focos salvos, energia, estante, estudos.
     const valores = await lerValoresParaExportar().catch(() => ({}));
     return {
-      valores,
+      valores, fichas,
       ideias, projetos, pastasDeProjetos, rotinas, agenda, remedios, planosDeSaude, profissionais, materias, atividades, aulas,
       gruposDeGasto, gastos, contas, desejos, metas, hobbies, quadros, livros, gruposDeLivro, registrosDeSaude,
     };
