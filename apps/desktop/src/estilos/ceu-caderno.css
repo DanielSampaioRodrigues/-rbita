@@ -6,6 +6,10 @@
 /* ---------- A tela: alto, margem e folha ---------- */
 .caderno-tela, .documento-tela { --cad-papel: var(--cor-fundo); --cad-fio: color-mix(in srgb, var(--cor-texto) 15%, var(--cad-papel)); position: relative; display: flex; flex-direction: column; height: 100%; background: var(--cad-papel); }
 .moldura.imersivo:has(.caderno-tela, .documento-tela) .imersivo-menu { display: none; }
+/* Um aviso no alto (compromisso chegando) divide a tela com o caderno, sem empurrar o pé para fora. */
+.moldura.imersivo .conteudo:has(> .caderno-tela, > .documento-tela) { display: flex; flex-direction: column; }
+.conteudo > .caderno-tela, .conteudo > .documento-tela { flex: 1 1 0; min-height: 0; }
+.moldura.imersivo .conteudo > .aviso-transicao { flex: none; margin-bottom: var(--espaco-3); }
 .cad-alto { flex: none; display: flex; align-items: center; gap: 6px; height: 54px; padding-right: 12px; background: var(--cad-papel); }
 .cad-voltar { margin: 0 13px; }
 .cad-ic { width: 27px; height: 27px; display: block; overflow: visible; }

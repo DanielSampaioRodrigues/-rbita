@@ -77,6 +77,8 @@
 /* ---------- Avisos no alto (transição de compromisso, versão nova) ---------- */
 .aviso-transicao { margin: var(--espaco-3) var(--espaco-5) 0; padding: var(--espaco-2) var(--espaco-2) var(--espaco-2) var(--espaco-4); border: none; border-radius: var(--canto-grande); background: var(--cor-superficie-alternativa); box-shadow: none; color: var(--cor-texto); }
 .aviso-transicao .botao { min-height: 2.5rem; }
+/* Com um caderno aberto, a versão nova espera: o aviso volta ao sair dele. */
+.moldura.imersivo .aviso-atualizacao { display: none; }
 @media (max-width: 700px) {
   .aviso-transicao { flex-wrap: wrap; margin-inline: var(--espaco-3); padding: var(--espaco-3); border-radius: var(--canto-grande); }
   .aviso-transicao p { flex: 1 1 60%; }

@@ -263,7 +263,7 @@ export function App() {
                 navegacao={{ podeVoltar: historico.posicao > 0, podeAvancar: historico.posicao < historico.lugares.length - 1, voltar, avancar }}>
                 <AvisosDeTransicao config={prefs.avisos} aberto={aberto} />
                 <AvisoAtualizacao />
-                <InstalarCartao />
+                <InstalarCartao aqui={secao === "inicio" && !telaExtra} />
                 <Fragment key={vezAberta}>{pagina}</Fragment>
               </Moldura>
             )}

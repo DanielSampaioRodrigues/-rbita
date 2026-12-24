@@ -51,14 +51,15 @@ function deveMostrar(): boolean {
   return true;
 }
 
-export function InstalarCartao() {
+/** `aqui`: só no Hoje. Nas outras telas (e com um caderno aberto) ele não ocupa lugar. */
+export function InstalarCartao({ aqui }: { aqui: boolean }) {
   const [visivel, setVisivel] = useState(false);
   useEffect(() => {
     if (!deveMostrar()) return;
     setVisivel(true);
     try { sessionStorage.setItem(CHAVE_VISITA, "1"); } catch { /* ignora */ }
   }, []);
-  if (!visivel) return null;
+  if (!visivel || !aqui) return null;
 
   const fechar = (valor: string) => {
     try { localStorage.setItem(CHAVE, valor); } catch { /* ignora */ }
