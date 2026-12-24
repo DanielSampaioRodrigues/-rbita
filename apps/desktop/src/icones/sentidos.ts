@@ -51,6 +51,7 @@ export const SENTIDOS: Record<NomeIcone, string> = {
   ImagePlus: "moldura de imagem com montanha e sinal de mais no canto",
   Italic: "letra I inclinada para a direita",
   Keyboard: "teclado retangular com fileiras de teclas pequenas e barra de espaço",
+  Ajuda: "ponto de interrogação dentro de um círculo, sinal de ajuda",
   Laptop: "tela retangular sobre base achatada de notebook",
   LayoutGrid: "quatro quadrados iguais em grade 2 por 2",
   Lightbulb: "lâmpada redonda com base de rosca e riscos de luz",

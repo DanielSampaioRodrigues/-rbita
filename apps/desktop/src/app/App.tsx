@@ -3,7 +3,7 @@ import { pararAula } from "../caderno/aula/gravador";
 import { pedirAbrir } from "./abrirDepois";
 import { avisarMudanca } from "../dados";
 import { listen } from "@tauri-apps/api/event";
-import { Fragment, useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Paleta } from "./Paleta";
 import { recarregarRecursos } from "../ditado/recursos";
 import { BloqueioAutomatico } from "./BloqueioAutomatico";
@@ -50,11 +50,15 @@ import { JanelaAtalhos } from "./JanelaAtalhos";
 import { AvisoGuardar } from "./AvisoGuardar";
 import { InstalarCartao } from "./InstalarCartao";
 import { Mais } from "./Mais";
+import { Rede } from "./Rede";
+import { Ajuda } from "../ajuda/Ajuda";
 import { Moldura, type Lugar, type Secao } from "./Moldura";
 import { ProvedorRecado } from "./Recado";
 import { ProvedorAtualizacao } from "../atualizacao/atualizacao";
 import { AvisoAtualizacao } from "../atualizacao/TelasAtualizacao";
 import { ProvedorSincronia } from "../sincronia/ProvedorSincronia";
+
+const tp = textos.rede.partes;
 
 export function App() {
   const { prefs, mudar } = usePreferencias();
@@ -111,6 +115,8 @@ export function App() {
   const abrirCoisa = useCallback((c: Coisa) => { c.antes?.(); if (c.antes) setVezAberta((v) => v + 1); if (c.projeto) abrirProjeto(c.projeto); else irPara(c.secao); }, [abrirProjeto, irPara]);
   // "Tudo" (todos os espaços) é uma tela à parte, fora da lista de espaços.
   const irParaMais = useCallback(() => navegar({ secao: "inicio", projeto: null, tela: "mais" }), [navegar]);
+  const irParaAjuda = useCallback(() => navegar({ secao: "inicio", projeto: null, tela: "ajuda" }), [navegar]);
+  const contarProblema = useCallback(() => { mudar({ baixaEnergia: false }); pedirAbrir("abaAjuda", "problema"); irParaAjuda(); }, [mudar, irParaAjuda]);
   const voltar = useCallback(() => setHistorico((h) => ({ ...h, posicao: Math.max(0, h.posicao - 1) })), []);
   const avancar = useCallback(() => setHistorico((h) => ({ ...h, posicao: Math.min(h.lugares.length - 1, h.posicao + 1) })), []);
 
@@ -237,7 +243,9 @@ export function App() {
     else if (secao === "aparencia") pagina = <Aparencia />;
     else if (secao === "ajustes") pagina = <Ajustes modo={situacao.modo} temSenha={situacao.temSenha} aoMudarSeguranca={atualizar} aoRestaurar={aoAbrir} />;
     else if (telaExtra === "mais")
-      pagina = <Mais aoIr={irPara} aoVerAtalhos={() => setAtalhosAbertos(true)} aoBloquear={() => void bloquear()} />;
+      pagina = <Mais aoIr={irPara} aoVerAtalhos={() => setAtalhosAbertos(true)} aoBloquear={() => void bloquear()} aoAjuda={irParaAjuda} />;
+    else if (telaExtra === "ajuda")
+      pagina = <Ajuda aoIr={irPara} aoTudo={irParaMais} aoVerAtalhos={() => setAtalhosAbertos(true)} aoPlanoDeCrise={() => setPlanoCrise(true)} />;
     else pagina = <Hoje aoAbrirProjeto={abrirProjeto} aoIr={irPara} aoLigarBaixa={() => mudar({ baixaEnergia: true })} />;
     tela = (
       <ProvedorAtualizacao procurarAoAbrir={prefs.procurarAtualizacao}>
@@ -245,13 +253,15 @@ export function App() {
         <ProvedorLimite>
           <ProvedorFoco>
            <ProvedorImersivo>
-            <BloqueioAutomatico minutos={prefs.bloqueioAuto} aoBloquear={bloquear} />
-            <LembretesRemedio aberto={aberto} />
-            <LembreteCorpo aberto={aberto} />
+            <Rede tipo="parte" onde={tp.bloqueio}><BloqueioAutomatico minutos={prefs.bloqueioAuto} aoBloquear={bloquear} /></Rede>
+            <Rede tipo="parte" onde={tp.remedios}><LembretesRemedio aberto={aberto} /></Rede>
+            <Rede tipo="parte" onde={tp.corpo}><LembreteCorpo aberto={aberto} /></Rede>
             {prefs.baixaEnergia ? (
               <>
-                <AvisosDeTransicao config={prefs.avisos} aberto={aberto} />
-                <BaixaEnergia aoSair={() => mudar({ baixaEnergia: false })} aoCapturar={pedirCaptura} />
+                <Rede tipo="parte" onde={tp.avisos}><AvisosDeTransicao config={prefs.avisos} aberto={aberto} /></Rede>
+                <Rede tipo="tela" onde={textos.baixaEnergia.titulo} aoHoje={() => { mudar({ baixaEnergia: false }); irPara("inicio"); }} aoContar={contarProblema}>
+                  <BaixaEnergia aoSair={() => mudar({ baixaEnergia: false })} aoCapturar={pedirCaptura} />
+                </Rede>
               </>
             ) : (
               <Moldura
@@ -262,15 +272,19 @@ export function App() {
                 aoCapturar={pedirCaptura}
                 aoAbrir={abrirCoisa}
                 navegacao={{ podeVoltar: historico.posicao > 0, podeAvancar: historico.posicao < historico.lugares.length - 1, voltar, avancar }}>
-                <AvisosDeTransicao config={prefs.avisos} aberto={aberto} />
-                <AvisoAtualizacao />
-                <InstalarCartao aqui={secao === "inicio" && !telaExtra} />
-                <Fragment key={vezAberta}>{pagina}</Fragment>
+                <Rede tipo="parte" onde={tp.avisos}><AvisosDeTransicao config={prefs.avisos} aberto={aberto} /></Rede>
+                <Rede tipo="parte" onde={tp.atualizacao}><AvisoAtualizacao /></Rede>
+                <Rede tipo="parte" onde={tp.instalar}><InstalarCartao aqui={secao === "inicio" && !telaExtra} /></Rede>
+                {/* Trocar de lugar começa a tela de novo: uma que parou não prende a pessoa. */}
+                <Rede key={`${secao}|${projetoAberto ?? ""}|${telaExtra ?? ""}|${vezAberta}`} tipo="tela" onde={telaExtra ? textos.rede.telas[telaExtra] : textos.secoes[secao]}
+                  aoHoje={secao === "inicio" && !telaExtra ? undefined : () => irPara("inicio")} aoContar={telaExtra === "ajuda" ? undefined : contarProblema}>
+                  {pagina}
+                </Rede>
               </Moldura>
             )}
-            <Paleta aberta={paleta} aoFechar={() => setPaleta(false)} aoAbrir={abrirCoisa} />
-            <Captura aberta={capturando} aoFechar={() => setCapturando(false)} />
-            <AulaFora aoIrAoCaderno={(id) => { if (prefs.baixaEnergia) mudar({ baixaEnergia: false }); pedirAbrir("caderno", id); irPara("caderno"); avisarMudanca(); }} />
+            <Rede tipo="parte" onde={tp.busca}><Paleta aberta={paleta} aoFechar={() => setPaleta(false)} aoAbrir={abrirCoisa} /></Rede>
+            <Rede tipo="parte" onde={tp.captura}><Captura aberta={capturando} aoFechar={() => setCapturando(false)} /></Rede>
+            <Rede tipo="parte" onde={tp.aula}><AulaFora aoIrAoCaderno={(id) => { if (prefs.baixaEnergia) mudar({ baixaEnergia: false }); pedirAbrir("caderno", id); irPara("caderno"); avisarMudanca(); }} /></Rede>
            </ProvedorImersivo>
           </ProvedorFoco>
         </ProvedorLimite>
@@ -282,9 +296,9 @@ export function App() {
   return (
     <ProvedorRecado>
       {tela}
-      {MODO_WEB && <AvisoGuardar />}
-      <JanelaAtalhos aberta={atalhosAbertos} aoFechar={() => setAtalhosAbertos(false)} />
-      <JanelaPlanoDeCrise aberta={planoCrise && aberto} aoFechar={() => setPlanoCrise(false)} />
+      {MODO_WEB && <Rede tipo="parte" onde={tp.guardar}><AvisoGuardar /></Rede>}
+      <Rede tipo="parte" onde={tp.atalhos}><JanelaAtalhos aberta={atalhosAbertos} aoFechar={() => setAtalhosAbertos(false)} /></Rede>
+      <Rede tipo="parte" onde={tp.crise}><JanelaPlanoDeCrise aberta={planoCrise && aberto} aoFechar={() => setPlanoCrise(false)} /></Rede>
     </ProvedorRecado>
   );
 }

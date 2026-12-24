@@ -216,6 +216,20 @@ button.linha { cursor: pointer; }
 @media (max-width: 1080px) { .hoje-grade { grid-template-columns: minmax(0, 1fr); } }
 .hoje-coluna { display: grid; gap: var(--espaco-6); min-width: 0; }
 .hoje-coluna .linha-hora { min-width: 4.7rem; }
+/* Ajuda, a tela que parou e o que fazer agora nos planos de crise. */
+.rede h1:focus { outline: none; }
+.rede, .rede-geral .acesso-cartao { display: grid; gap: var(--espaco-4); justify-items: start; align-content: start; }
+.rede p { max-width: 38rem; margin: 0; }
+.ajuda-painel { display: grid; gap: var(--espaco-3); align-content: start; justify-items: stretch; margin-top: var(--espaco-4); max-width: 46rem; }
+.ajuda-painel > p { margin: 0; line-height: 1.6; }
+.ajuda-painel > h3 { margin: var(--espaco-4) 0 0; }
+.ajuda-passo { padding-block: 0.9rem; }
+.ajuda-passo h2 { margin: 0; font-size: 1.12rem; }
+.ajuda-passo p { margin: 0.15rem 0 0; color: var(--cor-texto-suave); line-height: 1.55; }
+.ajuda-detalhes { margin: 0; padding: var(--espaco-3); max-height: 16rem; overflow: auto; border-radius: var(--canto); background: var(--cor-superficie-alternativa); font-size: 0.85rem; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; }
+.crise-agora { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.2rem 1.2rem; padding: var(--espaco-3) var(--espaco-4); border-radius: var(--canto-grande); background: var(--cor-superficie-alternativa); }
+.crise-agora p { margin: 0; flex: 1 1 18rem; font-weight: 600; }
+
 /* O navegador não está guardando: fica por cima de tudo, inclusive do caderno aberto. */
 .aviso-guardar { position: fixed; inset: auto var(--espaco-4) max(var(--espaco-4), env(safe-area-inset-bottom)); z-index: 60; max-width: 46rem; margin-inline: auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--espaco-3); padding: var(--espaco-3) var(--espaco-4); border-radius: var(--canto); background: var(--cor-superficie); box-shadow: 0 0 0 2px var(--cor-texto); }
 .aviso-guardar p { margin: 0; flex: 1 1 18rem; }

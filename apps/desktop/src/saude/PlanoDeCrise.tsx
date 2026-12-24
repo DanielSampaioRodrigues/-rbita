@@ -59,6 +59,10 @@ export function PlanosSaude({ semIntro }: { semIntro?: boolean }) {
 
   return (
     <div className="saude-planos">
+      <div className="crise-agora">
+        <p>{t.agora}</p>
+        <Button className="link" onPress={() => void api.abrirEndereco("https://cvv.org.br/chat/")}>{t.conversar}</Button>
+      </div>
       {!semIntro && <p className="texto-suave">{t.intro}</p>}
       {planos.length === 0 ? (
         <p>{t.semPlanos}</p>
@@ -84,6 +88,7 @@ export function PlanosSaude({ semIntro }: { semIntro?: boolean }) {
         </ul>
       )}
       <Aviso>{erro}</Aviso>
+      <p className="campo-ajuda">{t.naoSubstitui}</p>
       <div className="botoes">
         <Button className="botao principal" onPress={() => setEditando(planoVazio("crise"))}><Plus aria-hidden="true" size="1.1em" /> {t.adicionarCrise}</Button>
         <Button className="botao" onPress={() => setEditando(planoVazio("estrategia"))}><Plus aria-hidden="true" size="1.1em" /> {t.adicionarEstrategia}</Button>

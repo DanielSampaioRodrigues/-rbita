@@ -8,6 +8,8 @@ import { PortaoDeAba } from "./web/PortaoDeAba";
 import { conferirVez } from "./web/umaAba";
 import { aplicarAparencia } from "./aparencia";
 import { App } from "./app/App";
+import { vigiarProblemas } from "./app/problemas";
+import { Rede } from "./app/Rede";
 import { ProvedorPreferencias } from "./estado";
 import { carregar } from "./preferencias";
 import "./estilos/base.css";
@@ -25,6 +27,7 @@ import "./estilos/ceu-projetos.css";
 
 // Aplica a aparência antes do primeiro desenho, para a tela não piscar com outras cores.
 aplicarAparencia(carregar());
+vigiarProblemas();
 
 // Uma aba de cada vez: duas abas gravando o mesmo banco apagariam uma o que a outra escreveu.
 if (MODO_WEB) void conferirVez();
@@ -45,8 +48,10 @@ if (import.meta.env.PROD) {
 
 createRoot(document.getElementById("raiz")!).render(
   <StrictMode>
-    <ProvedorPreferencias>
-      {MODO_WEB ? <PortaoDeAba><App /></PortaoDeAba> : <App />}
-    </ProvedorPreferencias>
+    <Rede tipo="geral" onde="Órbita">
+      <ProvedorPreferencias>
+        {MODO_WEB ? <PortaoDeAba><App /></PortaoDeAba> : <App />}
+      </ProvedorPreferencias>
+    </Rede>
   </StrictMode>,
 );

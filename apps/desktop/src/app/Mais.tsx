@@ -6,7 +6,7 @@ import { api } from "../api";
 import { Interruptor } from "../componentes/Interruptor";
 import { useMudancas } from "../dados";
 import { usePreferencias } from "../estado";
-import { Keyboard, Lock } from "../icones";
+import { Ajuda, Keyboard, Lock } from "../icones";
 import { MAXIMO_BARRA, SECOES_JUNTAS, type SecaoMenu } from "../preferencias";
 import { oQueVem, type DadosVem } from "../pets/contas";
 import { proximoNaSaude, type DadosExame, type DadosVacina } from "../saude/listaExames";
@@ -20,6 +20,7 @@ interface Props {
   aoIr: (secao: Secao) => void;
   aoVerAtalhos: () => void;
   aoBloquear: () => void;
+  aoAjuda: () => void;
 }
 
 /** Uma linha curta embaixo de alguns espaços, com o que há neles agora (nada de contar o que falta fazer). */
@@ -54,7 +55,7 @@ function useDetalhes(): Partial<Record<Secao, string>> {
  * "Tudo": todos os espaços do Órbita, em grupos. Em "Arrumar", a pessoa põe na barra os que usa
  * mais e esconde os que não usa (esconder não apaga nada).
  */
-export function Mais({ aoIr, aoVerAtalhos, aoBloquear }: Props) {
+export function Mais({ aoIr, aoVerAtalhos, aoBloquear, aoAjuda }: Props) {
   const { prefs, mudar } = usePreferencias();
   const recado = useRecado();
   const detalhes = useDetalhes();
@@ -132,6 +133,7 @@ export function Mais({ aoIr, aoVerAtalhos, aoBloquear }: Props) {
           <h2 id="tudo-app">{t.grupos.app}</h2>
           <div className="tudo-grade">
             {(["aparencia", "ajustes"] as const).map(lugar)}
+            <Button className="tudo-lugar" onPress={aoAjuda}><Astro icone={Ajuda} /><span className="linha-txt"><span className="linha-nome">{t.ajuda}</span></span></Button>
             <Button className="tudo-lugar" onPress={aoVerAtalhos}><Astro icone={Keyboard} /><span className="linha-txt"><span className="linha-nome">{t.atalhos}</span></span></Button>
             <Button className="tudo-lugar" onPress={aoBloquear}><Astro icone={Lock} /><span className="linha-txt"><span className="linha-nome">{t.bloquear}</span></span></Button>
           </div>

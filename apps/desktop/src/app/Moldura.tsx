@@ -16,14 +16,14 @@ export { ICONES, type Secao };
 
 const tm = textos.moldura;
 
-/** Tela que não é um espaço: a lista de todos os espaços ("Tudo"). */
-export type TelaExtra = "mais";
+/** Telas que não são um espaço: a lista de todos os espaços ("Tudo") e a Ajuda, que mora nela. */
+export type TelaExtra = "mais" | "ajuda";
 /** Um lugar por onde a pessoa passou (seção e, se for o caso, o projeto aberto ou uma tela extra). */
 export type Lugar = { secao: Secao; projeto: string | null; tela?: TelaExtra };
 
 interface Props {
   secao: Secao;
-  /** "mais" quando a tela aberta é a lista de todos os espaços. */
+  /** A tela extra aberta, se houver (ver TelaExtra). */
   tela?: TelaExtra;
   aoEscolherSecao: (secao: Secao) => void;
   aoMais: () => void;

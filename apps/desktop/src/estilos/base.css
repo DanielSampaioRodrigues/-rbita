@@ -116,6 +116,8 @@ p { margin: 0; }
 }
 
 :focus:not(:focus-visible):not([data-focus-visible]) { outline: none; }
+/* Um conjunto de abas também se marca como "em foco" quando algo dentro dele está: o contorno fica só no item. */
+[data-focus-visible]:has([role="tablist"]) { outline: none; }
 
 ::selection {
   background: var(--cor-destaque);
