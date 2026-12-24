@@ -1,0 +1,143 @@
+/* As páginas públicas do Órbita: o mesmo desenho do app (papel limpo, nanquim, fio fino).
+   Tudo fica nesta pasta: nenhuma letra, imagem ou programa vem de outro site. */
+@font-face { font-family: "Alegreya Sans"; src: url("letras/alegreya-sans-latin-500-normal.woff2") format("woff2"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "Alegreya Sans"; src: url("letras/alegreya-sans-latin-700-normal.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Atkinson Hyperlegible Next"; src: url("letras/atkinson-hyperlegible-next-latin-wght-normal.woff2") format("woff2"); font-weight: 200 800; font-display: swap; }
+
+:root {
+  color-scheme: light dark;
+  --papel: #ffffff; --tinta: #1c2948; --tinta-suave: #566079; --fio: #dfe2e8; --bloco: #f2f3f4; --sol: #dd9a2c;
+  --anil: #3c5c8c;
+  --m-anil: #b9cfe8; --m-musgo: #cbd8a4; --m-vinho: #e8bcc8; --m-ocre: #f3d186; --m-agua: #abd2db; --m-vida: #f4bda2;
+  --serra-1: 13%; --serra-2: 26%; --serra-3: 44%; --serra-frente: color-mix(in srgb, var(--anil) 80%, var(--tinta));
+  --pincel: polygon(0 45%, 28% 12%, 64% 30%, 100% 0, 97% 55%, 58% 88%, 26% 66%, 3% 100%);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --papel: #111829; --tinta: #eceff6; --tinta-suave: #a9b3c9; --fio: #2b3550; --bloco: #1b2439;
+    --anil: #86a5d6;
+    --m-anil: #33517f; --m-musgo: #52662f; --m-vinho: #7b3449; --m-ocre: #7a591b; --m-agua: #28596a; --m-vida: #8c452c;
+    --serra-frente: color-mix(in srgb, var(--anil) 66%, var(--papel));
+  }
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 1.5rem; }
+body { margin: 0; background: var(--papel); color: var(--tinta); font: 400 1.0625rem/1.65 "Atkinson Hyperlegible Next", "Segoe UI", system-ui, sans-serif; font-feature-settings: "lnum"; overflow-wrap: break-word; }
+h1, h2, h3 { font-family: "Alegreya Sans", "Atkinson Hyperlegible Next", sans-serif; font-weight: 700; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(2.3rem, 5.2vw, 3.7rem); line-height: 1.04; letter-spacing: -0.016em; }
+h2 { font-size: clamp(1.6rem, 2.6vw, 1.95rem); line-height: 1.12; letter-spacing: -0.006em; }
+h3 { font-size: 1.25rem; line-height: 1.25; }
+p, ul, ol, dl { margin: 0; }
+p { max-width: 38rem; text-wrap: pretty; }
+a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.22em; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 3px solid var(--sol); outline-offset: 3px; border-radius: 0.3rem; }
+img { display: block; max-width: 100%; height: auto; }
+.suave { color: var(--tinta-suave); }
+.pular { position: absolute; left: 1rem; top: -5rem; padding: 0.7rem 1rem; background: var(--tinta); color: var(--papel); border-radius: 0.5rem; z-index: 2; }
+.pular:focus { top: 1rem; }
+
+.folha { width: min(70rem, 100% - 2 * clamp(1.15rem, 5vw, 3rem)); margin-inline: auto; }
+
+/* Alto */
+.alto { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.4rem 2rem; padding-block: 1.3rem; }
+.nome { display: inline-flex; align-items: center; gap: 0.6rem; min-height: 2.75rem; font: 700 1.35rem/1 "Alegreya Sans", sans-serif; text-decoration: none; }
+.alto nav { display: flex; flex-wrap: wrap; gap: 0 1.7rem; }
+.alto nav a { display: inline-flex; align-items: center; min-height: 2.75rem; color: var(--tinta-suave); text-decoration: none; position: relative; }
+.alto nav a:hover, .alto nav a[aria-current] { color: var(--tinta); }
+.alto nav a[aria-current] { font-weight: 650; }
+.alto nav a[aria-current]::after { content: ""; position: absolute; inset: auto -0.2rem 0.35rem; height: 3px; background: currentColor; clip-path: var(--pincel); }
+
+/* Abertura */
+.abertura { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr); align-items: center; gap: clamp(1.5rem, 5vw, 4.5rem); padding-block: clamp(1rem, 4vw, 2.6rem) clamp(2.5rem, 6vw, 4.5rem); }
+.abertura-texto { display: grid; gap: 1.4rem; justify-items: start; }
+.abertura-texto > p { font-size: 1.16rem; line-height: 1.6; }
+.abertura figure { margin: 0; display: grid; gap: 0.4rem; justify-items: center; }
+.abertura figure img { width: min(100%, 27rem); }
+.abertura figcaption { color: var(--tinta-suave); font-size: 1rem; line-height: 1.5; text-align: center; max-width: 25rem; text-wrap: balance; }
+
+.botoes { display: flex; flex-wrap: wrap; gap: 0.8rem 1.1rem; }
+.botao { display: grid; gap: 0.1rem; padding: 0.8rem 1.4rem 0.85rem; border-radius: 0.5rem; border: 1.5px solid var(--tinta); font-weight: 650; line-height: 1.35; text-decoration: none; }
+.botao small { font-size: 0.93rem; font-weight: 450; }
+.botao.cheio { background: var(--tinta); color: var(--papel); }
+.botao:hover { text-decoration: underline; text-decoration-thickness: 1px; }
+
+/* Cada parte: o nome de um lado, o conteúdo do outro, um fio entre elas */
+.parte { display: grid; grid-template-columns: minmax(0, 15.5rem) minmax(0, 1fr); gap: 1.4rem clamp(1.5rem, 5vw, 4rem); padding-block: clamp(2rem, 5vw, 3.2rem); border-top: 1px solid var(--fio); }
+.parte > div { display: grid; gap: 1.1rem; align-content: start; min-width: 0; }
+.parte h2 + p, .parte h2 { margin-bottom: 0; }
+
+/* O que cabe nele */
+.espacos { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); column-gap: 3rem; }
+.espacos li { display: grid; grid-template-columns: 2.5rem minmax(0, 1fr); gap: 0 0.9rem; align-items: center; padding-block: 0.85rem; border-bottom: 1px solid var(--fio); line-height: 1.45; }
+.espacos svg { width: 2.5rem; height: 2.5rem; }
+.espacos b { font: 700 1.2rem/1.25 "Alegreya Sans", sans-serif; display: block; }
+.espacos span { color: var(--tinta-suave); font-size: 1rem; }
+.mancha { fill: var(--m); }
+
+/* O caderno, de ponta a ponta */
+.caderno { padding-block: clamp(2rem, 5vw, 3.2rem) 0; border-top: 1px solid var(--fio); }
+.caderno .folha-texto { display: grid; grid-template-columns: minmax(0, 15.5rem) minmax(0, 1fr); gap: 1.4rem clamp(1.5rem, 5vw, 4rem); margin-bottom: 2rem; }
+.caderno img { width: 100%; border-block: 1px solid var(--fio); }
+
+/* Listas com fio */
+.linhas { list-style: none; padding: 0; }
+.linhas > li { padding-block: 0.95rem; border-bottom: 1px solid var(--fio); display: grid; gap: 0.15rem; }
+.linhas > li:first-child { padding-top: 0; }
+.linhas > li:last-child { border-bottom: 0; padding-bottom: 0; }
+.linhas b { font: 700 1.2rem/1.3 "Alegreya Sans", sans-serif; }
+.linhas span { color: var(--tinta-suave); max-width: 38rem; }
+
+/* Páginas de texto */
+.titulo { padding-block: clamp(1rem, 4vw, 2.6rem) clamp(1.8rem, 4vw, 2.6rem); display: grid; gap: 1.1rem; }
+.titulo h1 { font-size: clamp(2.2rem, 4.6vw, 3.1rem); }
+.titulo > p:not(.suave) { font-size: 1.12rem; }
+.indice { display: flex; flex-wrap: wrap; gap: 0.1rem 1.5rem; list-style: none; padding: 0; }
+.indice a { display: inline-flex; align-items: center; min-height: 2.75rem; }
+.texto ul:not([class]), .texto ol:not([class]) { padding-left: 1.3rem; display: grid; gap: 0.5rem; max-width: 38rem; }
+.texto h3 { margin-top: 0.6rem; }
+.passos { list-style: none; counter-reset: passo; padding: 0; display: grid; gap: 0.95rem; max-width: 38rem; }
+.passos li { counter-increment: passo; display: grid; grid-template-columns: 1.7rem minmax(0, 1fr); gap: 0.6rem; }
+.passos li::before { content: counter(passo); font: 700 1.35rem/1.25 "Alegreya Sans", sans-serif; color: var(--tinta); }
+.recado { background: var(--bloco); border-radius: 0.6rem; padding: 1rem 1.2rem; max-width: 40rem; }
+.recado p + p { margin-top: 0.6rem; }
+
+/* A tabela do que sai do aparelho: no celular, cada linha vira um bloco com nome */
+table { border-collapse: collapse; width: 100%; font-size: 1rem; line-height: 1.5; }
+th, td { text-align: left; vertical-align: top; padding: 0.85rem 1.2rem 0.85rem 0; border-bottom: 1px solid var(--fio); }
+thead th { color: var(--tinta-suave); font-weight: 500; padding-top: 0; }
+tbody th { font-weight: 650; width: 31%; }
+tbody tr:last-child > * { border-bottom: 0; }
+td:last-child, th:last-child { padding-right: 0; }
+
+code { font: inherit; font-size: 0.94em; overflow-wrap: anywhere; color: var(--tinta-suave); }
+
+/* Pé */
+.serra { display: block; width: 100%; height: clamp(5.5rem, 12vw, 9.5rem); margin-top: clamp(1.5rem, 4vw, 3rem); }
+.serra .a { fill: color-mix(in srgb, var(--anil) var(--serra-1), var(--papel)); }
+.serra .b { fill: color-mix(in srgb, var(--anil) var(--serra-2), var(--papel)); }
+.serra .c { fill: color-mix(in srgb, var(--anil) var(--serra-3), var(--papel)); }
+.serra .d { fill: var(--serra-frente); }
+.pe { padding-block: 1.6rem 2.4rem; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.4rem 2rem; color: var(--tinta-suave); font-size: 1rem; }
+.pe ul { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 0 1.5rem; }
+.pe li a { display: inline-flex; align-items: center; min-height: 2.75rem; }
+.pe p { padding-block: 0.55rem; }
+
+@media (max-width: 52rem) {
+  .abertura { grid-template-columns: minmax(0, 1fr); gap: 2.4rem; }
+  .parte, .caderno .folha-texto { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 40rem) {
+  .botoes, .botao { width: 100%; }
+  .alto { padding-block: 0.9rem 0.3rem; }
+  .alto nav { gap: 0 1.3rem; }
+  thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  table, tbody, tr, tbody th, td { display: block; width: auto; }
+  tbody tr { padding-block: 0.95rem; border-bottom: 1px solid var(--fio); }
+  tbody tr:last-child { border-bottom: 0; }
+  tbody th, td { border: 0; padding: 0; }
+  td[data-r]::before { content: attr(data-r) ": "; color: var(--tinta-suave); }
+}
+@media (prefers-contrast: more) { :root { --fio: var(--tinta-suave); --tinta-suave: var(--tinta); } }
+@media print { .alto nav, .serra, .botoes, .pular { display: none; } body { font-size: 11pt; } }
