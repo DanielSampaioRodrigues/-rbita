@@ -107,7 +107,10 @@ Já existem: estante em prateleiras, leitor de EPUB e PDF com fontes e cores, su
 
 ## 6. Lançamento (Onda 4)
 
-- [ ] Assinatura digital do instalador do Windows (tira o aviso "O Windows protegeu o computador").
+- [ ] **Tirar o aviso "O Windows protegeu o computador"** (regras lidas em 24/12/2026). Assinar não basta no começo: o aviso continua até o arquivo ou o certificado ganhar reputação. Caminhos:
+  - **Loja da Microsoft (recomendado):** cadastro de pessoa física gratuito (documento e selfie de Dan; falta confirmar o Brasil na lista). No formato MSIX, a própria Microsoft assina. O Claude prepara o pacote; na loja, quem atualiza é ela, e o atualizador do Órbita fica desligado nessa versão.
+  - **SignPath Foundation:** assinatura gratuita para código aberto, para quem baixa pela página. Não aceita licença comercial dupla.
+- [ ] **Apple:** a isenção da taxa (US$ 99 por ano) é só para organização sem fins lucrativos, instituição de ensino ou governo; pessoa física e empresa de uma pessoa não entram, e código aberto não conta. A versão própria para iPad ainda não existe (Onda 3); até lá, vale a do navegador.
 - [ ] Análise do Google para os escopos do Classroom (sem ela, até 100 pessoas) e logo na tela do Google. Desde a 0.60.0 isso só pesa para quem liga o Classroom: o Drive e a sincronização não dependem da análise.
 - [ ] Versões Mac, Android e iOS do mesmo código (Onda 3); hoje o iPad usa a versão de navegador.
 - [x] ~~Página do projeto, política de privacidade e como instalar~~ (24/12/2026): em `site/`, aprovadas por Dan e publicadas com a 0.60.0.
