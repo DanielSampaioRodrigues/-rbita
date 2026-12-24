@@ -10,6 +10,9 @@ import { LinhaBalao, Tintas } from "./Margem";
 const t = textos.caderno;
 const ts = t.margem.selecao;
 
+/** Tons claros para dentro das formas: o que está escrito nelas continua legível. */
+const CLARAS = ["#fbe7a8", "#f3cfc2", "#cfe0ee", "#d3e5c6"];
+
 /** O que dá para fazer com a seleção (null = não se aplica ao que está selecionado). */
 export interface AcoesArea {
   copiar: () => void; recortar: () => void; colar: () => void; duplicar: () => void; acrescentar: () => void;
@@ -22,6 +25,8 @@ export interface AcoesArea {
   lendo: boolean;
   ia: () => void;
   cor: null | { atual: string; guardadas: string[]; mudar: (c: string) => void };
+  /** Só com formas fechadas na seleção: a cor de dentro ("" = vazada). */
+  preencher: null | { atual: string; guardadas: string[]; mudar: (c: string) => void };
   guardar: () => void;
 }
 
@@ -82,7 +87,15 @@ export function BarraSelecao({ ancora, area, ordem, somando, aoApagar }: {
       {botao(ts.mais, "pontos", () => setAberto((a) => (a === "mais" ? null : "mais")), { aberto: aberto === "mais", soIcone: true })}
       {aberto === "cor" && area.cor && (
         <div className="cad-sel-balao" role="dialog" aria-label={ts.cor}>
+          {area.preencher && <p className="cad-sel-titulo">{ts.contorno}</p>}
           <Tintas cor={area.cor.atual} guardadas={area.cor.guardadas} aoCor={(c) => { area.cor?.mudar(c); }} aoPrevia={() => {}} />
+          {area.preencher && (
+            <>
+              <p className="cad-sel-titulo">{ts.dentro}</p>
+              <Tintas cor={area.preencher.atual} guardadas={[...CLARAS, ...area.preencher.guardadas.slice(0, 3)]} aoCor={(c) => { area.preencher?.mudar(c); }} aoPrevia={() => {}} />
+              <LinhaBalao nome={ts.vazada} ligado={!area.preencher.atual} aoTocar={() => area.preencher?.mudar("")} />
+            </>
+          )}
         </div>
       )}
       {aberto === "mais" && (

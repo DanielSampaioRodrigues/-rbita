@@ -2174,7 +2174,7 @@ export const textos = {
         virou: "Virou texto. Se saiu errado, Desfazer traz a escrita de volta.",
         naoLeu: "A IA não conseguiu ler essa parte. A escrita ficou como estava.",
         semIa: "Para a letra virar texto, escolha uma IA em Ajustes › Inteligência artificial.",
-        cor: "Cor",
+        cor: "Cor", contorno: "Contorno", dentro: "Por dentro", vazada: "Sem cor por dentro",
         ia: "IA",
         apagar: "Apagar",
         mais: "Mais ações",
@@ -2294,6 +2294,11 @@ export const textos = {
     adesivos: {
       abrir: "Adesivos",
       titulo: "Adesivos",
+      meus: "Meus",
+      meusVazio: "Nenhum ainda. Traga uma imagem, ou selecione algo na folha e toque em Mais ações › Guardar como adesivo meu.",
+      trazer: "Trazer uma imagem minha", trazerAjuda: "fica guardada aqui, para qualquer caderno",
+      arrumar: "Mudar o nome ou apagar",
+      semNome: "Adesivo", naoAbre: "Não consegui abrir essa imagem. Tente uma em PNG ou JPG.",
     },
     imagemIa: {
       abrir: "Criar com IA",

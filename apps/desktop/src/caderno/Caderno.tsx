@@ -25,7 +25,7 @@ import { Interruptor } from "../componentes/Interruptor";
 import { Confirmar, Janela } from "../componentes/Janela";
 import { Segmentado } from "../componentes/Segmentado";
 import { Bold, Bookmark, FileUp, GripVertical, MoreHorizontal, ChevronLeft, ChevronRight, ImagePlus, PenLine, Plus, Ruler, Sparkles } from "../icones";
-import { ADESIVOS, urlAdesivo, urlCapaArte } from "./galeria";
+import { urlAdesivo, urlCapaArte } from "./galeria";
 import { RenderCapaCena } from "./CapaEditor";
 import { CORES_LINHA, CORES_PAPEL, SeletorCor } from "./SeletorCor";
 import { CamadaDocumento, DocumentoEstatico } from "./Documento";
@@ -34,6 +34,7 @@ import { EditarImagem, type ModoEdicao } from "./EditarImagem";
 import { carregarImagem, transformar } from "./imagemEdicao";
 import { DocumentoAberto } from "./DocumentoAberto";
 import { AbasCadernos } from "./AbasCadernos";
+import { AdesivosPainel } from "./Adesivos";
 import { abasValidas, abrirAba, fecharAba } from "./abas";
 import { useMeusEstilos } from "./editor/meusEstilos";
 import { PainelLateral, type AbaPainel } from "./PainelLateral";
@@ -2595,6 +2596,9 @@ function CadernoAberto({ caderno, abas, aoTrocar, aoFecharAba, aoFechar }: { cad
       setLendoLetra(false);
     }
   };
+  // Formas fechadas que estão selecionadas: dá para pôr cor por dentro.
+  const formasFechadas = ehSelecao ? (cenas[selPid]?.elementos ?? []).filter((e): e is Forma => e.tipo === "forma" && !e.fita && FECHADAS.has(e.forma) && selIds.includes(e.id)) : [];
+  const preencherSelecao = (c: string) => mudarCena(selPid, { elementos: (cenas[selPid]?.elementos ?? []).map((e) => (formasFechadas.some((f) => f.id === e.id) ? { ...e, preenche: c || undefined } : e)) });
   const corDaSelecao = ehSelecao ? (cenas[selPid]?.elementos ?? []).find((e) => selIds.includes(e.id) && e.tipo !== "imagem") as Traco | Forma | Texto | undefined : undefined;
   const [iaNaSelecao, setIaNaSelecao] = useState(0);
   const caixaSel = ehSelecao && selPid ? caixaDe(cenas[selPid]?.elementos ?? [], selIds) : null;
@@ -2603,6 +2607,7 @@ function CadernoAberto({ caderno, abas, aoTrocar, aoFecharAba, aoFechar }: { cad
     virarTexto: letraSel.length ? () => void virarTexto() : null,
     lendo: lendoLetra,
     ia: () => { setPainel("ia"); setIaNaSelecao((n) => n + 1); },
+    preencher: formasFechadas.length ? { atual: formasFechadas[0].preenche ?? "", guardadas: favoritos, mudar: preencherSelecao } : null,
     cor: corDaSelecao ? { atual: corDaSelecao.cor, guardadas: favoritos, mudar: recolorirSelecao } : null,
     guardar: () => void guardarSelecaoNaBiblioteca().then(() => recado(tm.selecao.guardado), (e) => recado(mensagem(e))),
     imagem: imagemSel ? {
@@ -2787,6 +2792,10 @@ function CadernoAberto({ caderno, abas, aoTrocar, aoFecharAba, aoFechar }: { cad
     if (!sel) return;
     const c = cenas[sel.id] ?? cenaVazia();
     await guardarNaBiblioteca(tb.nomePagina(sel.titulo || t.posicao(indiceSel + 1, paginas.length)), "pagina", { cena: cenaParaGuardar(c), tamanho: sel.tamanho, papel: sel.papel });
+  };
+  const previaDaBiblioteca = (i: ItemBiblioteca, d: DadosBiblioteca, c: Cena, larg: number) => {
+    if (i.tipo !== "pagina") return <MiniaturaObjetos cena={c} largura={d.largura ?? 300} altura={d.altura ?? 300} caixa={{ largura: larg, altura: Math.min(larg, 150) }} />;
+    return <MiniaturaPagina pagina={{ id: i.id, cadernoId: caderno.id, ordem: 0, tamanho: d.tamanho || "a4", papel: d.papel, titulo: "", marcado: false, criadoEm: 0 }} cena={c} imagemUrl={imagemUrl} largura={larg} />;
   };
   const usarDaBiblioteca = async (item: ItemBiblioteca, d: DadosBiblioteca) => {
     if (item.tipo === "trecho") { if (d.html) porNaPagina(d.html); return; }
@@ -3163,10 +3172,7 @@ function CadernoAberto({ caderno, abas, aoTrocar, aoFecharAba, aoFechar }: { cad
             fontes={<PainelFontes cadernoId={caderno.id} aoPorEmPaginaNova={(html) => void porEmPaginaNova(html)} aoMapaMental={(html) => void desenharMapaMental(html)} />}
             biblioteca={<PainelBiblioteca podeGuardarSelecao={!!selPid && selIds.length > 0} aoGuardarSelecao={guardarSelecaoNaBiblioteca} aoGuardarPagina={guardarPaginaNaBiblioteca}
               aoUsar={(i, d) => void usarDaBiblioteca(i, d)}
-              previa={(i, d, c) => {
-                const pg: PaginaCaderno = { id: i.id, cadernoId: caderno.id, ordem: 0, tamanho: i.tipo === "pagina" ? d.tamanho || "a4" : `custom:${Math.max(CUSTOM_MIN, d.largura ?? 300)}x${Math.max(CUSTOM_MIN, d.altura ?? 300)}`, papel: i.tipo === "pagina" ? d.papel : papelPadrao(), titulo: "", marcado: false, criadoEm: 0 };
-                return <MiniaturaPagina pagina={pg} cena={c} imagemUrl={imagemUrl} largura={i.tipo === "pagina" ? 120 : 200} />;
-              }} />} />
+              previa={(i, d, c) => previaDaBiblioteca(i, d, c, i.tipo === "pagina" ? 120 : 200)} />} />
         )}
         {visaoPaginas && !infinito && (
           <VisaoPaginas paginas={paginas} cenas={cenas} imagemUrl={imagemUrl} atualId={selId}
@@ -3447,7 +3453,8 @@ function CadernoAberto({ caderno, abas, aoTrocar, aoFecharAba, aoFechar }: { cad
       </Janela>
 
       <Janela titulo={t.adesivos.titulo} aberta={adesivosAberto} aoFechar={() => setAdesivosAberto(false)}>
-        {adesivosAberto && <AdesivosPainel aoInserir={inserirAdesivo} />}
+        {adesivosAberto && <AdesivosPainel dono={sel?.id ?? caderno.id} aoInserir={inserirAdesivo} previa={previaDaBiblioteca}
+          aoUsar={(i, d) => { setAdesivosAberto(false); void usarDaBiblioteca(i, d); }} aoArrumar={() => { setAdesivosAberto(false); setPainel("biblioteca"); }} />}
       </Janela>
 
       <Janela titulo={ajustando ? t.ferramentas.ajustesDe(t.ferramentas.nomes[ajustando]) : ""} aberta={ajustando !== null} aoFechar={() => setAjustando(null)} pequena>
@@ -3564,6 +3571,35 @@ function CamadaOuvir({ elementos, escala, aoNada }: { elementos: Elemento[]; esc
   return <div className="aula-camada" onClick={tocar} />;
 }
 
+/** Os textos de uma miniatura (só para ver). */
+const TextosDaMini = ({ elementos: els }: { elementos: Elemento[] }) => (
+  <>
+      {els.filter((e): e is Texto => e.tipo === "texto").map((tx) => (
+        <div key={tx.id} className="caderno-mini-texto" style={{ left: tx.x, top: tx.y, maxWidth: tx.largura, ...((tx.alinhamento ?? "esquerda") !== "esquerda" ? { width: tx.largura } : {}), color: tx.cor, fontSize: tx.tamanho, fontFamily: fonteCss(tx.fonte), textAlign: ALINHAR_CSS[tx.alinhamento ?? "esquerda"], ...(tx.fundo ? { background: tx.fundo, padding: "7px 9px", borderRadius: 5 } : {}) }}
+          dangerouslySetInnerHTML={{ __html: tx.texto }} />
+      ))}
+  </>
+);
+
+/** Miniatura de um adesivo da pessoa: só o que ela guardou, inteiro, no espaço que houver. */
+const MiniaturaObjetos = memo(function MiniaturaObjetos({ cena, largura, altura, caixa }: { cena: Cena; largura: number; altura: number; caixa: { largura: number; altura: number } }) {
+  const [urls, setUrls] = useState<Record<string, string>>({});
+  useEffect(() => {
+    let vivo = true;
+    for (const e of cena.elementos) if (e.tipo === "imagem") void api.imagemAnexo(e.anexoId).then((u) => { if (vivo) setUrls((m) => ({ ...m, [e.anexoId]: u })); }, () => {});
+    return () => { vivo = false; };
+  }, [cena]);
+  const k = Math.min(caixa.largura / largura, caixa.altura / altura);
+  return (
+    <div className="caderno-mini-objetos" style={{ width: largura * k, height: altura * k }} aria-hidden="true">
+      <div className="caderno-mini-miolo" style={{ width: largura, height: altura, transform: `scale(${k})` }}>
+        <svg className="caderno-mini-desenho" viewBox={`0 0 ${largura} ${altura}`} preserveAspectRatio="none"><DesenhoEstatico elementos={cena.elementos} imagemUrl={(id) => urls[id]} /></svg>
+        <TextosDaMini elementos={cena.elementos} />
+      </div>
+    </div>
+  );
+});
+
 /** Miniatura da página com o que está nela (folha, desenho e textos), para a
  *  visão de páginas. Desenha no tamanho real e reduz (fica fiel ao original). */
 const MiniaturaPagina = memo(function MiniaturaPagina({ pagina, cena, imagemUrl, largura }: { pagina: PaginaCaderno; cena: Cena | undefined; imagemUrl: (id: string) => string | undefined; largura: number }) {
@@ -3578,10 +3614,7 @@ const MiniaturaPagina = memo(function MiniaturaPagina({ pagina, cena, imagemUrl,
         <svg className="caderno-mini-desenho" viewBox={`0 0 ${med.largura} ${med.altura}`} preserveAspectRatio="none">
           <DesenhoEstatico elementos={els} imagemUrl={imagemUrl} />
         </svg>
-        {els.filter((e): e is Texto => e.tipo === "texto").map((tx) => (
-          <div key={tx.id} className="caderno-mini-texto" style={{ left: tx.x, top: tx.y, maxWidth: tx.largura, ...((tx.alinhamento ?? "esquerda") !== "esquerda" ? { width: tx.largura } : {}), color: tx.cor, fontSize: tx.tamanho, fontFamily: fonteCss(tx.fonte), textAlign: ALINHAR_CSS[tx.alinhamento ?? "esquerda"], ...(tx.fundo ? { background: tx.fundo, padding: "7px 9px", borderRadius: 5 } : {}) }}
-            dangerouslySetInnerHTML={{ __html: tx.texto }} />
-        ))}
+        <TextosDaMini elementos={els} />
       </div>
     </div>
   );
@@ -4759,26 +4792,6 @@ function SuperficieDesenho({ cena, ferramenta, cor, ajuste, modeloPincel, forma,
       {formaViva && !comFita && <path d={caminhoDeForma(formaViva)} fill="none" stroke={formaViva.cor} strokeWidth={formaViva.espessura} strokeLinecap="round" strokeLinejoin="round" />}
       {apagador && <circle cx={apagador.x} cy={apagador.y} r={raioApagador} className="caderno-apagador" vectorEffect="non-scaling-stroke" />}
     </svg>
-  );
-}
-
-/** Painel de adesivos prontos, por grupo. Clicar insere o adesivo na página. */
-function AdesivosPainel({ aoInserir }: { aoInserir: (id: string) => void }) {
-  return (
-    <div className="caderno-adesivos">
-      {ADESIVOS.map((g) => (
-        <div key={g.grupo} className="caderno-adesivos-grupo">
-          <span className="campo-rotulo">{g.grupo}</span>
-          <div className="caderno-adesivos-grade">
-            {g.itens.map((a) => (
-              <button key={a.id} type="button" className="caderno-adesivo" onClick={() => aoInserir(a.id)} aria-label={a.nome} title={a.nome}>
-                <img src={urlAdesivo(a.id)} alt="" aria-hidden="true" />
-              </button>
-            ))}
-          </div>
-        </div>
-      ))}
-    </div>
   );
 }
 

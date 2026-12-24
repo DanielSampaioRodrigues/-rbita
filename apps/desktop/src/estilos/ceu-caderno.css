@@ -540,3 +540,7 @@ button.estante-capa { cursor: pointer; }
 .cad-pares button { min-height: 44px; padding: 0 10px; border: none; border-radius: 10px; background: none; color: inherit; font: inherit; font-weight: 700; cursor: pointer; }
 .cad-pares button:hover { background: color-mix(in srgb, var(--cor-texto) 6%, transparent); }
 .cad-pares button:focus-visible { outline: 2px solid var(--cor-foco); outline-offset: -2px; }
+/* Os adesivos da pessoa aparecem sobre papel claro: tinta escura não some no tema escuro. */
+.caderno-mini-objetos { position: relative; overflow: hidden; }
+.caderno-adesivo.meu, .caderno-adesivo.meu:hover, .painel-bib-previa:has(.caderno-mini-objetos) { background: #fbf6ea; color: #1f2937; }
+.caderno-adesivo.meu:hover { box-shadow: inset 0 0 0 1.5px var(--cor-texto-suave); }

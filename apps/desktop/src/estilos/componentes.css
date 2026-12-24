@@ -799,8 +799,10 @@ input[type="date"].entrada-texto, input[type="time"].entrada-texto { color-schem
 .caderno-adesivos { display: flex; flex-direction: column; gap: var(--espaco-3); }
 .caderno-adesivos-grupo { display: flex; flex-direction: column; gap: var(--espaco-1); }
 .caderno-adesivos-grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(3.4rem, 1fr)); gap: var(--espaco-2); }
-.caderno-adesivo { display: flex; align-items: center; justify-content: center; aspect-ratio: 1; padding: 0.35rem; background: var(--cor-fundo-suave); border: 1px solid var(--cor-borda-suave); border-radius: var(--raio-1); cursor: pointer; }
-.caderno-adesivo:hover { border-color: var(--cor-destaque); background: var(--cor-superficie); }
+.caderno-adesivo { display: flex; align-items: center; justify-content: center; aspect-ratio: 1; min-width: 0; padding: 0.35rem; border: none; border-radius: 12px; background: none; overflow: hidden; }
+.caderno-adesivo:hover { background: color-mix(in srgb, var(--cor-texto) 6%, transparent); }
+.caderno-adesivo:focus-visible { outline: 2px solid var(--cor-foco); outline-offset: -2px; }
+.caderno-adesivos h3 { margin: 0.6rem 0 0.1rem; font-size: 1.1rem; }
 .caderno-adesivo img { max-width: 100%; max-height: 100%; object-fit: contain; }
 .caderno-capa-imagem { display: flex; flex-direction: column; gap: var(--espaco-2); }
 .caderno-capa-previa { width: 7rem; height: 9rem; border-radius: var(--raio-1); box-shadow: 0 1px 6px rgba(0, 0, 0, 0.22); }
