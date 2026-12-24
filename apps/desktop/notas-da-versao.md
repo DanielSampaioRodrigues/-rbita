@@ -1,3 +1,37 @@
+O caderno foi refeito: a folha ocupa a tela inteira e as ferramentas ficam na margem. Os cadernos, quadros e documentos que você já tem continuam iguais por dentro, e todas as ferramentas de antes continuam.
+
+- **Caderno aberto**: a folha vai de ponta a ponta. Na margem ficam caneta, borracha, selecionar, texto, "+" e o estojo com o resto (régua, laser, formas, adesivos, fita). Tocar na ferramenta usa; tocar de novo abre grossura, cor e ajustes. A margem pode ficar à esquerda, à direita, em cima ou embaixo.
+
+- **Consertado: texto que sumia.** Uma página de texto que ainda estava abrindo podia ser guardada vazia por cima do que estava escrito. Não acontece mais.
+
+- **Digitação**: consertados o cursor que pulava, a letra que voltava ao tamanho antigo, o Enter e o Apagar perto de tabelas e do fim da página, e a colagem do Word e de sites. O documento longo ficou mais rápido.
+
+- **Formatar em ABNT ou APA**: um botão arruma o trabalho inteiro (capa, sumário, títulos, margens, citações, referências) e mostra o que você ainda precisa conferir. Dá para voltar atrás. As regras podem ser atualizadas sem trocar de versão, e só mudam se você aceitar.
+
+- **Foto da lousa**: vira documento, quadro ou só a foto. O que a IA não leu com certeza fica em amarelo, para você conferir. Precisa de uma IA ligada.
+
+- **Gravar a aula**: o som fica ligado ao que você escreve. Depois, tocar numa palavra ou num traço ouve aquele momento. Passar para texto só funciona no Windows, com a voz do Ditado instalada. No iPad, a gravação para se você sair do Órbita ou a tela apagar.
+
+- **IA no documento**: rever, simplificar ou pedir o que quiser, com "Desfazer tudo o que a IA fez".
+
+- **Fita de estudo**: cobre a resposta; um toque mostra. No desenho e no texto.
+
+- **Meus adesivos**: guarde qualquer desenho seu como adesivo ou traga uma imagem. Os do Órbita continuam.
+
+- **Quadro infinito**: caixas ligadas por setas e lugares guardados com nome.
+
+- **Procurar nos cadernos**: a lupa da estante acha o que foi digitado, o texto dos PDFs que você trouxer a partir de agora e as gravações passadas para texto. A letra à mão entra depois de virar texto.
+
+- **Apagados**: caderno ou página apagada pode ser recuperada, até você apagar de vez. Os que você apagou antes também aparecem lá.
+
+- **Ligar a…**: um desenho pode levar a uma página, a outro caderno ou a um site.
+
+- **Outros**: cor por dentro das formas; Ctrl+A seleciona o que está na página; o aviso de compromisso não empurra mais as ferramentas para fora da tela.
+
+---
+
+<!-- Abaixo: o que veio na 0.58.0. -->
+
 Cara nova no Órbita inteiro, e espaços que faltavam: Compras, Pets, exames, vacinas, ciclo menstrual, e um lugar para filmes, séries, discos e livros. Nada do que você guardou se perde.
 
 - **A roda do dia**: o anel do Hoje agora mostra o tempo por dentro e a sua energia por fora. A energia é uma estimativa, tirada do que você marca; dá para esconder em Ajustes > Hoje, projetos e saúde.

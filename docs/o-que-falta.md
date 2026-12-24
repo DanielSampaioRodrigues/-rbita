@@ -1,6 +1,6 @@
 # O que falta implementar
 
-24/12/2026 · versão 0.58.0. A lista foi **conferida no código** em 12/11/2026 (0.51.1) e atualizada a cada versão desde então (não só nas anotações): cada item abaixo foi procurado nos arquivos do app. A lista anterior (25/10, versão 0.29.2) tinha ficado desatualizada e levou a erro: dizia que faltavam coisas que já existiam. Ao terminar um item, riscar aqui no mesmo commit.
+24/12/2026 · versão 0.59.0. A lista foi **conferida no código** em 12/11/2026 (0.51.1) e atualizada a cada versão desde então (não só nas anotações): cada item abaixo foi procurado nos arquivos do app. A lista anterior (25/10, versão 0.29.2) tinha ficado desatualizada e levou a erro: dizia que faltavam coisas que já existiam. Ao terminar um item, riscar aqui no mesmo commit.
 
 O histórico do que já foi feito está na especificação (`docs/especificacao.md`) e nas notas de cada versão (`apps/desktop/notas-da-versao.md`).
 
@@ -14,6 +14,7 @@ O histórico do que já foi feito está na especificação (`docs/especificacao.
 - [x] ~~**Ensinar a minha letra** ao corretor da escrita à mão~~ (12/11/2026): escrever o alfabeto uma vez; a palavra corrigida sai na letra da pessoa. Também "Minhas palavras": lista de palavras certas que vai à IA e nunca é marcada.
 - [x] ~~**PDF digitalizado nas Fontes** lido pela IA página por página~~ (12/11/2026).
 - [x] ~~**IA preencher os campos da referência** a partir de um texto colado~~ (12/11/2026).
+- [x] ~~**Caderno remodelado**~~ (24/12/2026): folha na tela inteira, ferramentas na margem, estante nova, quadro e documento no mesmo desenho; ABNT e APA com um botão; foto da lousa; gravação ligada à escrita; fita de estudo; adesivos próprios; procura; apagados; ligações.
 - [ ] Seletor do Google Drive dentro do Órbita (Google Picker); hoje abre pelo seletor de arquivos do sistema.
 
 ## 2. Estudos
@@ -58,8 +59,16 @@ Já existem: estante em prateleiras, leitor de EPUB e PDF com fontes e cores, su
   - Campo do alto: "dentista amanhã 15h", "comprar leite, pão", "dormi mal". Ele acerta o lugar? O teclado do iPad cobre as opções?
   - Exame com foto do resultado; "Levar para a consulta" em PDF, no iPad e no Windows.
   - Cartão do pet em PDF, com foto tirada pelo iPad.
-- [ ] **Ficou de fora da 0.58.0:** a janela de captura (microfone e atalho) ainda guarda só em Ideias e, no iPad, não tem microfone (a versão de navegador não tem ditado próprio); o caderno aberto ainda usa abas em pílula. Dan pediu para remodelar o caderno (24/12/2026): estante e caderno aberto, começando por protótipo.
-- [ ] **Publicar a correção da estante de cadernos** (os cadernos caíam numa coluna só; corrigido no código em 24/12/2026, depois da 0.58.0).
+- [ ] **Testes da 0.59.0 (caderno refeito, 24/12/2026)**, no iPad e no Windows. Aqui foi testado em simulação, com o banco de verdade no navegador e no motor do Safari, sempre com mouse e teclado; cadernos feitos na 0.58.0 abriram inteiros:
+  - Os cadernos, quadros e documentos de antes estão todos lá, com capa, traços e texto?
+  - Apple Pencil: a margem atrapalha a mão? Tocar duas vezes na ferramenta abre o balão certo?
+  - Digitar um texto longo com o teclado do iPad na tela: o cursor fica à vista? O corretor do iPad atrapalha?
+  - Gravar a aula no iPad e no Windows; no Windows, passar para texto com a voz do Ditado (nunca rodou com voz de verdade).
+  - Foto da lousa e IA no documento com a chave de verdade (só rodaram com IA simulada).
+  - Formatar um trabalho seu em ABNT e abrir o Word.
+  - "Procurar regras novas" da ABNT, já com o arquivo no ar.
+- [ ] **Ficou de fora da 0.59.0:** a janela de captura (microfone e atalho) ainda guarda só em Ideias e, no iPad, não tem microfone (a versão de navegador não tem ditado próprio); a letra à mão só entra na procura depois de virar texto; PDFs trazidos antes da 0.59.0 não entram na procura.
+- [ ] **`scripts/teste-web.cjs` está desatualizado**: ainda espera a entrada com PIN, que saiu na 0.54.0, e para no primeiro passo. Refazer com as telas de hoje.
 - [ ] **Testes da 0.57.0 (desenho leve em todas as telas, 17/12/2026)**, no iPad e no Windows. Só foi testado em simulação (claro, escuro, celular e baixo estímulo), com mouse: olhar cada espaço com os dados de verdade; arrastar (tarefas no quadro, cartões da Organização, capas entre prateleiras) com dedo e caneta; os gráficos de Dinheiro > Entender; o quadro de um hobby.
 - [ ] **Desenho leve, o que ficou de fora da 0.57.0:** arrastar para ordenar a barra; leitor de livro e conversa com a IA não foram revistos.
 - [ ] **Testes da 0.55.0 (publicada em 24/11/2026)**, no iPad e no Windows:
@@ -69,7 +78,7 @@ Já existem: estante em prateleiras, leitor de EPUB e PDF com fontes e cores, su
   - Abas: abrir três cadernos, trocar, fechar. Apresentar: no iPad (sem tela cheia no navegador) e no Windows (tela cheia).
   - Caderno antigo com "cor da barra" escolhida: a faixa de cima acompanha a cor e os ícones se leem?
   - Computador com a tela deitada: a página inteira deixa muita mesa vazia dos lados; decidir se o começo ali também deve ser "largura toda".
-- [ ] **Caderno, o que ficou de fora da 0.55.0:** capas (a Galeria já tem capas prontas; a capa de cor lisa não mudou); "circular para laçar" (o outro gesto de caneta do Goodnotes).
+- [ ] **Caderno, o que ficou de fora da 0.55.0:** a capa de cor lisa não mudou.
 - [ ] **Testes da 0.54.0 (publicada em 18/11/2026)**, no iPad e no Windows:
   - Primeira vez (num navegador limpo ou aparelho novo): duas telas, "Escolher tudo", abre sem PIN.
   - Saúde com as abas Energia e Profissionais (os dados antigos de Energia e Cuidado estão lá).
