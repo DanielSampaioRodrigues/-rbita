@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cabecalhoRodape, CONFIG_PADRAO, CONJUNTOS, lerConfigDocumento, MARGENS, ocorrencias, varsDoConjunto } from "./estilos";
+import { CONFIG_PADRAO, configPaginas, CONJUNTOS, lerConfigDocumento, MARGENS, ocorrencias, varsDoConjunto } from "./estilos";
 
 describe("estilos do documento", () => {
   it("ABNT: Times 12, entrelinha 1,5, recuo 1,25 cm, justificado e margens 3-2-3-2", () => {
@@ -17,11 +17,10 @@ describe("estilos do documento", () => {
     expect(c.numero).toBe("baixo-direita");
     expect(c.margens.topo).toBe(2.5);
   });
-  it("cabeçalho e rodapé escapam HTML e põem o número onde foi pedido", () => {
-    const r = cabecalhoRodape({ ...CONFIG_PADRAO, cabecalho: "<b>Faculdade</b>", numero: "cima-direita" });
-    expect(r.headerLeft).toBe("&lt;b&gt;Faculdade&lt;/b&gt;");
-    expect(r.headerRight).toBe("{page}");
-    expect(r.footerRight).toBe("");
+  it("a altura do texto em cada página é a do papel menos as margens", () => {
+    const c = configPaginas({ ...CONFIG_PADRAO, margens: MARGENS.abnt });
+    expect(c.largura).toBe(794);
+    expect(c.util).toBe(1123 - 113 - 76);
   });
   it("localizar ignora acentos e maiúsculas", () => {
     expect(ocorrencias("Ação, acao e AÇÃO", "acao")).toEqual([0, 6, 13]);

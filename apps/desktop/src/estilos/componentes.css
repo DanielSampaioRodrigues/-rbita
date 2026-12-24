@@ -1960,30 +1960,69 @@ input[type="date"].entrada-texto, input[type="time"].entrada-texto { color-schem
 .documento-fita { padding: 4px var(--espaco-3) 6px; border-bottom: 1px solid var(--cor-borda); background: var(--cor-superficie); position: relative; z-index: 3; }
 .documento-rolagem { flex: 1; min-height: 0; overflow: auto; padding: var(--espaco-4) var(--espaco-3) var(--espaco-6); }
 .documento-folhas { width: max-content; margin: 0 auto; }
-.documento-folhas .ProseMirror { background: #fff; box-shadow: 0 1px 3px rgb(0 0 0 / 0.12), 0 8px 24px rgb(0 0 0 / 0.08); outline: none; }
-:root[data-baixo-estimulo="true"] .documento-folhas .ProseMirror { box-shadow: 0 0 0 1px var(--cor-borda); }
+/* O papel do documento: o texto é um só; as páginas são o espaço posto entre as linhas
+   (editor/paginas.ts) e as marcas de cada uma ficam numa camada atrás, fora do texto. */
+.doc-papel { position: relative; width: var(--pg-larg); background: #fff; }
+.doc-papel .doc-texto { position: relative; z-index: 1; }
+.doc-papel .ProseMirror { box-sizing: border-box; outline: none; min-height: calc(var(--pg-mt) + var(--pg-total, var(--pg-util)) + var(--pg-mb)); padding: var(--pg-mt) var(--pg-mr) var(--pg-mb) var(--pg-ml); }
+.doc-marcas { position: absolute; inset: 0; pointer-events: none; color: var(--doc-cor, #6b7280); font-family: var(--doc-fonte, var(--fonte-texto)); font-size: 10pt; line-height: 16px; }
+.doc-marca { position: absolute; left: 0; right: 0; }
+.doc-folha { display: none; }
+.doc-cab, .doc-rod { position: absolute; left: var(--pg-ml); right: var(--pg-mr); display: flex; justify-content: space-between; gap: 1em; white-space: nowrap; }
+.doc-cab { top: calc(-1 * var(--pg-cab)); }
+.doc-rod { top: calc(100% + var(--pg-rod)); }
+.doc-rod.centro { justify-content: center; }
+.doc-cab > :first-child, .doc-rod > :first-child { overflow: hidden; text-overflow: ellipsis; }
+.doc-corte { position: absolute; left: 0; right: 0; top: calc(-0.5 * var(--pg-vao)); border-top: 1px solid #e2e4e8; text-align: center; }
+.doc-corte > span { position: relative; top: -9px; padding: 0 0.8em; background: #fff; font-family: var(--fonte-texto); font-size: 12px; color: #8a8f99; }
+/* Folhas inteiras: cada página é um papel, com as margens de verdade. */
+.doc-papel.inteiras { background: none; }
+.doc-papel.inteiras .doc-folha { display: block; position: absolute; left: 0; right: 0; top: calc(-1 * var(--pg-mt)); bottom: calc(-1 * var(--pg-mb)); background: #fff; }
+.doc-papel.inteiras .doc-corte { display: none; }
+/* Tela estreita: o texto só corre. */
+.doc-papel.corrida { width: 100%; }
+.doc-papel.corrida .ProseMirror { padding: 1.2rem 1.1rem 40vh; min-height: 100%; }
+/* O espaço entre as páginas, no meio do texto. Na hora de medir, ele some. */
+.doc-papel .pg-vao { display: inline-block; width: 100%; vertical-align: top; pointer-events: none; -webkit-user-select: none; user-select: none; }
+.doc-papel tr.pg-vao { display: table-row; }
+.doc-papel tr.pg-vao td { border: none; padding: 0; background: none; }
+.doc-papel:not(.pg-medindo) .doc-conteudo .pg-inicio { margin-top: var(--pg-topo) !important; }
+.pg-medindo .pg-vao, .pg-medindo tr.pg-vao { display: none; }
 
 /* ---------- Tipografia do texto (documento e página de texto), pelo estilo do documento ---------- */
 .doc-conteudo {
-  color: #1f2937; font-family: var(--doc-fonte, var(--fonte-texto)); font-size: var(--doc-tamanho, 12pt); line-height: var(--doc-entrelinha, 1.5);
+  color: var(--doc-cor, #1f2937); font-family: var(--doc-fonte, var(--fonte-texto)); font-size: var(--doc-tamanho, 12pt); line-height: var(--doc-entrelinha, 1.5);
   overflow-wrap: break-word; -webkit-user-select: text; user-select: text;
 }
+.doc-conteudo > :first-child { margin-top: 0; }
 .doc-conteudo p { margin: 0 0 var(--doc-espaco-depois, 0.6em); text-align: var(--doc-alinhamento, left); text-indent: var(--doc-recuo, 0); }
 .doc-conteudo li p, .doc-conteudo td p, .doc-conteudo th p, .doc-conteudo blockquote p { text-indent: 0; }
-.doc-conteudo :is(h1, h2, h3, h4) { font-family: var(--doc-fonte-titulos, var(--doc-fonte, var(--fonte-texto))); text-transform: var(--doc-titulos-caixa, none); line-height: 1.25; text-indent: 0; }
-.doc-conteudo h1 { font-size: 1.6em; margin: 0.8em 0 0.4em; }
-.doc-conteudo h2 { font-size: 1.3em; margin: 0.7em 0 0.35em; }
-.doc-conteudo h3 { font-size: 1.12em; margin: 0.6em 0 0.3em; }
-.doc-conteudo h4 { font-size: 1em; margin: 0.5em 0 0.25em; }
+.doc-conteudo :is(h1, h2, h3, h4) { font-family: var(--doc-fonte-titulos, var(--doc-fonte, var(--fonte-texto))); text-transform: var(--doc-titulos-caixa, none); line-height: var(--doc-titulos-entrelinha, 1.25); text-indent: 0; }
+.doc-conteudo h1 { font-size: var(--doc-h1-tam, 1.6em); font-weight: var(--doc-h1-peso, 700); font-style: var(--doc-h1-estilo, normal); text-transform: var(--doc-h1-caixa, var(--doc-titulos-caixa, none)); text-align: var(--doc-h1-alin, left); margin: var(--doc-h1-antes, 0.8em) 0 var(--doc-h1-depois, 0.4em) var(--doc-h1-recuo, 0); }
+.doc-conteudo h2 { font-size: var(--doc-h2-tam, 1.3em); font-weight: var(--doc-h2-peso, 700); font-style: var(--doc-h2-estilo, normal); text-transform: var(--doc-h2-caixa, var(--doc-titulos-caixa, none)); text-align: var(--doc-h2-alin, left); margin: var(--doc-h2-antes, 0.7em) 0 var(--doc-h2-depois, 0.35em) var(--doc-h2-recuo, 0); }
+.doc-conteudo h3 { font-size: var(--doc-h3-tam, 1.12em); font-weight: var(--doc-h3-peso, 700); font-style: var(--doc-h3-estilo, normal); text-transform: var(--doc-h3-caixa, var(--doc-titulos-caixa, none)); text-align: var(--doc-h3-alin, left); margin: var(--doc-h3-antes, 0.6em) 0 var(--doc-h3-depois, 0.3em) var(--doc-h3-recuo, 0); }
+.doc-conteudo h4 { font-size: var(--doc-h4-tam, 1em); font-weight: var(--doc-h4-peso, 700); font-style: var(--doc-h4-estilo, normal); text-transform: var(--doc-h4-caixa, var(--doc-titulos-caixa, none)); text-align: var(--doc-h4-alin, left); margin: var(--doc-h4-antes, 0.5em) 0 var(--doc-h4-depois, 0.25em) var(--doc-h4-recuo, 0); }
+/* Títulos numerados: o número é do estilo (não entra no texto) e a segunda linha
+   começa embaixo da primeira letra do título. */
+.doc-conteudo .com-numero { padding-left: var(--num-larg); text-indent: calc(-1 * var(--num-larg)); }
+.doc-conteudo .com-numero:not(.fixo)::before { content: attr(data-numero) " "; }
+.doc-conteudo .titulo-sem-numero { text-align: var(--doc-sem-numero, left); margin-left: 0; }
 .doc-conteudo h1[data-estilo="titulo"] { font-size: 2.2em; text-align: center; margin: 0.4em 0 0.6em; }
 .doc-conteudo p[data-estilo="subtitulo"] { font-size: 1.25em; color: #4b5563; text-indent: 0; }
-.doc-conteudo p[data-estilo="legenda"] { font-size: 0.85em; color: #4b5563; font-style: italic; text-align: center; text-indent: 0; }
+.doc-conteudo p[data-estilo="legenda"] { font-size: var(--doc-leg-tam, 0.85em); line-height: var(--doc-leg-entrelinha, inherit); color: var(--doc-leg-cor, #4b5563); font-style: var(--doc-leg-estilo, italic); font-weight: var(--doc-leg-peso, inherit); text-align: var(--doc-leg-alin, center); text-indent: 0; }
+.doc-conteudo p[data-estilo="referencia"] { line-height: var(--doc-ref-entrelinha, 1.2); margin-bottom: var(--doc-ref-depois, 0.8em); text-align: var(--doc-ref-alin, left); padding-left: var(--doc-ref-recuo, 0); text-indent: calc(-1 * var(--doc-ref-recuo, 0cm)); overflow-wrap: anywhere; }
+/* Folha inteira (capa, folha de rosto): uma página, com o texto distribuído. */
+.doc-conteudo section[data-folha] { display: flex; flex-direction: column; height: var(--pg-util, 900px); overflow: hidden; }
+.doc-conteudo section[data-folha] p { margin: 0; text-align: center; text-indent: 0; }
+.doc-conteudo section[data-folha] [data-empurra] { margin-top: auto; }
+.doc-conteudo section[data-folha] p[data-estilo="natureza"] { margin-left: 50%; text-align: justify; line-height: 1; }
 .doc-conteudo p[data-estilo="destaque"] { padding: 0.6em 0.8em; border-left: 4px solid #2e7a80; background: #eef6f6; border-radius: 4px; text-indent: 0; }
 .doc-conteudo ul, .doc-conteudo ol { margin: 0 0 0.6em; padding-left: 1.6em; }
 .doc-conteudo ul[data-type="taskList"] { list-style: none; padding-left: 0.2em; }
 .doc-conteudo ul[data-type="taskList"] li { display: flex; gap: 0.5em; align-items: flex-start; }
 .doc-conteudo ul[data-type="taskList"] li > label { margin-top: 0.25em; }
-.doc-conteudo blockquote { margin: 0 0 0.6em 2.2cm; padding: 0; font-size: 0.92em; color: #374151; }
+.doc-conteudo blockquote { margin: var(--doc-cit-antes, 0) 0 var(--doc-cit-depois, 0.6em) var(--doc-cit-recuo, 2.2cm); padding: 0; font-size: var(--doc-cit-tam, 0.92em); line-height: var(--doc-cit-entrelinha, inherit); color: var(--doc-cit-cor, #374151); }
+.doc-conteudo blockquote p:last-child { margin-bottom: 0; }
 .doc-conteudo hr { border: none; border-top: 1px solid #c9ccd4; margin: 1em 0; }
 .doc-conteudo table { border-collapse: collapse; width: 100%; margin: 0 0 0.8em; table-layout: fixed; }
 .doc-conteudo td, .doc-conteudo th { border: 1px solid #b8bcc6; padding: 0.3em 0.5em; vertical-align: top; position: relative; }
@@ -1992,6 +2031,7 @@ input[type="date"].entrada-texto, input[type="time"].entrada-texto { color-schem
 .doc-conteudo .column-resize-handle { position: absolute; right: -2px; top: 0; bottom: 0; width: 4px; background: #60a5fa; pointer-events: none; }
 .doc-conteudo.resize-cursor { cursor: col-resize; }
 .doc-conteudo img { max-width: 100%; height: auto; border-radius: 2px; }
+.doc-papel .doc-conteudo img { max-height: var(--pg-util); object-fit: contain; }
 .doc-conteudo [data-resize-handle] { width: 12px; height: 12px; background: #fff; border: 2px solid #2563eb; border-radius: 50%; }
 .doc-conteudo mark { border-radius: 2px; padding: 0 1px; }
 .doc-conteudo a { color: #1d4ed8; text-decoration: underline; }
@@ -2000,10 +2040,6 @@ input[type="date"].entrada-texto, input[type="time"].entrada-texto { color-schem
 .doc-conteudo .ProseMirror-selectednode { outline: 2px solid #60a5fa; }
 .doc-conteudo p.is-editor-empty:first-child::before { content: attr(data-placeholder); color: #9ca3af; pointer-events: none; float: left; height: 0; }
 .fita-campo .entrada-texto, .fita-busca .entrada-texto, .fita-link .entrada-texto { border: 1px solid var(--cor-borda-controle); border-radius: 8px; padding: 0 0.6rem; background: var(--cor-superficie); color: var(--cor-texto); font: inherit; font-size: 0.9rem; }
-/* Espaço entre as folhas do documento: a cor do fundo do app (parece papel separado). */
-.documento-folhas .rm-pagination-gap { background-color: var(--cor-fundo) !important; border-left-color: var(--cor-fundo) !important; border-right-color: var(--cor-fundo) !important; border-top: 1px solid var(--cor-borda) !important; border-bottom: 1px solid var(--cor-borda) !important; }
-.documento-folhas .rm-with-pagination { border-color: var(--cor-borda) !important; }
-.documento-folhas .rm-page-header, .documento-folhas .rm-page-footer { color: #4b5563; font-family: var(--doc-fonte, var(--fonte-texto)); font-size: 10pt; }
 /* Conteúdo rico dentro da caixa de texto do caderno (o mesmo editor completo). */
 .caderno-caixa-area :is(h1, h2, h3, h4) { margin: 0.2em 0; line-height: 1.2; }
 .caderno-caixa-area h1 { font-size: 1.6em; } .caderno-caixa-area h2 { font-size: 1.3em; } .caderno-caixa-area h3 { font-size: 1.12em; }
@@ -2146,9 +2182,11 @@ input[type="date"].entrada-texto, input[type="time"].entrada-texto { color-schem
 .doc-conteudo .sumario, .caderno-caixa-area .sumario { margin: 0 0 1.5em; cursor: default; }
 .sumario .sumario-titulo { text-align: center; text-indent: 0; font-weight: 700; text-transform: uppercase; margin: 0 0 1em; }
 .sumario .sumario-item { display: flex; align-items: baseline; gap: 0.35em; text-indent: 0; text-align: left; margin: 0 0 0.3em; }
-.sumario .sumario-item.nivel-1 { font-weight: 700; }
-.sumario .sumario-item.nivel-2 { padding-left: 1.25em; }
-.sumario .sumario-item.nivel-3 { padding-left: 2.5em; font-style: italic; }
+.sumario .sumario-item.nivel-1 { font-weight: var(--doc-h1-peso, 700); text-transform: var(--doc-h1-caixa, none); }
+.sumario .sumario-item.nivel-2 { padding-left: var(--doc-sum-recuo, 1.25em); font-weight: var(--doc-h2-peso, 400); text-transform: var(--doc-h2-caixa, none); }
+.sumario .sumario-item.nivel-3 { padding-left: calc(2 * var(--doc-sum-recuo, 1.25em)); font-weight: var(--doc-h3-peso, 400); font-style: var(--doc-h3-estilo, italic); text-transform: var(--doc-h3-caixa, none); }
+/* Os números ocupam a mesma largura, para os títulos começarem alinhados (NBR 6027). */
+.sumario .sumario-numero { flex: none; min-width: calc(var(--sum-num, 1) * 1ch + 0.5ch); }
 .sumario .sumario-pontos { flex: 1; min-width: 1em; border-bottom: 1.5px dotted currentColor; transform: translateY(-0.25em); opacity: 0.7; }
 .sumario .sumario-pagina { min-width: 1.2em; text-align: right; }
 .ProseMirror .sumario.ProseMirror-selectednode { outline: 2px solid var(--cor-foco); outline-offset: 4px; border-radius: 4px; }

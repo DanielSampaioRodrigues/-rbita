@@ -60,6 +60,7 @@
     "@tauri-apps/plugin-process": "^2.4.0",
     "@tauri-apps/plugin-updater": "^2.14.0",
     "@tiptap/core": "3.31.4",
+    "@tiptap/extension-blockquote": "3.31.4",
     "@tiptap/extension-details": "3.31.4",
     "@tiptap/extension-highlight": "3.31.4",
     "@tiptap/extension-image": "3.31.4",
@@ -83,7 +84,6 @@
     "react": "^19.3.1",
     "react-aria-components": "^1.22.1",
     "react-dom": "^19.3.1",
-    "tiptap-pagination-plus": "3.1.0",
     "woff2-encoder": "2.0.0"
   },
   "devDependencies": {

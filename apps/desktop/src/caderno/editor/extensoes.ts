@@ -10,11 +10,12 @@ import { Superscript } from "@tiptap/extension-superscript";
 import { TableKit } from "@tiptap/extension-table";
 import { TextAlign } from "@tiptap/extension-text-align";
 import { TextStyleKit } from "@tiptap/extension-text-style";
-import { Typography } from "@tiptap/extension-typography";
 import { CharacterCount } from "@tiptap/extensions";
 import { StarterKit } from "@tiptap/starter-kit";
 import { AtalhoCaixa, Versalete } from "./maiusculas";
 import { AtalhosWord } from "./atalhosWord";
+import { Citacao, Digitar, ListaMarcadores, ListaNumerada, Tipografia } from "./digitar";
+import { AtributosPagina, FolhaInteira } from "./paginas";
 import { EspacoLetras } from "./espacoLetras";
 import { Sumario } from "./sumario";
 import { EstiloLetra } from "./meusEstilos";
@@ -67,9 +68,12 @@ export const AtributosParagrafo = Extension.create({
   },
 });
 
-/** Todas as extensões do editor (sem a paginação, que só o documento de texto usa). */
+/** Todas as extensões do editor (sem a divisão em páginas, que só o documento de texto usa). */
 export const extensoesBase = () => [
-  StarterKit.configure({ heading: { levels: [1, 2, 3, 4] }, link: { openOnClick: false, autolink: true, defaultProtocol: "https" }, codeBlock: false }),
+  StarterKit.configure({ heading: { levels: [1, 2, 3, 4] }, link: { openOnClick: false, autolink: true, defaultProtocol: "https" }, codeBlock: false, blockquote: false, bulletList: false, orderedList: false }),
+  Citacao,
+  ListaMarcadores,
+  ListaNumerada,
   TextStyleKit,
   Highlight.configure({ multicolor: true }),
   TextAlign.configure({ types: ["heading", "paragraph"] }),
@@ -79,12 +83,15 @@ export const extensoesBase = () => [
   Image.configure({ allowBase64: true, resize: { enabled: true, minWidth: 40, minHeight: 40, alwaysPreserveAspectRatio: true } }),
   Subscript,
   Superscript,
-  Typography,
+  Tipografia,
+  Digitar,
   Details.configure({ persist: true }),
   DetailsSummary,
   DetailsContent,
   CharacterCount,
   AtributosParagrafo,
+  AtributosPagina,
+  FolhaInteira,
   Versalete,
   AtalhoCaixa,
   AtalhosWord,

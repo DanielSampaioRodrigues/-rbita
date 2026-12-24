@@ -1,0 +1,49 @@
+{
+  "versao": "2026-12",
+  "normas": {
+    "abnt": {
+      "nome": "ABNT",
+      "base": ["NBR 14724:2024 (trabalhos acadêmicos)", "NBR 6024:2012 (numeração das seções)", "NBR 6027:2012 (sumário)", "NBR 6028:2021 (resumo)", "NBR 10520:2023 (citações)", "NBR 6023:2025 (referências)"],
+      "tamanhoPagina": "a4",
+      "margens": { "topo": 3, "baixo": 2, "esquerda": 3, "direita": 2 },
+      "texto": { "fonte": "serifa", "tamanho": 12, "entrelinha": 1.5, "recuo": 1.25, "depois": 0, "alinhamento": "justify" },
+      "titulos": [
+        { "tamanho": 12, "negrito": true, "italico": false, "maiusculas": true, "alinhamento": "left", "recuo": 0, "antes": 18, "depois": 18 },
+        { "tamanho": 12, "negrito": false, "italico": false, "maiusculas": true, "alinhamento": "left", "recuo": 0, "antes": 18, "depois": 18 },
+        { "tamanho": 12, "negrito": true, "italico": false, "maiusculas": false, "alinhamento": "left", "recuo": 0, "antes": 18, "depois": 18 },
+        { "tamanho": 12, "negrito": false, "italico": true, "maiusculas": false, "alinhamento": "left", "recuo": 0, "antes": 18, "depois": 18 }
+      ],
+      "numerarTitulos": true,
+      "tituloNovaPagina": true,
+      "semNumeroNoCentro": true,
+      "citacaoLonga": { "recuo": 4, "tamanho": 10, "entrelinha": 1, "antes": 12, "depois": 18, "minimoPalavras": 0, "minimoLinhas": 3 },
+      "legenda": { "tamanho": 10, "entrelinha": 1, "alinhamento": "center", "italico": false, "negrito": false },
+      "referencias": { "titulo": "Referências", "entrelinha": 1, "depois": 12, "recuoFrances": 0, "alinhamento": "left" },
+      "numeroDaPagina": { "onde": "cima-direita", "desde": "texto" },
+      "resumo": { "minimo": 150, "maximo": 500 },
+      "sumario": true
+    },
+    "apa": {
+      "nome": "APA",
+      "base": ["Publication Manual of the American Psychological Association, 7ª edição (trabalho de estudante)"],
+      "tamanhoPagina": "a4",
+      "margens": { "topo": 2.54, "baixo": 2.54, "esquerda": 2.54, "direita": 2.54 },
+      "texto": { "fonte": "serifa", "tamanho": 12, "entrelinha": 2, "recuo": 1.27, "depois": 0, "alinhamento": "left" },
+      "titulos": [
+        { "tamanho": 12, "negrito": true, "italico": false, "maiusculas": false, "alinhamento": "center", "recuo": 0, "antes": 0, "depois": 0 },
+        { "tamanho": 12, "negrito": true, "italico": false, "maiusculas": false, "alinhamento": "left", "recuo": 0, "antes": 0, "depois": 0 },
+        { "tamanho": 12, "negrito": true, "italico": true, "maiusculas": false, "alinhamento": "left", "recuo": 0, "antes": 0, "depois": 0 },
+        { "tamanho": 12, "negrito": true, "italico": false, "maiusculas": false, "alinhamento": "left", "recuo": 1.27, "antes": 0, "depois": 0 }
+      ],
+      "numerarTitulos": false,
+      "tituloNovaPagina": false,
+      "semNumeroNoCentro": true,
+      "citacaoLonga": { "recuo": 1.27, "tamanho": 12, "entrelinha": 2, "antes": 0, "depois": 0, "minimoPalavras": 40, "minimoLinhas": 0 },
+      "legenda": { "tamanho": 12, "entrelinha": 2, "alinhamento": "left", "italico": true, "negrito": false },
+      "referencias": { "titulo": "Referências", "entrelinha": 2, "depois": 0, "recuoFrances": 1.27, "alinhamento": "left" },
+      "numeroDaPagina": { "onde": "cima-direita", "desde": "primeira" },
+      "resumo": { "minimo": 0, "maximo": 250 },
+      "sumario": false
+    }
+  }
+}

@@ -14,6 +14,8 @@ import {
 } from "../../icones";
 import { textos } from "../../textos/pt-BR";
 import { ESPACOS_LETRAS, lerEspaco, nomeDoEspaco } from "./espacoLetras";
+import { configDaNorma, eNorma } from "../normas/regras";
+import { normasAtuais } from "../normas/atualizar";
 import { CONJUNTOS, lerPt, MARGENS, ocorrencias, type ConfigDocumento, type ConjuntoEstilo, type EstiloParagrafo } from "./estilos";
 import { aplicarCaixa, type Caixa } from "./maiusculas";
 import { JanelaEstilo, JanelaMeusEstilos } from "./JanelaEstilos";
@@ -71,13 +73,16 @@ export function SeletorEspaco({ valor, aoMudar }: { valor: number; aoMudar: (pt:
   );
 }
 
-export function FitaTexto({ editor, compacta, config, aoConfig, tamanhoCss = (n) => `${n}pt`, extra }: {
+export function FitaTexto({ editor, compacta, config, aoConfig, inteiras, aoInteiras, tamanhoCss = (n) => `${n}pt`, extra }: {
   editor: Editor;
   /** Dentro do caderno (barra de contexto): sem a aba Página. */
   compacta?: boolean;
   /** Documento de texto: tamanho, margens, cabeçalho e rodapé. */
   config?: ConfigDocumento;
   aoConfig?: (c: ConfigDocumento) => void;
+  /** Ver as folhas inteiras, com as margens (só no documento). */
+  inteiras?: boolean;
+  aoInteiras?: (v: boolean) => void;
   /** Como escrever o tamanho da letra (a caixa do caderno acompanha o zoom da página). */
   tamanhoCss?: (pt: number) => string;
   /** Botões a mais no fim da aba Início (ditado, fundo da nota, apagar, pronto...). */
@@ -94,8 +99,8 @@ export function FitaTexto({ editor, compacta, config, aoConfig, tamanhoCss = (n)
     editor,
     selector: ({ editor: ed }) => {
       const estilo: EstiloParagrafo = ed.isActive("heading", { level: 1 }) ? (ed.getAttributes("heading").estilo === "titulo" ? "titulo" : "h1")
-        : ed.isActive("heading", { level: 2 }) ? "h2" : ed.isActive("heading", { level: 3 }) ? "h3" : ed.isActive("blockquote") ? "citacao"
-        : (["subtitulo", "legenda", "destaque"].includes(ed.getAttributes("paragraph").estilo) ? ed.getAttributes("paragraph").estilo : "p");
+        : ed.isActive("heading", { level: 2 }) ? "h2" : ed.isActive("heading", { level: 3 }) ? "h3" : ed.isActive("heading", { level: 4 }) ? "h4" : ed.isActive("blockquote") ? "citacao"
+        : (["subtitulo", "legenda", "referencia", "destaque"].includes(ed.getAttributes("paragraph").estilo) ? ed.getAttributes("paragraph").estilo : "p");
       const ts = ed.getAttributes("textStyle");
       const bloco = ed.isActive("heading") ? ed.getAttributes("heading") : ed.getAttributes("paragraph");
       // Contagem pelo texto do documento (a mesma regra do Word: palavras separadas por espaço).
@@ -128,7 +133,7 @@ export function FitaTexto({ editor, compacta, config, aoConfig, tamanhoCss = (n)
     const ch = c();
     if (v === "p") ch.setParagraph().updateAttributes("paragraph", { estilo: null });
     else if (v === "titulo") ch.setHeading({ level: 1 }).updateAttributes("heading", { estilo: "titulo" });
-    else if (v === "h1" || v === "h2" || v === "h3") ch.setHeading({ level: Number(v.slice(1)) as 1 | 2 | 3 }).updateAttributes("heading", { estilo: null });
+    else if (v === "h1" || v === "h2" || v === "h3" || v === "h4") ch.setHeading({ level: Number(v.slice(1)) as 1 | 2 | 3 | 4 }).updateAttributes("heading", { estilo: null });
     else if (v === "citacao") ch.setParagraph().setBlockquote();
     else ch.setParagraph().updateAttributes("paragraph", { estilo: v });
     ch.run();
@@ -380,6 +385,7 @@ export function FitaTexto({ editor, compacta, config, aoConfig, tamanhoCss = (n)
             {sep}
             <span className="fita-grupo">
               <button type="button" className="fita-botao largo" onClick={() => c().toggleBlockquote().run()}><Quote size="1.05em" aria-hidden="true" /> {t.citacao}</button>
+              {config && <button type="button" className="fita-botao largo" title="Ctrl + Enter" onClick={() => c().quebraDePagina().run()}><Plus size="1.05em" aria-hidden="true" /> {t.pagina.quebra}</button>}
               <button type="button" className="fita-botao largo" onClick={() => c().setHorizontalRule().run()}><Minus size="1.05em" aria-hidden="true" /> {t.linha}</button>
               <button type="button" className="fita-botao largo" onClick={() => c().setDetails().run()}><ChevronDown size="1.05em" aria-hidden="true" /> {t.recolhivel}</button>
               <MenuTrigger>
@@ -407,7 +413,8 @@ export function FitaTexto({ editor, compacta, config, aoConfig, tamanhoCss = (n)
           <>
             <select className="fita-select largo" aria-label={t.pagina.conjunto} value={config.conjunto} onChange={(ev) => {
               const conjunto = ev.target.value as ConjuntoEstilo;
-              aoConfig({ ...config, conjunto, margens: CONJUNTOS[conjunto].margens });
+              if (eNorma(conjunto)) aoConfig(configDaNorma(conjunto, normasAtuais().normas[conjunto], config));
+              else aoConfig({ ...config, conjunto, regras: undefined, numeroDesde: undefined, margens: CONJUNTOS[conjunto].margens });
             }}>
               {(Object.keys(CONJUNTOS) as ConjuntoEstilo[]).map((k) => <option key={k} value={k}>{t.pagina.conjuntos[k]}</option>)}
             </select>
@@ -422,6 +429,7 @@ export function FitaTexto({ editor, compacta, config, aoConfig, tamanhoCss = (n)
             <select className="fita-select largo" aria-label={t.pagina.numero} value={config.numero} onChange={(ev) => aoConfig({ ...config, numero: ev.target.value as ConfigDocumento["numero"] })}>
               {(["nenhum", "baixo-direita", "baixo-centro", "cima-direita"] as const).map((k) => <option key={k} value={k}>{t.pagina.numeros[k]}</option>)}
             </select>
+            {aoInteiras && <button type="button" className={inteiras ? "fita-botao largo ativo" : "fita-botao largo"} aria-pressed={!!inteiras} onClick={() => aoInteiras(!inteiras)}>{t.pagina.inteiras}</button>}
             <label className="fita-campo">{t.pagina.cabecalho}
               <input className="entrada-texto" value={config.cabecalho} maxLength={200} onChange={(ev) => aoConfig({ ...config, cabecalho: ev.target.value })} placeholder={t.pagina.cabecalhoExemplo} />
             </label>

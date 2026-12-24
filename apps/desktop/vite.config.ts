@@ -60,7 +60,9 @@ function versaoDeNavegador(): Plugin {
       // O que mudou nesta versão: o primeiro bloco das notas (antes do primeiro "---").
       const notas = readFileSync(new URL("./notas-da-versao.md", import.meta.url), "utf8").split(/\n---\n/)[0].trim();
       this.emitFile({ type: "asset", fileName: "versao.json", source: JSON.stringify({ versao: pacote.version, notas }) });
-      const arquivos = [...new Set([...Object.keys(bundle), "index.html", ...icones, "manifest.webmanifest"])].filter((f) => f !== "versao.json" && f !== "sw.js").sort();
+      // As regras da ABNT e da APA: o app (também o do Windows) procura aqui se há novas.
+      this.emitFile({ type: "asset", fileName: "normas.json", source: readFileSync(new URL("./src/caderno/normas/regras.json", import.meta.url), "utf8") });
+      const arquivos = [...new Set([...Object.keys(bundle), "index.html", ...icones, "manifest.webmanifest"])].filter((f) => f !== "versao.json" && f !== "normas.json" && f !== "sw.js").sort();
       const sw = readFileSync(new URL("sw.js", pasta), "utf8").replace("__VERSAO__", pacote.version).replace("__ARQUIVOS__", JSON.stringify(arquivos));
       this.emitFile({ type: "asset", fileName: "sw.js", source: sw });
     },

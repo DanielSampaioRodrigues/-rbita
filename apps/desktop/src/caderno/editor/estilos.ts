@@ -1,9 +1,11 @@
 // Estilos do editor de texto (puros, testáveis): estilos de parágrafo (como no Word),
 // conjuntos de estilo do documento (ABNT, APA...) e as margens prontas.
+import { eNorma, lerRegras, varsDasRegras, type Regras } from "../normas/regras";
+import type { ConfigPaginas } from "./paginas";
 
 /** Estilos de parágrafo oferecidos. "p" é o texto normal. */
-export type EstiloParagrafo = "p" | "titulo" | "subtitulo" | "h1" | "h2" | "h3" | "citacao" | "legenda" | "destaque";
-export const ESTILOS_PARAGRAFO: EstiloParagrafo[] = ["p", "titulo", "subtitulo", "h1", "h2", "h3", "citacao", "legenda", "destaque"];
+export type EstiloParagrafo = "p" | "titulo" | "subtitulo" | "h1" | "h2" | "h3" | "citacao" | "h4" | "legenda" | "referencia" | "destaque";
+export const ESTILOS_PARAGRAFO: EstiloParagrafo[] = ["p", "titulo", "subtitulo", "h1", "h2", "h3", "h4", "citacao", "legenda", "referencia", "destaque"];
 
 /** Conjuntos de estilo do documento: fonte, tamanho, entrelinha e o jeito dos títulos. */
 export type ConjuntoEstilo = "orbita" | "abnt" | "apa" | "classico" | "moderno" | "leitura";
@@ -72,6 +74,23 @@ export interface ConfigDocumento {
   rodape: string;
   /** Onde fica o número da página. */
   numero: "nenhum" | "baixo-direita" | "baixo-centro" | "cima-direita";
+  /** A partir de onde o número aparece: da primeira página ou da introdução. */
+  numeroDesde?: "primeira" | "texto";
+  /** As regras da norma com que o documento foi formatado (a cópia fica nele). */
+  regras?: Regras;
+  /** Na ABNT, a letra pode ser com serifa (Times) ou sem (Arial). */
+  fonteNorma?: "serifa" | "semSerifa";
+}
+/** As variáveis CSS do documento: as da norma, se ele tem uma, ou as do conjunto. */
+export const varsDoDocumento = (c: ConfigDocumento) => (c.regras && eNorma(c.conjunto) ? varsDasRegras(c.regras, c.fonteNorma) : varsDoConjunto(CONJUNTOS[c.conjunto]));
+/** O que a divisão em páginas precisa saber. */
+export function configPaginas(c: ConfigDocumento, corrida = false): ConfigPaginas {
+  const m = medidaDocumento(c.tamanho);
+  const r = eNorma(c.conjunto) ? c.regras : undefined;
+  return {
+    largura: m.largura, util: Math.max(120, m.altura - cm(c.margens.topo) - cm(c.margens.baixo)), corrida,
+    tituloNovaPagina: !!r?.tituloNovaPagina, numerarTitulos: !!r?.numerarTitulos, numeroDesdeOTexto: c.numeroDesde === "texto",
+  };
 }
 export const CONFIG_PADRAO: ConfigDocumento = { tamanho: "a4", margens: MARGENS.normal, conjunto: "orbita", cabecalho: "", rodape: "", numero: "baixo-direita" };
 
@@ -82,6 +101,7 @@ export function lerConfigDocumento(bruto: unknown): ConfigDocumento {
   const b = (bruto && typeof bruto === "object" ? bruto : {}) as Partial<ConfigDocumento>;
   const conjunto = b.conjunto && b.conjunto in CONJUNTOS ? b.conjunto : CONFIG_PADRAO.conjunto;
   const m = b.margens;
+  const regras = b.regras ? lerRegras(b.regras) : null;
   const num = (v: unknown, p: number) => (typeof v === "number" && v >= 0 && v <= 10 ? v : p);
   return {
     tamanho: b.tamanho === "a5" || b.tamanho === "carta" ? b.tamanho : "a4",
@@ -90,22 +110,13 @@ export function lerConfigDocumento(bruto: unknown): ConfigDocumento {
     cabecalho: typeof b.cabecalho === "string" ? b.cabecalho.slice(0, 200) : "",
     rodape: typeof b.rodape === "string" ? b.rodape.slice(0, 200) : "",
     numero: (["nenhum", "baixo-direita", "baixo-centro", "cima-direita"] as const).includes(b.numero as never) ? (b.numero as ConfigDocumento["numero"]) : "baixo-direita",
+    ...(b.numeroDesde === "texto" ? { numeroDesde: "texto" as const } : {}),
+    ...(regras ? { regras, fonteNorma: b.fonteNorma === "semSerifa" || b.fonteNorma === "serifa" ? b.fonteNorma : regras.texto.fonte } : {}),
   };
 }
 
-/** Escapa texto simples para usar como HTML no cabeçalho e no rodapé. */
+/** Escapa texto simples para usar como HTML. */
 export const escaparHtml = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-
-/** Cabeçalho e rodapé da paginação, com o número da página onde a pessoa escolheu. */
-export function cabecalhoRodape(c: ConfigDocumento): { headerLeft: string; headerRight: string; footerLeft: string; footerRight: string } {
-  const n = "{page}";
-  return {
-    headerLeft: escaparHtml(c.cabecalho),
-    headerRight: c.numero === "cima-direita" ? n : "",
-    footerLeft: c.numero === "baixo-centro" ? `<div style="text-align:center">${escaparHtml(c.rodape)}${c.rodape ? " · " : ""}${n}</div>` : escaparHtml(c.rodape),
-    footerRight: c.numero === "baixo-direita" ? n : "",
-  };
-}
 
 /** Localizar: posições (no texto corrido) de cada ocorrência, sem ligar para maiúsculas e acentos. */
 export function semAcento(s: string): string {

@@ -63,8 +63,8 @@ self.addEventListener("fetch", (e) => {
   if (req.method !== "GET" || !req.url.startsWith(BASE)) return;
   const caminho = req.url.slice(BASE.length).split(/[?#]/)[0];
 
-  // A versão publicada mais nova: sempre da internet, nunca guardada.
-  if (caminho === "versao.json") return;
+  // A versão publicada e as normas mais novas: sempre da internet, nunca guardadas.
+  if (caminho === "versao.json" || caminho === "normas.json") return;
 
   // Abrir o app: a página da versão ativa (funciona sem internet).
   if (req.mode === "navigate") {

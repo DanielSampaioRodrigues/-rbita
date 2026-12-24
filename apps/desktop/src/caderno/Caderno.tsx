@@ -3718,7 +3718,7 @@ function CaixaEditor({ tx, estilo, slot, negritoPadrao, aoTamPadrao, aoPatch, ao
     content: tx.texto || "",
     autofocus: "end",
     editorProps: {
-      attributes: { class: "caderno-caixa-area", "aria-label": t.texto.campo },
+      attributes: { class: "caderno-caixa-area", "aria-label": t.texto.campo, spellcheck: "true", lang: "pt-BR" },
       handleKeyDown: (_v, ev) => {
         if (ev.key === "Escape" || (ev.key === "Enter" && (ev.ctrlKey || ev.metaKey))) { ev.preventDefault(); aoFim(); return true; }
         return false;
