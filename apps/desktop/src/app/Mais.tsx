@@ -8,6 +8,7 @@ import { useMudancas } from "../dados";
 import { usePreferencias } from "../estado";
 import { Keyboard, Lock } from "../icones";
 import { MAXIMO_BARRA, SECOES_JUNTAS, type SecaoMenu } from "../preferencias";
+import { oQueVem, type DadosVem } from "../pets/contas";
 import { proximoNaSaude, type DadosExame, type DadosVacina } from "../saude/listaExames";
 import { textos } from "../textos/pt-BR";
 import { useRecado } from "./Recado";
@@ -39,6 +40,10 @@ function useDetalhes(): Partial<Record<Secao, string>> {
     Promise.all([api.listarFichas<DadosExame>("exame"), api.listarFichas<DadosVacina>("vacina")]).then(([es, vs]) => {
       const x = proximoNaSaude(es, vs, hoje);
       por("saude", x ? t.detalhes.saude(x.tipo, dataCurta(x.ficha.dados.data, hoje)) : undefined);
+    }, () => {});
+    api.listarFichas<DadosVem>("pet_vem").then((vs) => {
+      const x = oQueVem(vs, null).find((v) => v.dados.repete !== "diaria" && v.dados.data >= hoje);
+      por("pets", x ? t.detalhes.pets(x.titulo, dataCurta(x.dados.data, hoje)) : undefined);
     }, () => {});
     return () => { vivo = false; };
   }, [mudancas]);

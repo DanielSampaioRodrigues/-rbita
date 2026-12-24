@@ -12,7 +12,7 @@ const nomeDe = (caminho: string) => caminho.split(/[\\/]/).pop() || caminho;
  * Os arquivos de uma ficha. Se ela já existe, são os anexos dela; se ainda é nova, a pessoa
  * escolhe agora e eles entram quando ela salvar (`anexarNovos`).
  */
-export function Arquivos({ id, novos, aoMudar }: { id: string; novos: string[]; aoMudar: (novos: string[]) => void }) {
+export function Arquivos({ id, novos, aoMudar, rotulo = t.arquivos }: { id: string; novos: string[]; aoMudar: (novos: string[]) => void; rotulo?: string }) {
   const [ocupado, setOcupado] = useState(false);
   if (id) return <AnexosDoItem id={id} />;
   const escolher = async () => {
@@ -24,7 +24,7 @@ export function Arquivos({ id, novos, aoMudar }: { id: string; novos: string[]; 
   };
   return (
     <div className="campo">
-      <span className="campo-rotulo">{t.arquivos}</span>
+      <span className="campo-rotulo">{rotulo}</span>
       {novos.length > 0 && (
         <ul className="lista-simples sem-marcador">
           {novos.map((c) => (

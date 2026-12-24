@@ -13,7 +13,7 @@ const ATRAS = 60, FRENTE = 800;
 const lerEventos = (hoje: Date) => api.listarEventos(hoje.getTime() - ATRAS * DIA, hoje.getTime() + FRENTE * DIA);
 
 /** Deixa o compromisso igual à ficha e devolve o id dele. Sem `c` (ou sem data), tira da Agenda. */
-export async function porNaAgenda(eventoId: string | null | undefined, c: { titulo: string; data: string; hora: string; notas: string } | null): Promise<string | null> {
+export async function porNaAgenda(eventoId: string | null | undefined, c: { titulo: string; data: string; hora: string; notas: string; todoDia?: boolean; minutos?: number } | null): Promise<string | null> {
   if (!c?.data) {
     if (eventoId) await api.excluirEvento(eventoId).catch(() => {});
     return null;
@@ -22,10 +22,10 @@ export async function porNaAgenda(eventoId: string | null | undefined, c: { titu
   const dia = deChave(c.data);
   const [h, m] = c.hora.split(":").map(Number);
   const inicio = c.hora ? new Date(dia.getFullYear(), dia.getMonth(), dia.getDate(), h, m) : dia;
-  const fim = c.hora ? new Date(inicio.getTime() + 3_600_000) : somarDias(dia, 1);
+  const fim = c.hora ? new Date(inicio.getTime() + (c.minutos ?? 60) * 60_000) : somarDias(dia, 1);
   const evento: Evento = {
     id: antigo?.id ?? "", titulo: c.titulo, inicio: inicio.getTime(), fim: fim.getTime(), diaInteiro: !c.hora,
-    repeticao: null, modelo: false, notas: c.notas, excecoes: [], cor: antigo?.cor ?? null,
+    repeticao: c.todoDia ? { frequencia: "diaria", dias: [], ate: null } : null, modelo: false, notas: c.notas, excecoes: antigo?.excecoes ?? [], cor: antigo?.cor ?? null,
   };
   return (await api.salvarEvento(evento)).id;
 }

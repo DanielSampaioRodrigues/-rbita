@@ -209,6 +209,15 @@ Serve do ensino fundamental e médio à faculdade e à pós. O vocabulário e as
 - Cada interesse abre num **quadro livre** com cartões soltos (texto, arquivo, imagem, link, áudio) que a pessoa arrasta, e uma **camada de desenho à mão** sobre o quadro todo (modo quadro branco: caneta com cores e espessura, borracha que apaga por partes, desfazer, limpar), reaproveitando o motor de traços do caderno.
 - Espaço de prazer, sem metas nem cobrança de produtividade.
 
+### Pets (0.58.0; pedido da comunidade, aprovado por Dan em 24/12/2026)
+
+Saúde e cuidados de quem mora com a pessoa. Tela `src/pets/Pets.tsx`, contas em `contas.ts` (testadas).
+
+- **Retratos** no alto: a foto, ou a silhueta do bicho contra a serra enquanto não há foto. Cada pet tem nome, que bicho é (gato, cachorro ou outro), dia em que nasceu (se quiser) e foto.
+- **O que vem**: vacina, consulta e remédio, com repetição (uma vez, todo dia, todo mês, a cada 3 meses, todo ano). Vai para a Agenda junto com o nome do pet; mudar o dia lá muda aqui. "Já foi" guarda em **Já foram** (serve de carteira de vacinação) e marca a próxima sozinho quando repete.
+- **Faz quanto tempo**: cada cuidado (areia, banho, vermífugo) mostra há quantos dias foi feito, com "Fiz hoje" e "Desfazer". Sem prazo, sem meta e sem cor de alerta.
+- **Cartão para quem vai cuidar**: comida, remédios (já vem com os de todo dia), veterinária, do que gosta e do que tem medo. Sai em PDF com a foto ou como texto para colar.
+
 ### 9. Caderno infinito
 
 - **Vários cadernos**, quantos a pessoa quiser, organizados numa **estante** com pastas e etiquetas (por exemplo: faculdade, terapia, ideias, desenho).

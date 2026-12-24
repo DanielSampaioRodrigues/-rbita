@@ -39,6 +39,7 @@ import { TAMANHOS } from "../preferencias";
 import { ProvedorLimite } from "../projetos/Limite";
 import { textos } from "../textos/pt-BR";
 import { PaginaCompras } from "../compras/Compras";
+import { PaginaPets } from "../pets/Pets";
 import { Captura } from "./Captura";
 import type { Coisa } from "./coisas";
 import { JanelaAtalhos } from "./JanelaAtalhos";
@@ -221,6 +222,7 @@ export function App() {
     else if (secao === "estudos") pagina = <PaginaEstudos aoIr={irPara} aoAbrirProjeto={abrirProjeto} />;
     else if (secao === "dinheiro") pagina = <PaginaDinheiro />;
     else if (secao === "compras") pagina = <PaginaCompras />;
+    else if (secao === "pets") pagina = <PaginaPets />;
     else if (secao === "hobbies") pagina = <PaginaHobbies />;
     else if (secao === "leitura") pagina = <PaginaLeitura />;
     else if (secao === "caderno") pagina = <PaginaCaderno />;

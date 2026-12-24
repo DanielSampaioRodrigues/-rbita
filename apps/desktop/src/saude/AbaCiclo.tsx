@@ -11,7 +11,7 @@ import { novaFicha, useFichas } from "../fichas";
 import { Pencil } from "../icones";
 import { textos } from "../textos/pt-BR";
 import { contar, emOrdem, type Ciclo, type ContaDoCiclo, type DadosCiclo } from "./contaCiclo";
-import { useGravar } from "./Exames";
+import { useGravar } from "../componentes/PeDaFicha";
 import { JanelaComoEstou } from "./RegistroRapido";
 
 const t = textos.saude.ciclo;

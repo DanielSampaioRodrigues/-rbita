@@ -28,6 +28,14 @@ const ESTILO: Record<Pedaco["tag"], string> = {
   li: "margin: 0 0 6px; padding-left: 18px; position: relative",
 };
 
+/** Recorta a foto num quadrado, pelo meio: o PDF não corta imagem sozinho. */
+function quadrada(img: HTMLImageElement, lado = 640): string {
+  const l = Math.min(img.naturalWidth, img.naturalHeight), c = document.createElement("canvas");
+  c.width = c.height = Math.min(lado, l);
+  c.getContext("2d")!.drawImage(img, (img.naturalWidth - l) / 2, (img.naturalHeight - l) / 2, l, l, 0, 0, c.width, c.height);
+  return c.toDataURL("image/jpeg", 0.9);
+}
+
 function montar(texto: string, foto?: string | null): { raiz: HTMLElement; pronto: Promise<unknown> } {
   const raiz = document.createElement("div");
   raiz.setAttribute("aria-hidden", "true");
@@ -36,9 +44,9 @@ function montar(texto: string, foto?: string | null): { raiz: HTMLElement; pront
   if (foto) {
     const img = document.createElement("img");
     img.src = foto;
-    img.style.cssText = "float: right; width: 170px; height: 170px; object-fit: cover; margin: 0 0 16px 24px";
+    img.style.cssText = "float: right; width: 170px; height: 170px; margin: 0 0 16px 24px";
     raiz.appendChild(img);
-    pronto = img.decode().catch(() => img.remove());
+    pronto = img.decode().then(() => { img.src = quadrada(img); return img.decode(); }).catch(() => img.remove());
   }
   for (const p of pedacos(texto)) {
     const el = document.createElement("div");
