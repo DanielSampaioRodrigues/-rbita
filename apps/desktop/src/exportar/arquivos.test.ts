@@ -8,7 +8,25 @@ import { escolherFamilia, familiasDaPilha } from "./fontesPdf";
 import { anguloDoDegrade, separarCamadas } from "./fundos";
 import { pedacos, semMarcas } from "./folha";
 import { caminhoDeElemento, caminhoRetangulo, compor, lerCor, lerRaio } from "./medir";
-import { gerarPdf } from "./pdf";
+import { caminhoEmPdf, gerarPdf } from "./pdf";
+
+describe("exportar: traços direto no PDF", () => {
+  it("escreve reta, curva e fecho com duas casas", () => {
+    expect(caminhoEmPdf("M1.23456 2L10 20C1 2 3 4 5 6Z")).toBe("1.23 2 m\n10 20 l\n1 2 3 4 5 6 c\nh");
+  });
+  it("curva de um ponto vira a de dois; quase reta vira reta", () => {
+    expect(caminhoEmPdf("M0 0Q30 30 60 0")).toBe("0 0 m\n20 20 40 20 60 0 c");
+    expect(caminhoEmPdf("M0 0 Q 5 0.02 10 0")).toBe("0 0 m\n10 0 l");
+  });
+  it("junta retas na mesma direção, mas não a volta", () => {
+    expect(caminhoEmPdf("M0 0L1 0L2 0L3 0L3 5")).toBe("0 0 m\n3 0 l\n3 5 l");
+    expect(caminhoEmPdf("M0 0L10 0L4 0")).toBe("0 0 m\n10 0 l\n4 0 l");
+  });
+  it("o que não conhece fica com a biblioteca", () => {
+    expect(caminhoEmPdf("M0 0A5 5 0 0 1 10 10")).toBeNull();
+    expect(caminhoEmPdf("m0 0l5 5")).toBeNull();
+  });
+});
 
 describe("exportar: contas da medição", () => {
   it("lê as cores do CSS calculado", () => {

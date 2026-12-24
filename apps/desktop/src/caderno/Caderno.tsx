@@ -65,6 +65,7 @@ import { extensoesBase } from "./editor/extensoes";
 import { acaoDoGesto, criarDetectorDeToques, type AcaoGesto } from "./gestos";
 import { comPasso, comTextoPronto, paginaDoPasso, type Historia } from "./historia";
 import { lerOnde, useGuardarOnde, type OndeParou } from "./onde";
+import { useJaEstevePerto, usePerto } from "./perto";
 import { ENCAIXE_PADRAO, larguraDaPagina, paginaAoSoltar, paginaNaPosicao, type Encaixe } from "./visor";
 import { assentarTexto, caixaDe, centrarNaForma, escreverNaForma, ligarCaixas, LADOS_CAIXA, novaCaixa, type Cantos, type LadoCaixa } from "./caixas";
 import { Estante } from "./Estante";
@@ -1110,16 +1111,36 @@ function CadernoAberto({ caderno, abas, aoTrocar, aoFecharAba, aoFechar }: { cad
       if (carregadas.current.has(p.id)) continue;
       carregadas.current.add(p.id);
       api.carregarCenaCaderno(p.id).then((txt) => {
-        // A lista de páginas pode ter mudado enquanto esta carregava: o que chegou vale do mesmo jeito.
-        if (!montado.current || lidas.current.has(p.id)) return;
-        lidas.current.add(p.id);
-        const lida = lerCena(txt), local = cenasRef.current[p.id], c = juntarCenas(lida, local);
-        setCenas((m) => ({ ...m, [p.id]: c }));
-        setHistoria((h) => ({ ...h, [p.id]: local ? { pilha: [lida, c], vez: [0, ++passoSeq.current], i: 1 } : { pilha: [c], vez: [0], i: 0 } }));
-        if (local) agendarSalvarCena(p.id, c);
+        chegaram.current.set(p.id, txt);
+        // A página aberta entra na hora; as outras, em grupo: redesenhar a tela a cada página travava os cadernos grandes.
+        if (p.id === selIdRef.current) porQueChegaram();
+        else if (!esperaChegar.current) esperaChegar.current = setTimeout(porQueChegaram, 60);
       }, (e) => { carregadas.current.delete(p.id); if (montado.current) setErro(mensagem(e)); });
     }
   }, [paginas]); // eslint-disable-line react-hooks/exhaustive-deps
+  const chegaram = useRef(new Map<string, string>());
+  const esperaChegar = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const porQueChegaram = () => {
+    clearTimeout(esperaChegar.current);
+    esperaChegar.current = undefined;
+    const lote = [...chegaram.current];
+    chegaram.current.clear();
+    if (!montado.current) return;
+    const novas: Record<string, Cena> = {}, hist: Record<string, Historia> = {};
+    for (const [id, txt] of lote) {
+      // A lista de páginas pode ter mudado enquanto esta carregava: o que chegou vale do mesmo jeito.
+      if (lidas.current.has(id)) continue;
+      lidas.current.add(id);
+      const lida = lerCena(txt), local = cenasRef.current[id], c = juntarCenas(lida, local);
+      novas[id] = c;
+      hist[id] = local ? { pilha: [lida, c], vez: [0, ++passoSeq.current], i: 1 } : { pilha: [c], vez: [0], i: 0 };
+      if (local) agendarSalvarCena(id, c);
+    }
+    if (!Object.keys(novas).length) return;
+    cenasRef.current = { ...cenasRef.current, ...novas };
+    setCenas((m) => ({ ...m, ...novas }));
+    setHistoria((h) => ({ ...h, ...hist }));
+  };
 
   const infinito = caderno.modo === "infinito";
   // Documento de texto: abre na ferramenta Texto e com a página na largura toda (letra maior).
@@ -3129,13 +3150,21 @@ function CadernoAberto({ caderno, abas, aoTrocar, aoFecharAba, aoFechar }: { cad
     const faltaImagem = alvo.some((p) => (cenas[p.id]?.elementos ?? []).some((e) => e.tipo === "imagem" && !imagemUrl(e.anexoId))
       || (folhaDe(p).modelo === "proprio" && !!folhaDe(p).anexoId && !imagemUrl(folhaDe(p).anexoId)));
     if (alvo.some((p) => !cenas[p.id]) || faltaImagem) { recado(te.carregando); return null; }
+    if (id === "cadernoPdf" && !infinito) {
+      // De poucas em poucas páginas: medir tudo de uma vez parava a tela nos cadernos grandes.
+      const aosPoucos = async function* () { for (let i = 0; i < alvo.length; i += 4) yield* await medirParaExportar(alvo.slice(i, i + 4).map((p) => p.id)); };
+      const { gerarPdf } = await import("../exportar/pdf");
+      let avisei = Date.now();
+      const r = await gerarPdf(aosPoucos(), { titulo: caderno.nome }, (n) => { if (n < alvo.length && Date.now() - avisei > 2500) { avisei = Date.now(); recado(te.andando(n, alvo.length)); } });
+      return { nome: nomeDeArquivo(caderno.nome, "pdf"), tipo: "application/pdf", dados: r.bytes, filtro: { nome: "PDF", extensao: "pdf" }, aviso: r.aproximadas.length ? te.aproximadas(r.aproximadas.join(", ")) : undefined };
+    }
     let medidas = await medirParaExportar(alvo.map((p) => p.id));
     // Quadro infinito: só a área com conteúdo (com folga), não o quadro inteiro.
     if (infinito && alvo[0]) {
       const { recortarPagina } = await import("../exportar/medir");
       medidas = [recortarPagina(medidas[0], areaParaExportar(contornoDoQuadro(alvo[0].id)?.caixa ?? null, medidaDe(alvo[0].tamanho)))];
     }
-    const sufixo = id === "cadernoPdf" || infinito ? "" : ` - ${t.posicao(indiceSel + 1, paginas.length)}`;
+    const sufixo = infinito ? "" : ` - ${t.posicao(indiceSel + 1, paginas.length)}`;
     if (id === "paginaPng") {
       const { gerarPng } = await import("../exportar/imagem");
       const png = await gerarPng(medidas[0], infinito ? escalaDaImagem(medidas[0].largura, medidas[0].altura) : 2);
@@ -3170,7 +3199,7 @@ function CadernoAberto({ caderno, abas, aoTrocar, aoFecharAba, aoFechar }: { cad
         <div ref={caixaExportar} className="caderno-exportar" aria-hidden="true">
           {exportando.ids.map((id) => {
             const p = paginas.find((x) => x.id === id);
-            return p ? <MiniaturaPagina key={id} pagina={p} cena={cenas[id]} imagemUrl={imagemUrl} largura={medidaDe(p.tamanho).largura} /> : null;
+            return p ? <MiniaturaPagina key={id} pagina={p} cena={cenas[id]} imagemUrl={imagemUrl} largura={medidaDe(p.tamanho).largura} sempre /> : null;
           })}
         </div>
       )}
@@ -3672,19 +3701,23 @@ const MiniaturaObjetos = memo(function MiniaturaObjetos({ cena, largura, altura,
 
 /** Miniatura da página com o que está nela (folha, desenho e textos), para a
  *  visão de páginas. Desenha no tamanho real e reduz (fica fiel ao original). */
-const MiniaturaPagina = memo(function MiniaturaPagina({ pagina, cena, imagemUrl, largura }: { pagina: PaginaCaderno; cena: Cena | undefined; imagemUrl: (id: string) => string | undefined; largura: number }) {
+const MiniaturaPagina = memo(function MiniaturaPagina({ pagina, cena, imagemUrl, largura, sempre }: { pagina: PaginaCaderno; cena: Cena | undefined; imagemUrl: (id: string) => string | undefined; largura: number; /** Desenha mesmo fora da tela (exportar). */ sempre?: boolean }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const perto = usePerto(ref, sempre);
   const med = medidaDe(pagina.tamanho);
   const k = largura / med.largura;
   const els = cena?.elementos ?? [];
   return (
-    <div className="caderno-mini" style={{ width: largura, height: Math.round(med.altura * k) }} aria-hidden="true">
+    <div ref={ref} className="caderno-mini" style={{ width: largura, height: Math.round(med.altura * k) }} aria-hidden="true">
       <div className="caderno-mini-miolo" data-largura={med.largura} data-altura={med.altura} style={{ width: med.largura, height: med.altura, transform: `scale(${k})` }}>
         <Folha papel={folhaDe(pagina)} tamanho={pagina.tamanho} className="caderno-mini-folha" imagemUrl={imagemUrl} />
-        {cena?.documento && <DocumentoEstatico html={cena.documento} largura={med.largura} altura={med.altura} />}
-        <svg className="caderno-mini-desenho" viewBox={`0 0 ${med.largura} ${med.altura}`} preserveAspectRatio="none">
-          <DesenhoEstatico elementos={els} imagemUrl={imagemUrl} />
-        </svg>
-        <TextosDaMini elementos={els} />
+        {perto && cena?.documento && <DocumentoEstatico html={cena.documento} largura={med.largura} altura={med.altura} />}
+        {perto && (
+          <svg className="caderno-mini-desenho" viewBox={`0 0 ${med.largura} ${med.altura}`} preserveAspectRatio="none">
+            <DesenhoEstatico elementos={els} imagemUrl={imagemUrl} />
+          </svg>
+        )}
+        {perto && <TextosDaMini elementos={els} />}
       </div>
     </div>
   );
@@ -3770,7 +3803,7 @@ function VisaoPaginas({ paginas, cenas, imagemUrl, atualId, aoIr, aoFechar, aoSa
                 <div className="caderno-visao-pe">
                   {alca}
                   <span className="caderno-visao-num">{n}</span>
-                  <span className="caderno-visao-nome quebra">{p.titulo || <span className="texto-suave">{tv.semNome}</span>}</span>
+                  <span className="caderno-visao-nome quebra">{p.titulo}</span>
                   <MenuTrigger>
                     <Button className="botao-icone pequeno" aria-label={tv.acoes(rotulo)}><MoreHorizontal aria-hidden="true" size="1.1em" /></Button>
                     <Popover className="menu-popover" placement="bottom end">
@@ -3925,6 +3958,8 @@ function PaginaView({ id, pagina, numero, selecionada, aoDocumento, aoContinuarT
   const areaRef = useRef<HTMLDivElement>(null);
   const [larguraPx, setLarguraPx] = useState(0);
   const [slotAviso, setSlotAviso] = useState<HTMLDivElement | null>(null);
+  const perto = usePerto(areaRef);
+  const comTexto = useJaEstevePerto(perto || fluir || !!selecionada);
   useEffect(() => {
     const el = areaRef.current;
     if (!el || typeof ResizeObserver === "undefined") return;
@@ -3948,11 +3983,11 @@ function PaginaView({ id, pagina, numero, selecionada, aoDocumento, aoContinuarT
       <div ref={areaRef} className="caderno-folha-area" style={{ ...tintaSel, aspectRatio: `${med.largura} / ${med.altura}`, width: bloco ? larguraPg : undefined }}
         onPointerDownCapture={aoSelecionar} onContextMenu={(e) => e.preventDefault()}>
         <Folha papel={folhaDe(pagina)} tamanho={pagina.tamanho} className="caderno-folha caderno-folha-fundo" imagemUrl={imagemUrl} />
-        {ehPaginaTexto(pagina) && escala > 0 && (
+        {ehPaginaTexto(pagina) && escala > 0 && comTexto && (
           <CamadaDocumento html={cena.documento ?? ""} editavel={ferramenta === "texto"} escala={escala} largura={med.largura} altura={med.altura}
             slot={selecionada ? slotTexto : null} slotAviso={slotAviso} aoMudar={aoDocumento} aoContinuar={aoContinuarTexto} fluir={fluir} />
         )}
-        <SuperficieDesenho cena={cena} ferramenta={ferramenta} cor={cor} ajuste={ajuste} modeloPincel={modeloPincel} forma={forma} regua={regua} largura={med.largura} altura={med.altura} imagemUrl={imagemUrl}
+        <SuperficieDesenho perto={perto} cena={cena} ferramenta={ferramenta} cor={cor} ajuste={ajuste} modeloPincel={modeloPincel} forma={forma} regua={regua} largura={med.largura} altura={med.altura} imagemUrl={imagemUrl}
           soCaneta={soCaneta} multiToque={multiToque} aoCaneta={aoCaneta} opcoes={opcoes} aoDesenhar={aoDesenhar} aoNovaForma={aoNovaForma} aoApagarParcial={aoApagarParcial} aoApagarFim={aoApagarFim} />
         <CamadaTexto caixas={caixas} ativa={ferramenta === "nota" || (ferramenta === "texto" && !ehPaginaTexto(pagina))} escala={escala} editandoId={editandoTexto} soCaneta={soCaneta}
           negritoPadrao={negritoTexto} slot={slotTexto} aoTamPadrao={aoTamTexto}
@@ -4636,7 +4671,9 @@ const TracoSvg = memo(function TracoSvg({ traco }: { traco: Traco }) {
   );
 });
 
-function SuperficieDesenho({ cena, ferramenta, cor, ajuste, modeloPincel, forma, regua, largura, altura, imagemUrl, soCaneta, multiToque, aoCaneta, opcoes, aoDesenhar, aoNovaForma, aoApagarParcial, aoApagarFim }: {
+function SuperficieDesenho({ perto, cena, ferramenta, cor, ajuste, modeloPincel, forma, regua, largura, altura, imagemUrl, soCaneta, multiToque, aoCaneta, opcoes, aoDesenhar, aoNovaForma, aoApagarParcial, aoApagarFim }: {
+  /** Longe da tela, os traços não são desenhados. */
+  perto: boolean;
   cena: Cena; ferramenta: FerramentaUI; cor: string; ajuste: AjusteTraco; modeloPincel: ModeloPincel; forma: AjusteForma; regua: Regua | null; largura: number; altura: number;
   imagemUrl: (id: string) => string | undefined;
   /** "Escrever só com a caneta": o dedo nunca risca (só caneta e mouse). */
@@ -4853,7 +4890,7 @@ function SuperficieDesenho({ cena, ferramenta, cor, ajuste, modeloPincel, forma,
   // Os traços já gravados só são recalculados quando a cena muda. Antes, trocar
   // a cor refazia o contorno de todos os traços de todas as páginas — no iPad
   // isso travava a tela e a cor escolhida demorava a aparecer marcada.
-  const gravados = <DesenhoComAula elementos={cena.elementos} imagemUrl={imagemUrl} />;
+  const gravados = perto && <DesenhoComAula elementos={cena.elementos} imagemUrl={imagemUrl} />;
   return (
     <svg ref={ref} className={classe} viewBox={`0 0 ${largura} ${altura}`} preserveAspectRatio="none"
       onPointerDown={inicio} onPointerMove={mover} onPointerUp={fim} onPointerCancel={fim} onClick={(e) => { if (ferramenta !== "borracha" && soCaneta) tocarFitaDoTexto(e.clientX, e.clientY); }}>

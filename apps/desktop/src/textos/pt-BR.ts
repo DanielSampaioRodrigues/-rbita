@@ -2628,6 +2628,7 @@ export const textos = {
       erro: (m: string) => `Não consegui preparar o arquivo: ${m}`,
       aproximadas: (l: string) => `No PDF, ${l} entrou com uma fonte parecida (ela não vai junto com o Órbita). O texto ficou no mesmo lugar.`,
       carregando: "Ainda estou carregando as páginas. Tente de novo em alguns segundos.",
+      andando: (n: number, total: number) => `Preparando o arquivo: página ${n} de ${total}.`,
     },
     temaCaderno: {
       tema: "Tema do caderno",
@@ -2993,7 +2994,6 @@ export const textos = {
       nenhumaMarcada: "Nenhuma página marcada. Use o marcador no alto, ou o menu de cada página aqui.",
       voltar: "Voltar à página",
       ir: (rotulo: string) => `Ir para a ${rotulo.charAt(0).toLowerCase()}${rotulo.slice(1)}`,
-      semNome: "Sem nome",
       acoes: (rotulo: string) => `Opções da ${rotulo.charAt(0).toLowerCase()}${rotulo.slice(1)}`,
       darNome: "Dar nome",
       renomear: "Mudar o nome",

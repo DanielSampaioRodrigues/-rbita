@@ -3,7 +3,7 @@
 // vetor (nítidos em qualquer zoom) e imagens. Cada palavra vai no lugar exato em que
 // estava na tela; se a fonte do PDF for um pouco mais larga ou estreita, a palavra é
 // ajustada à largura medida.
-import type { PDFDocument, PDFImage, PDFPage } from "pdf-lib";
+import type { PDFDocument, PDFImage, PDFPage, PDFRef } from "pdf-lib";
 import { FontesDoPdf, type FontePdf } from "./fontesPdf";
 import { fundoComoImagem } from "./fundos";
 import { caminhoRetangulo, compor, type Cor, type ItemDesenho, type Matriz, type PaginaMedida } from "./medir";
@@ -39,10 +39,70 @@ async function paraPng(src: string): Promise<Uint8Array | null> {
   return bytesDaImagem(url);
 }
 
-export async function gerarPdf(paginas: PaginaMedida[], meta: { titulo: string; autor?: string }): Promise<ResultadoPdf> {
+const curto4 = (n: number) => String(Math.round(n * 1e4) / 1e4);
+const curto = (n: number) => String(Math.round(n * 100) / 100);
+
+/** O caminho do SVG (M, L, Q, C e Z, absolutos) em comandos do PDF, com duas casas depois da vírgula. Outros comandos: null.
+ *  Um caderno tem milhares de traços: escrever direto deixa o arquivo bem menor e muito mais rápido de fazer. */
+export function caminhoEmPdf(d: string): string | null {
+  if (/[^MLQCZz\d\s,.eE+-]/.test(d)) return null;
+  const saida: string[] = [];
+  let x = 0, y = 0, x0 = 0, y0 = 0;
+  // Retas seguidas que cabem numa reta só (todos os pontos do meio a menos de 0,04 px dela) viram uma.
+  let deX = 0, deY = 0, meio: [number, number][] = [];
+  const soltar = () => { if (meio.length) { const [a, b] = meio[meio.length - 1]; saida.push(`${curto(a)} ${curto(b)} l`); } meio = []; };
+  const reta = (a: number, b: number) => {
+    if (!meio.length) { deX = x; deY = y; }
+    const vx = a - deX, vy = b - deY, m = Math.hypot(vx, vy);
+    const cabe = m > 0 && meio.length < 24 && meio.every(([px, py]) => { const ao = ((px - deX) * vx + (py - deY) * vy) / m; return ao >= 0 && ao <= m && Math.abs((px - deX) * vy - (py - deY) * vx) / m < 0.04; });
+    if (!cabe && meio.length) { soltar(); deX = x; deY = y; }
+    meio.push([a, b]);
+  };
+  for (const [, c, args] of d.matchAll(/([MLQCZz])([^MLQCZz]*)/g)) {
+    const n = (args.match(/[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?/g) ?? []).map(Number);
+    if (c === "Z" || c === "z") { soltar(); saida.push("h"); x = x0; y = y0; continue; }
+    const passo = c === "Q" ? 4 : c === "C" ? 6 : 2;
+    if (!n.length || n.length % passo) return null;
+    for (let i = 0; i < n.length; i += passo) {
+      if (c === "M" && i === 0) { soltar(); x0 = n[0]; y0 = n[1]; saida.push(`${curto(n[0])} ${curto(n[1])} m`); }
+      else if (c === "M" || c === "L") reta(n[i], n[i + 1]);
+      else if (c === "C") soltar(), saida.push(`${n.slice(i, i + 6).map(curto).join(" ")} c`);
+      else {
+        // A curva de um ponto só vira a de dois pontos, que é a que o PDF conhece.
+        const [qx, qy, fx, fy] = n.slice(i, i + 4);
+        // Quase reta (menos de 0,05 px de barriga): vai como reta. É o caso da maioria dos pedaços de um traço à mão.
+        if (Math.hypot(x - 2 * qx + fx, y - 2 * qy + fy) < 0.2) reta(fx, fy);
+        else soltar(), saida.push(`${[x + (2 / 3) * (qx - x), y + (2 / 3) * (qy - y), fx + (2 / 3) * (qx - fx), fy + (2 / 3) * (qy - fy), fx, fy].map(curto).join(" ")} c`);
+      }
+      x = n[i + passo - 2]; y = n[i + passo - 1];
+    }
+  }
+  soltar();
+  return saida.length ? saida.join("\n") : null;
+}
+
+/** Aperta o conteúdo da página com o compactador do próprio navegador, que é bem mais rápido que o da biblioteca e não
+ *  para a tela. Sem ele, a biblioteca aperta tudo no fim, como sempre fez. */
+async function apertar(doc: PDFDocument, page: PDFPage, PDFRawStream: typeof import("pdf-lib").PDFRawStream) {
+  if (typeof CompressionStream === "undefined") return;
+  const dentro = page as unknown as { contentStream?: { getUnencodedContents(): Uint8Array }; contentStreamRef?: PDFRef };
+  if (!dentro.contentStream || !dentro.contentStreamRef) return;
+  const cru = dentro.contentStream.getUnencodedContents();
+  const tubo = new CompressionStream("deflate"), entra = tubo.writable.getWriter();
+  const saiu = new Response(tubo.readable).arrayBuffer();
+  await entra.write(cru as BufferSource);
+  await entra.close();
+  const apertado = new Uint8Array(await saiu);
+  doc.context.assign(dentro.contentStreamRef, PDFRawStream.of(doc.context.obj({ Filter: "FlateDecode", Length: apertado.length }), apertado));
+  dentro.contentStream = undefined;
+  dentro.contentStreamRef = undefined;
+}
+
+/** `paginas` pode chegar aos poucos (caderno grande); `aoAndar` conta as que já foram. */
+export async function gerarPdf(paginas: PaginaMedida[] | AsyncIterable<PaginaMedida>, meta: { titulo: string; autor?: string }, aoAndar?: (feitas: number) => void): Promise<ResultadoPdf> {
   const lib = await import("pdf-lib");
   const { default: fontkit } = await import("@pdf-lib/fontkit");
-  const { PDFDocument, rgb, pushGraphicsState, popGraphicsState, concatTransformationMatrix, setTextRenderingMode, TextRenderingMode, setLineWidth, setStrokingRgbColor, LineCapStyle, setCharacterSpacing } = lib;
+  const { PDFDocument, rgb, pushGraphicsState, popGraphicsState, concatTransformationMatrix, setTextRenderingMode, TextRenderingMode, setLineWidth, setStrokingRgbColor, LineCapStyle, setCharacterSpacing, PDFOperator, setGraphicsState, PDFRawStream } = lib;
   const doc: PDFDocument = await PDFDocument.create();
   doc.registerFontkit(fontkit);
   doc.setTitle(meta.titulo || "Documento");
@@ -70,7 +130,8 @@ export async function gerarPdf(paginas: PaginaMedida[], meta: { titulo: string; 
   const cor = (c: Cor) => rgb(Math.min(1, Math.max(0, c.r)), Math.min(1, Math.max(0, c.g)), Math.min(1, Math.max(0, c.b)));
   const F: Matriz = [1, 0, 0, -1, 0, 0];
 
-  for (const pag of paginas) {
+  let feitas = 0;
+  for await (const pag of paginas) {
     const H = pag.altura * PT;
     const page: PDFPage = doc.addPage([pag.largura * PT, H]);
     const P: Matriz = [PT, 0, 0, -PT, 0, H];
@@ -78,6 +139,25 @@ export async function gerarPdf(paginas: PaginaMedida[], meta: { titulo: string; 
       page.pushOperators(pushGraphicsState(), concatTransformationMatrix(...K));
       desenhar();
       page.pushOperators(popGraphicsState());
+    };
+
+    // Transparência: uma ficha por valor, e não uma por traço.
+    const fichas = new Map<string, ReturnType<typeof page.node.newExtGState>>();
+    const transparencia = (dentro: number, borda: number) => {
+      const chave = `${dentro}|${borda}`;
+      let k = fichas.get(chave);
+      if (!k) { k = page.node.newExtGState("GS", doc.context.obj({ Type: "ExtGState", ca: dentro, CA: borda })); fichas.set(chave, k); }
+      return setGraphicsState(k);
+    };
+    const tinta = (c: Cor) => { const k = cor(c); return `${curto4(k.red)} ${curto4(k.green)} ${curto4(k.blue)}`; };
+    const caminho = (it: Extract<ItemDesenho, { tipo: "caminho" }>): boolean => {
+      const d = caminhoEmPdf(it.d);
+      if (!d || (!it.preencher && !it.contorno)) return false;
+      const ponta = it.ponta === "round" ? 1 : it.ponta === "square" ? 2 : 0;
+      const antes = [it.preencher && `${tinta(it.preencher)} rg`, it.contorno && `${tinta(it.contorno)} RG ${curto4(it.larguraContorno ?? 1)} w ${ponta} J`].filter(Boolean).join("\n");
+      const fim = (it.preencher && it.contorno ? (it.parImpar ? "B*" : "B") : it.preencher ? (it.parImpar ? "f*" : "f") : "S") as Parameters<typeof PDFOperator.of>[0];
+      page.pushOperators(pushGraphicsState(), concatTransformationMatrix(...compor(P, it.matriz)), transparencia(it.preencher?.a ?? 1, it.contorno?.a ?? 1), PDFOperator.of(fim, [`${antes}\n${d}\n`]), popGraphicsState());
+      return true;
     };
 
     const texto = async (it: Extract<ItemDesenho, { tipo: "texto" }>) => {
@@ -131,6 +211,7 @@ export async function gerarPdf(paginas: PaginaMedida[], meta: { titulo: string; 
         } else if (it.tipo === "linha") {
           page.drawLine({ start: { x: it.x1 * PT, y: H - it.y1 * PT }, end: { x: it.x2 * PT, y: H - it.y2 * PT }, thickness: it.largura * PT, color: cor(it.cor), opacity: it.cor.a, lineCap: it.ponta === "round" ? LineCapStyle.Round : LineCapStyle.Butt, ...(it.tracejado ? { dashArray: it.tracejado.map((v) => v * PT), dashPhase: 0 } : {}) });
         } else if (it.tipo === "caminho") {
+          if (caminho(it)) continue;
           const K = compor(compor(P, it.matriz), F);
           comMatriz(K, () => page.drawSvgPath(it.d, {
             x: 0, y: 0, scale: 1,
@@ -162,6 +243,10 @@ export async function gerarPdf(paginas: PaginaMedida[], meta: { titulo: string; 
         // Um item que não deu certo não impede o resto da página.
       }
     }
+    await apertar(doc, page, PDFRawStream);
+    aoAndar?.(++feitas);
+    // Uma folga entre as páginas, para a tela não parar.
+    await new Promise((ok) => setTimeout(ok));
   }
   const bytes = await doc.save();
   return { bytes, aproximadas: [...fontes.aproximadas] };
