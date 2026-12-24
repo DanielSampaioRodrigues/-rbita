@@ -1,17 +1,11 @@
 /*
- * Desenho leve (ver ceu.css) nas telas de Saúde (com Energia e Profissionais), Dinheiro,
+ * O desenho do Órbita (ver ceu.css) nas telas de Saúde (com Energia e Profissionais), Dinheiro,
  * Rotinas, Agenda e nos focos salvos. Nada de caixa em volta de cada coisa: título, linhas
- * separadas por um fio, pílulas, e a cor do espaço só em círculos, pontos e arcos.
+ * separadas por um fio, e a cor do espaço só em sinais pequenos, pontos e arcos.
  */
 
 /* ============ Saúde ============ */
-/* As abas: uma fileira só de pílulas, que rola para o lado. Sem caixa. */
 .saude-tabs, .cuidado-tabs { max-width: none; gap: var(--espaco-6); }
-.saude-pagina .saude-abas { flex-wrap: nowrap; gap: var(--espaco-1); max-width: 100%; overflow-x: auto; scrollbar-width: none; padding: 0.2rem; margin: -0.2rem; border: none; border-radius: 0; background: none; }
-.saude-pagina .saude-abas::-webkit-scrollbar { display: none; }
-.saude-pagina .saude-aba { flex: none; min-height: 2.75rem; padding: 0 1rem; border-radius: 999px; white-space: nowrap; box-shadow: inset 0 0 0 1.5px var(--cor-borda); }
-.saude-pagina .saude-aba[data-hovered] { background: none; box-shadow: inset 0 0 0 1.5px var(--cor-texto); }
-.saude-pagina .saude-aba[data-selected] { background: var(--cor-destaque); color: var(--cor-texto-sobre-destaque); box-shadow: none; }
 .saude-painel, .cuidado-painel { max-width: var(--largura-leitura); gap: var(--espaco-6); }
 .saude-cartao h2 svg, .cuidado-cartao h2 svg { display: none; }
 
@@ -28,7 +22,7 @@
 .saude-doses .quebra { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--espaco-2); }
 .saude-hora { min-width: 3.5rem; margin-right: var(--espaco-2); color: var(--cor-texto); font-family: var(--fonte-titulo); font-size: 1.05rem; font-weight: 700; }
 .saude-registro { align-items: center; gap: var(--espaco-4); min-height: 3.6rem; padding: var(--espaco-2) var(--espaco-1); }
-.saude-registro-icone { width: 2.4rem; height: 2.4rem; background: color-mix(in srgb, var(--etq) 17%, var(--cor-fundo)); }
+.saude-registro-icone { width: 1.6rem; height: 1.6rem; border-radius: 0; background: none; }
 .saude-registro-corpo { padding-top: 0; gap: 0.15rem; }
 .saude-remedio { gap: var(--espaco-2); padding: var(--espaco-3) var(--espaco-1); }
 .saude-remedio-nome { display: flex; align-items: center; gap: var(--espaco-3); min-width: 0; font-family: var(--fonte-titulo); font-size: 1.05rem; }
@@ -44,11 +38,12 @@
 .saude-vazio > svg, .cuidado-vazio > svg { display: none; }
 .saude-recolhivel, .cuidado-recolhivel { border-top-color: var(--cor-borda); }
 
-/* Registro rápido (janela): escolhas em pílula ou em quadro de canto largo, sem relevo. */
+/* Registro rápido (janela): escolhas em botão ou em quadro, sem relevo. */
 .saude-chip-tipo, .saude-nivel { border-width: 1.5px; border-color: var(--cor-borda); border-radius: var(--canto-grande); background: none; }
 .saude-chip-tipo[data-selected] { border-color: var(--cor-texto); box-shadow: none; background: var(--cor-superficie-alternativa); }
 .saude-nivel { font-family: var(--fonte-titulo); }
 .saude-nivel[data-selected], .saude-gatilho[data-selected] { background: var(--cor-destaque); border-color: var(--cor-destaque); }
+.saude-gatilho, .dinheiro-chip { border-radius: var(--canto-botao); }
 .saude-gatilho { border-width: 1.5px; border-color: var(--cor-borda); background: none; }
 
 /* Energia e Profissionais, dentro da Saúde. */
@@ -58,8 +53,6 @@
 .energia-semana-dia:last-child { border-bottom: 1px solid var(--cor-borda); }
 .energia-terapia-aviso { border-left: none; border-radius: var(--canto-grande); }
 .baixa-energia-conteudo > .energia-sugestao { border: none; background: var(--cor-superficie-alternativa); }
-.cuidado-pagina .cuidado-aba { border-width: 1.5px; border-color: var(--cor-borda); border-radius: 999px; background: none; }
-.cuidado-pagina .cuidado-aba[data-selected] { background: var(--cor-destaque); border-color: var(--cor-destaque); color: var(--cor-texto-sobre-destaque); }
 .cuidado-pagina .cuidado-botao-lembrar { box-shadow: none; }
 .cuidado-sessao + .cuidado-sessao { border-top-color: var(--cor-borda); }
 
@@ -67,7 +60,7 @@
 .dinheiro-abas, .dinheiro-aba { max-width: var(--largura-leitura); }
 .dinheiro-aba { gap: var(--espaco-6); }
 .dinheiro-abas .segmentado { width: fit-content; max-width: 100%; }
-.dinheiro-abas .segmentado-opcao { flex: 0 1 auto; font-size: 1rem; padding-inline: 1.1rem; }
+.dinheiro-abas .segmentado-opcao { flex: 0 1 auto; padding-inline: 0.1rem; font-size: 1rem; }
 .dinheiro-mes-nav { gap: var(--espaco-2); }
 .dinheiro-mes-nav h2 { flex: none; order: -1; margin-right: auto; text-align: left; font-size: 1.5rem; }
 /* O mês em três números, separados por fio; no "sobrou", o anel do quanto já saiu. */
@@ -102,7 +95,7 @@
 .dinheiro-vazio, .dinheiro-novo-grupo { padding: var(--espaco-2) var(--espaco-1); border: none; border-radius: 0; gap: 0.1rem; color: var(--cor-texto-suave); }
 .dinheiro-vazio strong { font-weight: inherit; }
 .dinheiro-novo-grupo { padding: var(--espaco-3) var(--espaco-4); border-radius: var(--canto-grande); background: var(--cor-superficie-alternativa); color: var(--cor-texto); gap: var(--espaco-2); }
-/* Formulário de gasto: o valor grande, as escolhas em pílula. */
+/* Formulário de gasto: o valor grande, as escolhas em botão. */
 .dinheiro-valor { border-width: 1.5px; border-color: var(--cor-borda); border-radius: var(--canto-grande); background: none; }
 .dinheiro-valor-entrada, .dinheiro-valor-moeda { font-family: var(--fonte-titulo); }
 .dinheiro-chip { border-width: 1.5px; border-color: var(--cor-borda); background: none; }
@@ -123,7 +116,7 @@
 .rotina-lista .rotina-cartao, .rotina-lista .rotina-cartao[data-cor="sim"] { gap: var(--espaco-3); border-left: none; background: none; }
 .rotina-cabeca { gap: var(--espaco-3) var(--espaco-4); }
 .rotina-cabeca-texto > .cartao-projeto-titulo { font-family: var(--fonte-titulo); font-size: 1.2rem; font-weight: 700; }
-/* O planeta da rotina: disco na cor dela, com um arco do que já foi feito hoje. */
+/* O sinal da rotina, com um arco do que já foi feito hoje. */
 .rotina-astro { position: relative; flex: none; display: inline-grid; place-items: center; width: 3.6rem; height: 3.6rem; }
 .rotina-astro > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .rotina-astro-base { fill: none; stroke: var(--cor-borda); stroke-width: 2; }
@@ -133,7 +126,7 @@
 .rotina-marca.sem-cor { border: none; background: color-mix(in srgb, var(--c-rotinas) 17%, var(--cor-fundo)); color: color-mix(in srgb, var(--c-rotinas) 74%, var(--cor-texto)); }
 .rotina-marca svg { width: 1.25rem; height: 1.25rem; }
 .rotina-emoji { font-size: 1.25rem; }
-.rotina-etiqueta { padding: 0.1rem 0.7rem; border: none; border-radius: 999px; background: var(--cor-superficie-alternativa); }
+.rotina-etiqueta { padding: 0.1rem 0.6rem; border: none; border-radius: var(--canto-pequeno); background: var(--cor-superficie-alternativa); }
 .rotina-progresso { gap: 0; }
 /* Passos: lista limpa, uma linha por passo, com a bolinha de marcar. */
 .rotina-passos { gap: 0; border-bottom: 1px solid var(--cor-borda); }
@@ -149,14 +142,14 @@
 .lista-passos { gap: 0; border-bottom: 1px solid var(--cor-borda); }
 .passo-linha { padding: var(--espaco-2) var(--espaco-1); border: none; border-top: 1px solid var(--cor-borda); border-radius: 0; background: none; }
 .passo-numero { font-family: var(--fonte-titulo); font-weight: 700; text-align: left; font-variant-numeric: tabular-nums; }
-/* Personalizar: cores e dias em pílulas pequenas. */
+/* Personalizar: cores e dias em botões pequenos. */
 .rotina-cores { grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); }
-.rotina-cor-opcao { padding: 0.3rem 0.9rem 0.3rem 0.4rem; border: 1.5px solid transparent; border-radius: 999px; }
+.rotina-cor-opcao { padding: 0.3rem 0.9rem 0.3rem 0.4rem; border: 1.5px solid transparent; border-radius: var(--canto-botao); }
 .rotina-cor-opcao[data-selected] { border-color: var(--cor-texto); box-shadow: none; background: var(--cor-superficie-alternativa); }
 .rotina-cor-amostra { border: none; }
 .rotina-cor-amostra.sem-cor { background: none; box-shadow: inset 0 0 0 1.5px var(--cor-borda-controle); }
 .rotina-dias { gap: var(--espaco-1); }
-.rotina-dia { justify-content: center; min-width: 3.1rem; padding: 0 0.85rem; border: 1.5px solid var(--cor-borda); border-radius: 999px; font-size: 0.92rem; font-weight: 600; }
+.rotina-dia { justify-content: center; min-width: 3.1rem; padding: 0 0.85rem; border: 1.5px solid var(--cor-borda); border-radius: var(--canto-botao); font-size: 0.92rem; font-weight: 600; }
 .rotina-dia[data-selected] { background: var(--cor-destaque); border-color: var(--cor-destaque); }
 
 /* ============ Agenda ============ */
@@ -254,8 +247,8 @@
 /* As barras do mês: colunas finas, de canto redondo, com o mês embaixo. */
 .grafico-barras { list-style: none; margin: 0; padding: 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--espaco-2); align-items: end; }
 .grafico-barras li { display: grid; gap: var(--espaco-1); justify-items: center; min-width: 0; }
-.grafico-barras .grafico-coluna { max-width: 1.4rem; height: 7.5rem; border-radius: 999px; overflow: hidden; }
-.grafico-barras .grafico-barra { border-radius: 999px; }
+.grafico-barras .grafico-coluna { max-width: 1.4rem; height: 7.5rem; border-radius: 3px; overflow: hidden; }
+.grafico-barras .grafico-barra { border-radius: 3px; }
 .grafico-linha svg { height: 8rem; overflow: visible; }
 @media (max-width: 560px) {
   .grafico-pizza { flex-wrap: wrap; }

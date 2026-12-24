@@ -69,7 +69,7 @@ export interface Preferencias {
   inicio: { ordem: string[]; ocultos: string[]; largos: string[] };
   /** Ordem dos espaços e os escondidos (que continuam abertos por atalho). */
   menu: { ordem: SecaoMenu[]; ocultos: SecaoMenu[] };
-  /** Os espaços que a pessoa pôs na barra de planetas, na ordem. "Hoje" vem sempre antes e "Mais" depois. */
+  /** Os espaços que a pessoa pôs na barra, na ordem. "Hoje" vem sempre antes e "Tudo" depois. */
   barra: SecaoMenu[];
   /** Versão do desenho do app que estas preferências já conhecem (2 = o céu de dia e de noite, 0.56.0). */
   visual: number;
@@ -81,6 +81,8 @@ export interface Preferencias {
   recuperacaoPendente: boolean;
   /** Mostrar o parágrafo de explicação no alto das telas (desligado: telas mais limpas). */
   explicacoes: boolean;
+  /** Na roda do Hoje, mostrar em tom claro a energia que ainda vem (estimada pelos dias anteriores). */
+  estimarEnergia: boolean;
 }
 
 export const LEMBRETES_CORPO = [0, 60, 120, 180] as const;
@@ -94,12 +96,12 @@ export const BLOCOS_INICIO = ["capturar", "energia", "hoje", "continuar", "ideia
 export const BLOCOS_ATALHO = ["organizacao", "rotinas", "foco", "dinheiro", "saude", "cuidado", "estudos", "hobbies", "leitura", "caderno"] as const;
 
 /** Seções do menu lateral, na ordem de fábrica. Seção nova de versão futura entra aqui (e no fim do menu de quem já arrumou). */
-export const SECOES_MENU = ["inicio", "organizacao", "ideias", "projetos", "agenda", "rotinas", "foco", "energia", "dinheiro", "saude", "cuidado", "estudos", "hobbies", "leitura", "caderno", "aparencia", "ajustes"] as const;
+export const SECOES_MENU = ["inicio", "organizacao", "ideias", "projetos", "agenda", "rotinas", "foco", "energia", "dinheiro", "saude", "cuidado", "estudos", "hobbies", "leitura", "caderno", "compras", "pets", "aparencia", "ajustes"] as const;
 export type SecaoMenu = (typeof SECOES_MENU)[number];
 /** Espaços que passaram a morar dentro de outro (decisão de Dan, 18/11/2026): Energia e Cuidado são abas da Saúde. Somem do menu; os atalhos antigos levam à aba certa. */
 export const SECOES_JUNTAS: Partial<Record<SecaoMenu, SecaoMenu>> = { energia: "saude", cuidado: "saude" };
 /** O que vem marcado na primeira vez, em "O que você quer usar?". */
-export const SECOES_SUGERIDAS: readonly SecaoMenu[] = ["agenda", "rotinas", "foco", "ideias", "projetos", "saude", "estudos", "caderno"];
+export const SECOES_SUGERIDAS: readonly SecaoMenu[] = ["agenda", "rotinas", "foco", "ideias", "projetos", "saude", "compras", "estudos", "caderno"];
 /** Ficam sempre no menu (podem mudar de lugar, não podem ser escondidas). Aparência é a saída rápida do baixo estímulo. */
 export const SECOES_TRAVADAS: readonly SecaoMenu[] = ["inicio", "aparencia", "ajustes"];
 
@@ -126,12 +128,13 @@ export const PADRAO: Preferencias = {
   temasProprios: [],
   inicio: { ordem: [...BLOCOS_INICIO], ocultos: [...BLOCOS_ATALHO], largos: ["energia", "hoje", "continuar", "novidades"] },
   menu: { ordem: [...SECOES_MENU], ocultos: [] },
-  barra: ["caderno", "agenda", "projetos"],
+  barra: ["caderno", "agenda", "saude"],
   visual: 2,
   estiloFoco: "anel",
   lembreteCorpo: 0,
   recuperacaoPendente: false,
   explicacoes: false,
+  estimarEnergia: true,
 };
 
 export const ANTECEDENCIAS = [5, 10, 15, 30] as const;
@@ -188,6 +191,7 @@ export function validar(bruto: unknown): Preferencias {
     lembreteCorpo: LEMBRETES_CORPO.includes(p.lembreteCorpo as LembreteCorpo) ? (p.lembreteCorpo as LembreteCorpo) : PADRAO.lembreteCorpo,
     recuperacaoPendente: p.recuperacaoPendente === true,
     explicacoes: p.explicacoes === true,
+    estimarEnergia: p.estimarEnergia !== false,
   };
 }
 
@@ -290,9 +294,9 @@ function validarMenu(bruto: unknown): Preferencias["menu"] {
   return { ordem, ocultos };
 }
 
-/** Quantos espaços cabem na barra, além de "Hoje" e "Mais". */
+/** Quantos espaços cabem na barra, além de "Hoje" e "Tudo". */
 export const MAXIMO_BARRA = 6;
-/** Ficam fora da barra: "Hoje" já é o primeiro lugar, e Aparência e Ajustes moram em "Mais". */
+/** Ficam fora da barra: "Hoje" já é o primeiro lugar, e Aparência e Ajustes moram em "Tudo". */
 export const FORA_DA_BARRA: readonly SecaoMenu[] = ["inicio", "aparencia", "ajustes"];
 /** Pode ir para a barra? */
 export const podeIrNaBarra = (s: SecaoMenu): boolean => !FORA_DA_BARRA.includes(s) && !SECOES_JUNTAS[s];
@@ -306,7 +310,7 @@ function validarBarra(bruto: unknown, menu: Preferencias["menu"]): SecaoMenu[] {
 
 /** A barra de quem acabou de escolher os espaços: os três primeiros entre os mais usados no dia a dia. */
 export function barraSugerida(visiveis: readonly SecaoMenu[]): SecaoMenu[] {
-  const preferencia: SecaoMenu[] = ["caderno", "agenda", "projetos", "ideias", "rotinas", "estudos", "foco", "saude", "leitura", "dinheiro", "organizacao", "hobbies"];
+  const preferencia: SecaoMenu[] = ["caderno", "agenda", "saude", "projetos", "ideias", "rotinas", "estudos", "compras", "foco", "leitura", "pets", "hobbies", "dinheiro", "organizacao"];
   return preferencia.filter((s) => visiveis.includes(s) && podeIrNaBarra(s)).slice(0, 3);
 }
 

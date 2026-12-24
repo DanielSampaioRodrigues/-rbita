@@ -57,7 +57,7 @@ describe("preferências", () => {
   });
 
   it("a barra guarda só espaços válidos, sem repetir, até o máximo", () => {
-    expect(validar({}).barra).toEqual(["caderno", "agenda", "projetos"]);
+    expect(validar({}).barra).toEqual(["caderno", "agenda", "saude"]);
     expect(validar({ barra: ["estudos", "estudos", "inicio", "ajustes", "nada", "foco"] }).barra).toEqual(["estudos", "foco"]);
     expect(validar({ barra: [] }).barra).toEqual([]);
     expect(validar({ barra: ["caderno", "agenda", "projetos", "ideias", "rotinas", "estudos", "foco", "saude"] }).barra).toHaveLength(MAXIMO_BARRA);
@@ -65,8 +65,8 @@ describe("preferências", () => {
 
   it("quem vem de versão sem barra recebe os três primeiros espaços que não escondeu", () => {
     const antigo = validar({ menu: { ordem: [], ocultos: ["caderno", "agenda"] } });
-    expect(antigo.barra).toEqual(["projetos", "ideias", "rotinas"]);
-    expect(barraSugerida(["foco", "saude"])).toEqual(["foco", "saude"]);
+    expect(antigo.barra).toEqual(["saude", "projetos", "ideias"]);
+    expect(barraSugerida(["foco", "saude"])).toEqual(["saude", "foco"]);
   });
 
   it("tela inicial guarda ordem válida e acrescenta blocos que faltam", () => {

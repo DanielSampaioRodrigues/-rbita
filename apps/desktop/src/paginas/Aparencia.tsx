@@ -7,7 +7,7 @@ import { Interruptor } from "../componentes/Interruptor";
 import { Segmentado } from "../componentes/Segmentado";
 import { usePreferencias } from "../estado";
 import { GRUPOS_FONTES } from "../fontes/catalogo";
-import { Check, ImagePlus, Moon, Palette, RotateCcw, Sun, Type, type LucideIcon } from "../icones";
+import { Check, Moon, RotateCcw } from "../icones";
 import {
   DENSIDADES,
   ESPACO_LETRAS,
@@ -29,20 +29,14 @@ const ta = textos.aparencia;
 const chaves = <T extends string>(o: Record<T, unknown>) => Object.keys(o) as T[];
 
 type Aba = keyof typeof ta.secoes;
-const ABAS: { id: Aba; icone: LucideIcon }[] = [
-  { id: "tema", icone: Palette },
-  { id: "fundo", icone: ImagePlus },
-  { id: "letras", icone: Type },
-  { id: "tela", icone: Sun },
-  { id: "baixoEstimulo", icone: Moon },
-];
+const ABAS: Aba[] = ["tema", "fundo", "letras", "tela", "baixoEstimulo"];
 
 // A aba aberta fica lembrada só neste aparelho (conveniência; se falhar, abre no Tema).
 const CHAVE_ABA = "orbita.aparencia.aba";
 function abaGuardada(): Aba {
   try {
     const v = localStorage.getItem(CHAVE_ABA);
-    return ABAS.some((a) => a.id === v) ? (v as Aba) : "tema";
+    return ABAS.some((a) => a === v) ? (v as Aba) : "tema";
   } catch {
     return "tema";
   }
@@ -59,7 +53,6 @@ function PreviaAoVivo() {
       <div className="aparencia-previa-janela" aria-hidden="true">
         <div className="aparencia-previa-fundo" />
         <div className="aparencia-previa-lateral">
-          <span className="aparencia-previa-marca" />
           {(["inicio", "caderno", "agenda", "projetos"] as const).map((sec, i) => (
             <span key={sec} className={i === 0 ? "aparencia-previa-lugar atual" : "aparencia-previa-lugar"}><Astro secao={sec} pequeno /></span>
           ))}
@@ -80,19 +73,6 @@ function PreviaAoVivo() {
       </div>
       <p className="aparencia-previa-legenda">{ta.previaLegenda(tema.nome, nomeDoFundo(prefs.fundo), FONTES[prefs.fonte].nome)}</p>
     </aside>
-  );
-}
-
-/** Cabeçalho de cada aba: ícone, título e uma linha dizendo para que serve. */
-function CabecalhoSecao({ aba, icone: Icone }: { aba: Aba; icone: LucideIcon }) {
-  return (
-    <div className="aparencia-secao-topo">
-      <span className="aparencia-secao-icone" aria-hidden="true"><Icone size="1.25em" /></span>
-      <div>
-        <h2>{ta.secoes[aba].nome}</h2>
-        <p className="campo-ajuda">{ta.secoes[aba].descricao}</p>
-      </div>
-    </div>
   );
 }
 
@@ -244,7 +224,6 @@ export function Aparencia() {
       <header className="aparencia-topo">
         <div className="aparencia-topo-texto">
           <h1>{ta.titulo}</h1>
-          <p className="pagina-intro">{ta.descricao}</p>
         </div>
         {/* Saída rápida: sempre no alto da página, para deixar tudo calmo sem procurar. */}
         <div className="aparencia-saida">
@@ -254,27 +233,22 @@ export function Aparencia() {
           </ToggleButton>
           <span className="aparencia-saida-dica">{ta.saidaRapidaDica}</span>
         </div>
-        <span className="aparencia-topo-formas" aria-hidden="true">
-          <span /><span /><span />
-        </span>
       </header>
 
       {prefs.baixoEstimulo && <p className="aparencia-aviso" role="status">{ta.baixoEstimuloLigado}</p>}
 
       <Tabs className="aparencia-abas" selectedKey={aba} onSelectionChange={(k) => trocarAba(k as Aba)}>
-        <TabList className="aparencia-abas-lista" aria-label={ta.secoesRotulo}>
-          {ABAS.map(({ id, icone: Icone }) => (
-            <Tab key={id} id={id} className="aparencia-aba">
-              <Icone aria-hidden="true" size="1.1em" />
-              <span>{ta.secoes[id].nome}</span>
+        <TabList className="abas" aria-label={ta.secoesRotulo}>
+          {ABAS.map((id) => (
+            <Tab key={id} id={id} className="aba">
+              {ta.secoes[id].nome}
             </Tab>
           ))}
         </TabList>
         <div className="aparencia-corpo">
           <div className="aparencia-paineis">
-            {ABAS.map(({ id, icone }) => (
+            {ABAS.map((id) => (
               <TabPanel key={id} id={id} className="cartao aparencia-painel">
-                <CabecalhoSecao aba={id} icone={icone} />
                 {paineis[id]}
               </TabPanel>
             ))}

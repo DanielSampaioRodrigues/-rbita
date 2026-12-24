@@ -4,20 +4,20 @@ import { api } from "../api";
 import { avisarMudanca } from "../dados";
 import { usePreferencias } from "../estado";
 import { formatarRestante, useFoco } from "../foco/Foco";
-import { ArrowLeft, ArrowRight, List, Mic, Moon, MoreHorizontal, Search, Timer } from "../icones";
+import { ArrowLeft, ArrowRight, List, Mic, Search, Timer } from "../icones";
 import { SECOES_JUNTAS } from "../preferencias";
 import { AvisoSincronia } from "../sincronia/AvisoSincronia";
 import { textos } from "../textos/pt-BR";
 import { useImersivo } from "./Imersivo";
-import { Marca } from "./Marca";
 import { useRecado } from "./Recado";
-import { Astro, ICONES, type Secao } from "./secoes";
+import { Astro, ICONES, Nanquim, type Secao } from "./secoes";
+import { Serra } from "./Serra";
 
 export { ICONES, type Secao };
 
 const tm = textos.moldura;
 
-/** Tela que não é um espaço: a lista de todos os espaços ("Mais"). */
+/** Tela que não é um espaço: a lista de todos os espaços ("Tudo"). */
 export type TelaExtra = "mais";
 /** Um lugar por onde a pessoa passou (seção e, se for o caso, o projeto aberto ou uma tela extra). */
 export type Lugar = { secao: Secao; projeto: string | null; tela?: TelaExtra };
@@ -36,9 +36,9 @@ interface Props {
 }
 
 /**
- * A casca do app (desde a 0.56.0): a trilha de planetas de um lado (embaixo em tela estreita),
- * a faixa do alto com o campo de anotar, e a tela. "Hoje" vem sempre primeiro e "Mais" por último;
- * no meio ficam os espaços que a pessoa pôs na barra.
+ * A casca do app: a barra de um lado (embaixo em tela estreita), a faixa do alto com o campo de
+ * anotar, e a tela, com a serra no pé. "Hoje" vem sempre primeiro e "Tudo" por último; no meio
+ * ficam os espaços que a pessoa pôs na barra.
  */
 export function Moldura({ secao, tela, aoEscolherSecao, aoMais, aoCapturar, aoBuscar, navegacao, children }: Props) {
   const { prefs, mudar } = usePreferencias();
@@ -49,7 +49,7 @@ export function Moldura({ secao, tela, aoEscolherSecao, aoMais, aoCapturar, aoBu
   const [texto, setTexto] = useState("");
 
   const naBarra: Secao[] = ["inicio", ...prefs.barra.filter((s) => !prefs.menu.ocultos.includes(s) && !SECOES_JUNTAS[s])];
-  // Onde a pessoa está, para marcar na trilha: um lugar da barra ou, fora dela, "Mais".
+  // Onde a pessoa está, para marcar na barra: um lugar dela ou, fora dela, "Tudo".
   const alvo = SECOES_JUNTAS[secao] ?? secao;
   const atual: Secao | "mais" = tela ? "mais" : naBarra.includes(alvo) ? alvo : "mais";
 
@@ -76,16 +76,15 @@ export function Moldura({ secao, tela, aoEscolherSecao, aoMais, aoCapturar, aoBu
   };
 
   const baixo = (
-    <Button className={prefs.baixoEstimulo ? "botao-icone ativo" : "botao-icone"} aria-pressed={prefs.baixoEstimulo} aria-label={tm.baixoEstimulo}
+    <Button className="botao-icone" aria-pressed={prefs.baixoEstimulo} aria-label={tm.baixoEstimulo}
       onPress={() => mudar({ baixoEstimulo: !prefs.baixoEstimulo })}>
-      <Moon aria-hidden="true" size="1.2em" />
+      <span className="astro" aria-hidden="true"><Nanquim desenho="lua" /></span>
     </Button>
   );
 
   return (
     <div className={`moldura${imersivo ? " imersivo" : ""}${imersivo && menuAberto ? " menu-aberto" : ""}`}>
       <nav className="trilha" aria-label={tm.lugares}>
-        <span className="trilha-marca" aria-hidden="true"><Marca /></span>
         {naBarra.map((id) => (
           <Button key={id} className="lugar" onPress={() => escolher(id)} aria-current={atual === id ? "page" : undefined}>
             <Astro secao={id} />
@@ -96,7 +95,7 @@ export function Moldura({ secao, tela, aoEscolherSecao, aoMais, aoCapturar, aoBu
           {/* Com a faixa do alto escondida (caderno aberto), o baixo estímulo continua à mão aqui. */}
           {imersivo && baixo}
           <Button className="lugar" onPress={() => { aoMais(); setMenuAberto(false); }} aria-current={atual === "mais" ? "page" : undefined}>
-            <Astro icone={MoreHorizontal} />
+            <Astro desenho="tudo" />
             <span className="lugar-nome">{tm.mais}</span>
           </Button>
         </span>
@@ -106,16 +105,20 @@ export function Moldura({ secao, tela, aoEscolherSecao, aoMais, aoCapturar, aoBu
         {!imersivo && (
           <div className="alto">
             <Button className="botao-icone alto-seta" aria-label={`${textos.navegacao.voltar} (Alt + ←)`} isDisabled={!navegacao.podeVoltar} onPress={navegacao.voltar}>
-              <ArrowLeft aria-hidden="true" size="1.3em" />
+              <ArrowLeft aria-hidden="true" size="1.25em" strokeWidth={1.75} />
             </Button>
-            <Button className="botao-icone alto-seta avancar" aria-label={`${textos.navegacao.avancar} (Alt + →)`} isDisabled={!navegacao.podeAvancar} onPress={navegacao.avancar}>
-              <ArrowRight aria-hidden="true" size="1.3em" />
-            </Button>
-            <form className={texto.trim() ? "anotar" : "anotar vazio"} onSubmit={(e) => void anotar(e)}>
+            {navegacao.podeAvancar && (
+              <Button className="botao-icone alto-seta" aria-label={`${textos.navegacao.avancar} (Alt + →)`} onPress={navegacao.avancar}>
+                <ArrowRight aria-hidden="true" size="1.25em" strokeWidth={1.75} />
+              </Button>
+            )}
+            <form className="anotar" onSubmit={(e) => void anotar(e)}>
               <input className="anotar-campo" value={texto} onChange={(e) => setTexto(e.target.value)} placeholder={tm.anotar} aria-label={tm.anotarRotulo} autoComplete="off" />
-              <Button className="botao-icone" onPress={aoCapturar} aria-label={tm.capturaCompleta}><Mic aria-hidden="true" size="1.15em" /></Button>
-              <Button className="botao principal anotar-guardar" type="submit">{tm.guardar}</Button>
+              {texto.trim()
+                ? <Button className="botao-icone" type="submit" aria-label={tm.guardar}><span className="astro" aria-hidden="true"><Nanquim desenho="seta" /></span></Button>
+                : <Button className="botao-icone" onPress={aoCapturar} aria-label={tm.capturaCompleta}><Mic aria-hidden="true" size="1.2em" strokeWidth={1.75} /></Button>}
             </form>
+            <div className="alto-fim">
             {foco.restante != null && (
               <Button className="botao foco-mini" onPress={() => escolher("foco")}>
                 <Timer aria-hidden="true" size="1.1em" />
@@ -123,8 +126,9 @@ export function Moldura({ secao, tela, aoEscolherSecao, aoMais, aoCapturar, aoBu
               </Button>
             )}
             <Button className="botao-icone" onPress={aoBuscar} aria-label={`${textos.paleta.titulo} (${textos.paleta.atalho})`}><Search aria-hidden="true" size="1.2em" /></Button>
-            {baixo}
             <AvisoSincronia />
+            {baixo}
+            </div>
           </div>
         )}
         <main className="conteudo" id="conteudo" ref={conteudo}>
@@ -135,6 +139,7 @@ export function Moldura({ secao, tela, aoEscolherSecao, aoMais, aoCapturar, aoBu
           )}
           {imersivo && menuAberto && <Button className="imersivo-fundo" aria-label={textos.comum.fechar} onPress={() => setMenuAberto(false)} />}
           {children}
+          {!imersivo && (tela || secao !== "inicio") && <Serra de={tela ? "tudo" : alvo} />}
         </main>
       </div>
     </div>

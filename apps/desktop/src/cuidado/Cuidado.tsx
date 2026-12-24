@@ -73,9 +73,9 @@ export function PaginaCuidado() {
           onSelectionChange={(k) => setSelecionadoId(String(k))}
         >
           <div className="cuidado-barra">
-            <TabList className="cuidado-abas" aria-label={t.escolher} items={profissionais}>
+            <TabList className="abas cuidado-abas" aria-label={t.escolher} items={profissionais}>
               {(p) => (
-                <Tab id={p.id} className="cuidado-aba">
+                <Tab id={p.id} className="aba aba-dupla">
                   <strong>{p.nome}</strong>
                   {p.especialidade && <span className="cuidado-aba-esp">{p.especialidade}</span>}
                 </Tab>

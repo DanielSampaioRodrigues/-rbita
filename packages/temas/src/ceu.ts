@@ -1,43 +1,43 @@
 import type { Tema } from "./tipos";
 
 /**
- * Tema padrão desde a 0.56.0: o céu. De dia, azul muito claro com tinta azul-marinho;
- * de noite, o azul-marinho vira o fundo. O amarelo do sol não é cor do tema: ele marca
- * o "agora" e vem do CSS do app (--cor-sol), igual em todos os temas.
+ * Tema padrão. O nome vem da 0.56.0 (claro de dia, azul-escuro de noite); desde a 0.58.0 a
+ * paleta é papel branco com tinta azul-marinho. Os pigmentos dos espaços e o amarelo do sol
+ * não são cores do tema: vêm do CSS do app (estilos/ceu.css), iguais em todos os temas.
  */
 export const ceu: Tema = {
   id: "ceu",
   nome: "Céu",
-  cantos: 1.4,
+  cantos: 0.9,
   sombra: false,
   claro: {
-    fundo: "#f3f6fc",
-    superficie: "#fafbfe",
-    superficieAlternativa: "#e7ecf7",
-    texto: "#131a33",
-    textoSuave: "#485373",
-    borda: "#cfd7e8",
-    bordaControle: "#6b7594",
-    destaque: "#1b2757",
-    textoSobreDestaque: "#f3f6fc",
-    foco: "#1c5fc0",
-    atencao: "#8a4a26",
+    fundo: "#ffffff",
+    superficie: "#ffffff",
+    superficieAlternativa: "#f2f3f4",
+    texto: "#1c2948",
+    textoSuave: "#566079",
+    borda: "#dfe2e8",
+    bordaControle: "#77809a",
+    destaque: "#1c2948",
+    textoSobreDestaque: "#ffffff",
+    foco: "#3c5c8c",
+    atencao: "#97492f",
   },
   escuro: {
-    fundo: "#0c1124",
-    superficie: "#121831",
-    superficieAlternativa: "#1b2344",
-    texto: "#eef1fa",
-    textoSuave: "#a8b1cf",
-    borda: "#27325a",
-    bordaControle: "#7c89b3",
-    destaque: "#dfe5f7",
-    textoSobreDestaque: "#0c1124",
-    foco: "#8fc0f5",
-    atencao: "#e2a47c",
+    fundo: "#111829",
+    superficie: "#151d31",
+    superficieAlternativa: "#1b2439",
+    texto: "#eceff6",
+    textoSuave: "#a9b3c9",
+    borda: "#2b3550",
+    bordaControle: "#7a87a5",
+    destaque: "#eceff6",
+    textoSobreDestaque: "#111829",
+    foco: "#86a5d6",
+    atencao: "#dc9478",
   },
   baixoEstimulo: {
     claro: { destaque: "#4b5368", foco: "#3d4249" },
-    escuro: { destaque: "#b3b9c9", textoSobreDestaque: "#0c1124", foco: "#c4c7cc" },
+    escuro: { destaque: "#b3b9c9", textoSobreDestaque: "#111829", foco: "#c4c7cc" },
   },
 };

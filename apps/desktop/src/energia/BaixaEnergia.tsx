@@ -12,7 +12,7 @@ import { usePreferencias } from "../estado";
 import { textos } from "../textos/pt-BR";
 import { SugestaoReposicao } from "./Contas";
 import { KitSensorial } from "./Kit";
-import { RegistroRapido } from "./Energia";
+import { EnergiaAgora } from "./EnergiaAgora";
 import { acompanharBasico, basicosSemRemedio, rotuloDaDose } from "./remedios";
 
 const t = textos.baixaEnergia;
@@ -166,7 +166,7 @@ export function BaixaEnergia({ aoSair, aoCapturar }: { aoSair: () => void; aoCap
         )}
 
         <section className="cartao">
-          <RegistroRapido />
+          <EnergiaAgora esquerda comHora />
         </section>
 
         <div className="botoes">

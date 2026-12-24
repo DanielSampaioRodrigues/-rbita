@@ -1,3 +1,4 @@
+import { Cabeca } from "../app/Cabeca";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Button, Form, Menu, MenuItem, MenuTrigger, Popover, Tab, TabList, TabPanel, Tabs } from "react-aria-components";
 import { chaveDia } from "../agenda/datas";
@@ -207,21 +208,15 @@ export function PaginaEstudos({ aoIr, aoAbrirProjeto }: { aoIr?: (s: Secao) => v
 
   return (
     <div className="pagina estudos">
-      <header className="cabeca">
-        <div>
-          <h1>{t.titulo}</h1>
-          <p className="pagina-intro">{t.intro}</p>
-        </div>
-        <div className="estudos-nivel">
-          <span className="estudos-nivel-atual">{t.nivel.atual(nomeDoNivel(nivel))}</span>
-          <Button className="botao pequeno" onPress={() => setTrocandoNivel(true)}>{t.nivel.mudar}</Button>
-        </div>
-      </header>
+      <Cabeca titulo={t.titulo} intro={t.intro}>
+        <span className="estudos-nivel-atual">{t.nivel.atual(nomeDoNivel(nivel))}</span>
+        <Button className="texto-botao" onPress={() => setTrocandoNivel(true)}>{t.nivel.mudar}</Button>
+      </Cabeca>
 
       <Tabs className="estudos-abas" selectedKey={abaAtual} onSelectionChange={(k) => escolherAba(k as Aba)}>
-        <TabList className="estudos-abas-lista" aria-label={t.abas.rotulo}>
+        <TabList className="abas" aria-label={t.abas.rotulo}>
           {abasVisiveis.map((a) => (
-            <Tab key={a} id={a} className="estudos-aba">{nomeAba[a]}</Tab>
+            <Tab key={a} id={a} className="aba">{nomeAba[a]}</Tab>
           ))}
         </TabList>
 

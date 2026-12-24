@@ -10,6 +10,7 @@ import { Exportar } from "./Exportar";
 import { AjustesAtualizacao } from "../atualizacao/TelasAtualizacao";
 import { AjustesNuvem } from "../nuvem/Nuvem";
 import { AjustesSincronia } from "../sincronia/AjustesSincronia";
+import { AjustesRoda } from "./AjustesRoda";
 import { LimiteProjetos } from "./LimiteProjetos";
 import { ANTECEDENCIAS } from "../preferencias";
 import { Seguranca } from "./Seguranca";
@@ -148,7 +149,7 @@ export function Ajustes({ modo, temSenha, aoMudarSeguranca, aoRestaurar }: Props
       </>
     ),
     avisos: <CartaoAvisos />,
-    projetos: <LimiteProjetos />,
+    projetos: <><AjustesRoda /><LimiteProjetos /></>,
     backup: (
       <>
         <Backup aoRestaurar={aoRestaurar} />

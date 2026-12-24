@@ -19,21 +19,9 @@
 .janela { border: 1px solid var(--cor-borda); box-shadow: none; }
 .janela-subtitulo, .previa-rotulo { font-family: var(--fonte-titulo); font-size: 0.95rem; font-weight: 700; text-transform: none; letter-spacing: 0; color: var(--cor-texto); }
 
-/* Abas dentro de uma tela: uma fileira só de pílulas, que rola para o lado. Sem caixa. */
-.aparencia-abas-lista {
-  display: flex; flex-wrap: nowrap; gap: var(--espaco-1); max-width: 100%; overflow-x: auto; scrollbar-width: none;
-  width: auto; padding: 0.2rem; border: none; border-radius: 0; background: none; box-shadow: none;
-}
-.aparencia-abas-lista::-webkit-scrollbar { display: none; }
-.aparencia-aba { flex: none; border-radius: 999px; }
-
 /* ---------- Aparência ---------- */
 .aparencia-topo { padding: 0; border: none; border-radius: 0; background: none; box-shadow: none; overflow: visible; }
-.aparencia-topo-formas { display: none; }
-.aparencia-topo h1 { letter-spacing: -0.02em; }
-.aparencia-secao-topo h2 { font-size: 1.2rem; }
-.aparencia-painel > h2, .aparencia-painel .aparencia-secao-topo { padding-bottom: var(--espaco-2); border-bottom: 1px solid var(--cor-borda); }
-.cartao > .aparencia-secao-topo + * { margin-top: var(--espaco-1); }
+.aparencia-topo h1 { font-size: clamp(2rem, 4.4vw, 2.75rem); letter-spacing: -0.012em; }
 .aparencia-secao-icone { border-radius: 50%; background: color-mix(in srgb, var(--c-aparencia) 17%, var(--cor-fundo)); color: color-mix(in srgb, var(--c-aparencia) 74%, var(--cor-texto)); }
 .opcao-tema, .opcao-cartao { border-radius: var(--canto-grande); box-shadow: none; }
 .previa-tema { grid-template-columns: 3.6rem minmax(0, 1fr); border-radius: var(--canto-grande); box-shadow: none; }
@@ -45,48 +33,49 @@
 .ajustes-lista { border: none; border-radius: 0; background: none; box-shadow: none; overflow: visible; border-top: 1px solid var(--cor-borda); border-bottom: 1px solid var(--cor-borda); }
 .ajustes-lista > li + li { border-top: 1px solid var(--cor-borda); }
 .ajustes-entrada { padding: var(--espaco-3) var(--espaco-1); gap: var(--espaco-4); border-radius: 0; }
-.ajustes-entrada-icone { width: 2.4rem; height: 2.4rem; border-radius: 50%; background: color-mix(in srgb, var(--c-ajustes) 17%, var(--cor-fundo)); color: color-mix(in srgb, var(--c-ajustes) 74%, var(--cor-texto)); }
+.ajustes-entrada-icone { width: 1.6rem; height: 1.6rem; border-radius: 0; background: none; color: var(--cor-texto-suave); }
+.ajustes-nav .ajustes-entrada[aria-current="true"] .ajustes-entrada-icone { background: none; color: var(--cor-texto); }
 .ajustes-entrada-nome { font-weight: 600; }
-.ajustes-voltar { border-radius: 999px; }
+.ajustes-voltar { border-radius: var(--canto-botao); }
 .ajustes-cabecalho h2 { font-size: 1.5rem; }
 .ajustes-conteudo-corpo > .cartao:only-child > h2:first-child { display: none; }
 .modulos-escondidos { border: none; border-radius: var(--canto-grande); background: var(--cor-superficie-alternativa); }
 .aparencia-previa-rotulo { font-family: var(--fonte-titulo); font-size: 0.95rem; text-transform: none; letter-spacing: 0; color: var(--cor-texto); }
 .aparencia-previa-janela { box-shadow: none; }
-/* Assunto aberto nos Ajustes: fundo suave em pílula, sem faixa na lateral. */
+/* Assunto aberto nos Ajustes: fundo suave, sem faixa na lateral. */
 .ajustes-nav .ajustes-entrada[aria-current="true"] { box-shadow: none; border-radius: var(--canto-grande); background: var(--cor-superficie-alternativa); padding-inline: var(--espaco-3); }
-/* Troca com muitas opções (quebra em duas linhas): cantos menores, para não parecer um balão. */
-.segmentado:has(> :nth-child(7)) { border-radius: var(--canto-grande); }
 
 /* ---------- Primeira vez e telas de entrada ---------- */
 .acesso-cartao { padding: var(--espaco-5) 0; border: none; border-radius: 0; background: none; box-shadow: none; }
 :root[data-vidro="true"] .acesso-cartao { padding: var(--espaco-6); border-radius: var(--canto-grande); background: var(--cor-superficie); }
 .acesso-cartao h1 { font-size: 2rem; }
 .acesso-passo { font-family: var(--fonte-titulo); font-size: 0.95rem; font-weight: 700; text-transform: none; letter-spacing: 0; }
-/* Escolher os espaços é escolher os planetas: apagado = fora; aceso, com anel = escolhido. */
+/* Escolher os espaços: o escolhido ganha a mancha de cor e o visto. */
 .primeira-modulos { grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 0 var(--espaco-4); }
 .primeira-modulo { display: flex; align-items: center; gap: var(--espaco-3); min-height: 3.6rem; padding: var(--espaco-2) var(--espaco-1); border: none; border-top: 1px solid var(--cor-borda); border-radius: 0; background: none; }
 .primeira-modulo.ligado { background: none; }
 .primeira-modulo:hover { background: var(--cor-superficie-alternativa); }
 .primeira-modulo-txt { display: grid; gap: 0.05rem; min-width: 0; }
 .primeira-modulo small { font-size: 0.85rem; }
-.primeira-modulo .astro { background: none; color: var(--cor-texto-suave); box-shadow: inset 0 0 0 1.5px var(--cor-borda-controle); }
-.primeira-modulo.ligado .astro { background: var(--cor, var(--c-app)); color: #fff; box-shadow: 0 0 0 0.19rem var(--cor-fundo), 0 0 0 0.3rem var(--cor-texto); }
+.primeira-modulo .visto { margin-left: auto; opacity: 0.55; }
+.primeira-modulo.ligado .visto { opacity: 1; }
+.primeira-modulo.ligado .mancha, .primeira-modulo.ligado .marca-visto { opacity: 1; }
 .primeira-modulo:not(.ligado) b { font-weight: 500; color: var(--cor-texto-suave); }
-:root[data-baixo-estimulo="true"] .primeira-modulo.ligado .astro { color: var(--cor-fundo); }
 .primeira-modulo.ligado { border-color: var(--cor-borda); }
-/* A prévia mostra a casca nova: a trilha de planetas e um trecho de tela sem caixa. */
+/* A prévia mostra a casca do app: a barra e um trecho de tela sem caixa. */
 .aparencia-previa-janela { grid-template-columns: 3.6rem minmax(0, 1fr); }
-.aparencia-previa-lateral { justify-items: center; gap: 0.55rem; padding: var(--espaco-3) 0; background: rgb(var(--cor-superficie-alternativa-rgb, var(--cor-superficie-rgb)) / var(--opacidade-paineis)); }
-.aparencia-previa-marca { margin: 0 0 var(--espaco-1); width: 1.2rem; height: 1.2rem; background: none; box-shadow: inset 0 0 0 0.2rem var(--cor-texto); }
-.aparencia-previa-lugar .astro.p { width: 1.7rem; height: 1.7rem; }
-.aparencia-previa-lugar.atual .astro { background: var(--cor); color: #fff; box-shadow: 0 0 0 0.14rem var(--cor-superficie-alternativa), 0 0 0 0.24rem var(--cor-texto); }
-:root[data-baixo-estimulo="true"] .aparencia-previa-lugar.atual .astro { color: var(--cor-fundo); }
+.aparencia-previa-lateral { justify-items: center; align-content: start; gap: 0.9rem; padding: var(--espaco-4) 0; border-right: none; background: none; }
+.aparencia-previa-lugar { position: relative; color: var(--cor-texto-suave); }
+.aparencia-previa-lugar .astro.p { width: 1.6rem; height: 1.6rem; }
+.aparencia-previa-lugar.atual { color: var(--cor-texto); }
+.aparencia-previa-lugar.atual .mancha { opacity: 1; }
+.aparencia-previa-lugar.atual::after { content: ""; position: absolute; left: -0.1rem; right: -0.1rem; bottom: -0.35rem; height: 0.2rem; background: currentColor; clip-path: var(--pincel); }
+@media (max-width: 760px) { .aparencia-previa-janela { grid-template-columns: minmax(0, 1fr); } }
 .aparencia-previa-titulo { font-family: var(--fonte-titulo); }
 .aparencia-secao-topo + .aparencia-baixo-estimulo { border-top: none; }
 
 /* ---------- Avisos no alto (transição de compromisso, versão nova) ---------- */
-.aviso-transicao { margin: var(--espaco-3) var(--espaco-5) 0; padding: var(--espaco-2) var(--espaco-2) var(--espaco-2) var(--espaco-4); border: none; border-radius: 999px; background: var(--cor-superficie-alternativa); box-shadow: none; color: var(--cor-texto); }
+.aviso-transicao { margin: var(--espaco-3) var(--espaco-5) 0; padding: var(--espaco-2) var(--espaco-2) var(--espaco-2) var(--espaco-4); border: none; border-radius: var(--canto-grande); background: var(--cor-superficie-alternativa); box-shadow: none; color: var(--cor-texto); }
 .aviso-transicao .botao { min-height: 2.5rem; }
 @media (max-width: 700px) {
   .aviso-transicao { flex-wrap: wrap; margin-inline: var(--espaco-3); padding: var(--espaco-3); border-radius: var(--canto-grande); }
@@ -111,8 +100,3 @@
 /* ---------- Vazios e caixas de apoio: frase calma ou bloco suave, sem tracejado ---------- */
 .plano-vazia, .prateleira-vazia, .ideias-vazio, .leitura-vazia { padding: var(--espaco-3) var(--espaco-1); border: none; border-radius: 0; background: none; text-align: left; color: var(--cor-texto-suave); }
 .chave-palavras, .caderno-importar { border: none; border-radius: var(--canto-grande); background: var(--cor-superficie-alternativa); }
-
-/* No celular, a escolha em pílulas pode quebrar em duas linhas: o canto fica menor para não parecer um balão. */
-@media (max-width: 560px) {
-  .segmentado { border-radius: 1.5rem; }
-}

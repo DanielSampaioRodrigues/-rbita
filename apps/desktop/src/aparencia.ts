@@ -82,6 +82,9 @@ export function aplicarAparencia(salvas: Preferencias, raiz: HTMLElement = docum
     "--pontas-icone": tema.icones?.pontas === "retas" ? "square" : "round",
     "--juncao-icone": tema.icones?.pontas === "retas" ? "miter" : "round",
     "--fonte-texto": FONTES[prefs.fonte].css,
+    // Os títulos têm a letra do Órbita só com a fonte de fábrica. Quem escolheu outra (por
+    // leitura ou por gosto) lê tudo na escolhida, inclusive os títulos.
+    "--fonte-titulo": prefs.fonte === "atkinson" ? '"Alegreya Sans", "Gill Sans", var(--fonte-texto)' : FONTES[prefs.fonte].css,
     "--tamanho-base": `${TAMANHOS[prefs.tamanho]}px`,
     "--densidade": String(DENSIDADES[prefs.densidade]),
     "--espaco-letras": ESPACO_LETRAS[prefs.espacoLetras],

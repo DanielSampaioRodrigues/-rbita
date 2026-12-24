@@ -6,7 +6,7 @@ import { Aviso } from "../componentes/Campo";
 import { Astro } from "../app/secoes";
 import { Confirmar, Janela } from "../componentes/Janela";
 import { avisarMudanca, useMudancas } from "../dados";
-import { BatteryMedium, CalendarDays, Heart, ListChecks, Pencil, Pause, Pill, Play, Plus, Quote, Sun, Trash2 } from "../icones";
+import { Heart, Pencil, Pause, Pill, Play, Plus, Trash2 } from "../icones";
 import { textos } from "../textos/pt-BR";
 import { FormRemedio, novoRemedio } from "./FormRemedio";
 import { AbaHoje } from "./AbaHoje";
@@ -55,13 +55,13 @@ export function PaginaSaude({ aoAbrirPlanoDeCrise, abaPedida, energia, profissio
       <p className="pagina-intro">{t.intro}</p>
 
       <Tabs className="saude-tabs" selectedKey={aba} onSelectionChange={(k) => setAba(k as AbaSaude)}>
-        <TabList className="saude-abas" aria-label={t.abas.rotulo}>
-          <Tab id="hoje" className="saude-aba"><Sun aria-hidden="true" size="1.1em" /> {t.abas.hoje}</Tab>
-          <Tab id="remedios" className="saude-aba"><Pill aria-hidden="true" size="1.1em" /> {t.abas.remedios}</Tab>
-          <Tab id="energia" className="saude-aba"><BatteryMedium aria-hidden="true" size="1.1em" /> {t.abas.energia}</Tab>
-          <Tab id="profissionais" className="saude-aba"><Quote aria-hidden="true" size="1.1em" /> {t.abas.profissionais}</Tab>
-          <Tab id="historico" className="saude-aba"><ListChecks aria-hidden="true" size="1.1em" /> {t.abas.historico}</Tab>
-          <Tab id="planos" className="saude-aba"><CalendarDays aria-hidden="true" size="1.1em" /> {t.abas.planos}</Tab>
+        <TabList className="abas" aria-label={t.abas.rotulo}>
+          <Tab id="hoje" className="aba">{t.abas.hoje}</Tab>
+          <Tab id="remedios" className="aba">{t.abas.remedios}</Tab>
+          <Tab id="energia" className="aba">{t.abas.energia}</Tab>
+          <Tab id="profissionais" className="aba">{t.abas.profissionais}</Tab>
+          <Tab id="historico" className="aba">{t.abas.historico}</Tab>
+          <Tab id="planos" className="aba">{t.abas.planos}</Tab>
         </TabList>
         <TabPanel id="hoje" className="saude-painel">
           <AbaHoje aoIrPara={setAba} />

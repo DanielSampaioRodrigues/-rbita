@@ -1,14 +1,15 @@
 import { BatteryLow } from "../icones";
 import { useEffect, useState } from "react";
-import { Button, Form, ToggleButton, ToggleButtonGroup } from "react-aria-components";
+import { Button, Form } from "react-aria-components";
 import { chaveDia, inicioDoDia, somarDias } from "../agenda/datas";
 import { api, type RegistroEnergia, type TarefaSugerida } from "../api";
 import { useRecado } from "../app/Recado";
 import { ATALHOS } from "../atalhos";
 import { Aviso, Campo } from "../componentes/Campo";
 import { Teclas } from "../componentes/Teclas";
-import { avisarMudanca, useMudancas } from "../dados";
+import { useMudancas } from "../dados";
 import { textos } from "../textos/pt-BR";
+import { EnergiaAgora } from "./EnergiaAgora";
 import { GastaRepoe, SinaisSobrecarga } from "./Contas";
 import { KitSensorial } from "./Kit";
 import { AjusteLembreteCorpo } from "./LembreteCorpo";
@@ -19,54 +20,6 @@ const t = textos.energia;
 const fmtHora = new Intl.DateTimeFormat("pt-BR", { hour: "2-digit", minute: "2-digit" });
 const fmtDia = new Intl.DateTimeFormat("pt-BR", { weekday: "short", day: "numeric" });
 const fmtDiaLongo = new Intl.DateTimeFormat("pt-BR", { weekday: "long", day: "numeric", month: "long" });
-
-/** Cinco botões com o nome do nível escrito. Um clique registra. */
-export function RegistroRapido() {
-  const [ultimo, setUltimo] = useState<RegistroEnergia | null>(null);
-  const mudancas = useMudancas();
-  const recado = useRecado();
-
-  useEffect(() => {
-    const de = inicioDoDia(new Date());
-    api.listarEnergia(de.getTime(), somarDias(de, 1).getTime()).then((rs) => setUltimo(rs[rs.length - 1] ?? null), () => {});
-  }, [mudancas]);
-
-  const registrar = async (nivel: number) => {
-    const r = await api.registrarEnergia(nivel, "");
-    setUltimo(r);
-    avisarMudanca();
-    recado(t.registrada(t.niveis[nivel - 1], fmtHora.format(r.momento)));
-  };
-
-  return (
-    <div className="campo">
-      <span className="campo-rotulo" id="pergunta-energia">{t.pergunta}</span>
-      <ToggleButtonGroup
-        aria-labelledby="pergunta-energia"
-        selectionMode="single"
-        selectedKeys={ultimo ? [String(ultimo.nivel)] : []}
-        onSelectionChange={(k) => {
-          const v = [...k][0];
-          if (v) void registrar(Number(v));
-        }}
-        className="niveis-energia"
-      >
-        {t.niveis.map((nome, i) => (
-          // Nome explícito: alguns leitores de tela (NVDA) não liam o texto de dentro do botão.
-          <ToggleButton key={i} id={String(i + 1)} className="nivel-energia" aria-label={t.nivelFalado(nome, i + 1)}>
-            <span className="nivel-barras" aria-hidden="true">
-              {[1, 2, 3, 4, 5].map((b) => (
-                <span key={b} className={b <= i + 1 ? "barra cheia" : "barra"} />
-              ))}
-            </span>
-            {nome}
-          </ToggleButton>
-        ))}
-      </ToggleButtonGroup>
-      {ultimo && <p className="campo-ajuda">{t.registrada(t.niveis[ultimo.nivel - 1], fmtHora.format(ultimo.momento))}</p>}
-    </div>
-  );
-}
 
 export function PaginaEnergia({ aoLigarBaixa, aoAbrirProjeto }: { aoLigarBaixa: () => void; aoAbrirProjeto: (id: string) => void }) {
   const [registros, setRegistros] = useState<RegistroEnergia[]>([]);
@@ -101,7 +54,7 @@ export function PaginaEnergia({ aoLigarBaixa, aoAbrirProjeto }: { aoLigarBaixa: 
       <h1>{t.titulo}</h1>
       <p className="pagina-intro">{t.intro}</p>
       <section className="cartao largura-leitura esticado energia-agora">
-        <RegistroRapido />
+        <EnergiaAgora esquerda comHora />
       </section>
 
       <div className="energia-dupla largura-leitura esticado">

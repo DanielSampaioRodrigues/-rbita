@@ -1,6 +1,6 @@
 /*
-  Desenho leve (ver ceu.css): Estudos, Leitura e Hobbies.
-  Blocos com linhas de fio no lugar de cartões; a cor do espaço só no planeta e nos arcos.
+  O desenho do Órbita (ver ceu.css) em Estudos, Leitura e Interesses.
+  Blocos com linhas de fio no lugar de cartões; a cor do espaço só no sinal e nos arcos.
 */
 
 /* ---------- O anel fino: nota, progresso do livro ---------- */
@@ -16,7 +16,7 @@
 .estudos-nivel { display: flex; flex-wrap: wrap; align-items: center; gap: var(--espaco-3); }
 .estudos-nivel-atual { color: var(--cor-texto-suave); font-weight: 600; }
 
-/* A escolha da fase: uma lista plana, cada fase com o planeta dos Estudos. */
+/* A escolha da fase: uma lista plana, cada fase com um sinal. */
 .estudos .estudos-escolha { max-width: none; gap: var(--espaco-3); }
 .estudos .estudos-escolha > p { margin: 0; }
 .estudos .estudos-escolha > .formulario { max-width: 34rem; margin-top: var(--espaco-3); }
@@ -25,17 +25,12 @@
 .estudos-fases .estudos-fase { border-top: none; min-height: 4.75rem; padding-block: var(--espaco-3); cursor: pointer; }
 .estudos-fase strong { font-family: var(--fonte-titulo); font-size: 1.05rem; }
 .estudos-fase[data-focus-visible] { outline: 3px solid var(--cor-foco); outline-offset: -3px; border-radius: var(--canto); }
-.estudos-fase.atual .astro { background: var(--cor); color: var(--cor-fundo); }
+.estudos-fase.atual strong { text-decoration: underline; text-underline-offset: 0.3em; }
 .estudos-fase .linha-seta { color: var(--cor-texto); }
 .estudos .estudos-escolha > .botoes { margin-top: var(--espaco-3); }
 
-/* Abas: uma fileira só de pílulas; rola para o lado se não couber. */
+/* Abas e painéis. */
 .estudos .estudos-abas { gap: var(--espaco-5); min-width: 0; }
-.estudos .estudos-abas-lista { flex-wrap: nowrap; gap: var(--espaco-2); overflow-x: auto; padding: 0.25rem; margin: -0.25rem; scrollbar-width: none; }
-.estudos .estudos-abas-lista::-webkit-scrollbar { display: none; }
-.estudos .estudos-aba { flex: none; min-height: 2.75rem; padding: 0 1.15rem; border: 1.5px solid var(--cor-borda); background: none; color: var(--cor-texto-suave); white-space: nowrap; }
-.estudos .estudos-aba[data-hovered] { background: none; border-color: var(--cor-texto); color: var(--cor-texto); }
-.estudos .estudos-aba[data-selected] { background: var(--cor-texto); border-color: var(--cor-texto); color: var(--cor-fundo); }
 .estudos .estudos-painel, .estudos .estudos-semana, .estudos .estudos-pesquisa { gap: var(--espaco-6); min-width: 0; }
 .estudos .estudos-painel[data-focus-visible] { border-radius: var(--canto); }
 
@@ -131,7 +126,7 @@
 .leitura-pagina .prateleira.sobre { outline: none; background: var(--cor-superficie-alternativa); border-radius: var(--canto); box-shadow: 0 0 0 var(--espaco-3) var(--cor-superficie-alternativa); }
 .leitura-pagina .prateleira-topo { margin: 0; padding-bottom: var(--espaco-1); border-bottom: 1px solid var(--cor-borda); }
 .leitura-pagina .prateleira-nome { font-size: 1.2rem; }
-.leitura-pagina .prateleira-nome-botao { border-radius: 999px; }
+.leitura-pagina .prateleira-nome-botao { border-radius: var(--canto-botao); }
 .leitura-pagina .prateleira-livros { padding-top: var(--espaco-4); gap: var(--espaco-5); }
 .leitura-pagina .prateleira > .linha.vazia { margin: 0; border-top: none; }
 
@@ -141,7 +136,8 @@
 .livro-capa-textura { opacity: 0.09; }
 .livro-capa-texto { padding: 17cqi 10cqi 13cqi; }
 .livro-capa-progresso { left: 10cqi; right: 10cqi; }
-.livro-capa-botao { border-radius: var(--canto-pequeno); }
+.livro-capa-botao { border-radius: var(--canto-pequeno); font: inherit; }
+.livro-capa { font-family: var(--fonte-titulo); }
 .livro-capa-botao .livro-capa { transition: none; }
 .livro-capa-botao:hover .livro-capa { transform: none; opacity: 0.9; }
 .livro-flutuando .livro-capa { transform: none; box-shadow: none; outline: 2px solid var(--cor-texto); outline-offset: 2px; }

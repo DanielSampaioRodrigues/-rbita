@@ -5,7 +5,7 @@ import { Aviso, Campo } from "../componentes/Campo";
 import { ChaveRecuperacao } from "../componentes/ChaveRecuperacao";
 import { EscolhaModo } from "../componentes/EscolhaModo";
 import { RestaurarBackup } from "../componentes/RestaurarBackup";
-import { Astro } from "../app/secoes";
+import { Astro, Visto } from "../app/secoes";
 import { usePreferencias } from "../estado";
 import { barraSugerida, SECOES_JUNTAS, SECOES_MENU, SECOES_SUGERIDAS, SECOES_TRAVADAS, type SecaoMenu } from "../preferencias";
 import { textos } from "../textos/pt-BR";
@@ -164,6 +164,7 @@ export function CriarCofre({ aoConcluir }: { aoConcluir: () => void }) {
                 onClick={() => setUsar((u) => (u.includes(s) ? u.filter((x) => x !== s) : [...u, s]))}>
                 <Astro secao={s} />
                 <span className="primeira-modulo-txt"><b>{textos.secoes[s]}</b><small>{t.modulos[s as keyof typeof t.modulos]}</small></span>
+                <Visto />
               </button>
             );
           })}

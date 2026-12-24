@@ -1,3 +1,4 @@
+import { Cabeca } from "../app/Cabeca";
 import { useEffect, useId, useRef, useState } from "react";
 import { Button, Form } from "react-aria-components";
 import {
@@ -105,15 +106,11 @@ export function PaginaLeitura() {
 
   return (
     <div className="pagina leitura-pagina">
-      <header className="cabeca">
-        <div>
-          <h1>{t.titulo}</h1>
-          <p className="pagina-intro">{t.intro}</p>
-        </div>
+      <Cabeca titulo={t.titulo} intro={t.intro}>
         <Button className="botao principal" onPress={() => setEditando(livroNovo())}>
           <Plus aria-hidden="true" size="1.1em" /> {t.adicionar}
         </Button>
-      </header>
+      </Cabeca>
 
       {continuar && <ContinuarLendo livro={continuar} aoLer={() => ler(continuar)} aoFicha={() => setEditando(continuar)} />}
 

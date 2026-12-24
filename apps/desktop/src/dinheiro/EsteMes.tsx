@@ -101,7 +101,7 @@ export function EsteMes({ gastos, entradas, contas, grupos, mesMinimo, aoRegistr
         <div className="dinheiro-numero">
           <dt>{t.mes.entrou}</dt>
           <dd className="dinheiro-numero-valor">{formatarMoeda(resumo.entrou)}</dd>
-          <dd className="dinheiro-numero-ajuda">{resumo.entrou === 0 ? t.mes.semEntradaAjuda : t.mes.entrouAjuda}</dd>
+          <dd className="dinheiro-numero-ajuda explica">{resumo.entrou === 0 ? t.mes.semEntradaAjuda : t.mes.entrouAjuda}</dd>
         </div>
         <div className="dinheiro-numero">
           <dt>{t.mes.saiu}</dt>
@@ -116,7 +116,7 @@ export function EsteMes({ gastos, entradas, contas, grupos, mesMinimo, aoRegistr
           </svg>
           <dt>{faltou ? t.mes.faltou : t.mes.sobrou}</dt>
           <dd className="dinheiro-numero-valor">{formatarMoeda(Math.abs(resumo.sobra))}</dd>
-          <dd className="dinheiro-numero-ajuda">{faltou ? t.mes.faltouAjuda : t.mes.sobrouAjuda}</dd>
+          <dd className="dinheiro-numero-ajuda explica">{faltou ? t.mes.faltouAjuda : t.mes.sobrouAjuda}</dd>
         </div>
       </dl>
 

@@ -32,6 +32,12 @@ function useEstiloIcones(): Icones {
   return local ?? global;
 }
 
+/** O tema usa os ícones de fábrica? Então os espaços aparecem no traço de nanquim do Órbita (icones/nanquim.ts). */
+export function useDesenhoDaCasa(): boolean {
+  const i = useEstiloIcones();
+  return !i.desenhos && (i.familia ?? "lucide") === "lucide" && (i.efeito ?? "nenhum") === "nenhum";
+}
+
 /** Peso da Phosphor a partir do traço e do preenchimento escolhidos. */
 function pesoPhosphor(i: Icones): "light" | "regular" | "bold" | "fill" | "duotone" {
   if (i.preenchimento === "cheio") return "fill";

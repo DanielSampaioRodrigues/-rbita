@@ -26,6 +26,9 @@ function visaoSalva(): VisaoIdeias {
 
 const semAcento = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 
+/** Até aqui a lista cabe na tela e o campo de busca só ocupa espaço. */
+const POUCAS_IDEIAS = 8;
+
 export function Ideias() {
   const [ideias, setIdeias] = useState<Ideia[]>([]);
   const [etiquetas, setEtiquetas] = useState<Etiqueta[]>([]);
@@ -120,9 +123,11 @@ export function Ideias() {
       ) : (
         <>
           <div className="barra-ideias">
-            <div className="barra-ideias-busca">
-              <Campo rotulo={t.buscar} valor={busca} aoMudar={setBusca} semDitado />
-            </div>
+            {(ideias.length > POUCAS_IDEIAS || busca) && (
+              <div className="barra-ideias-busca">
+                <Campo rotulo={t.buscar} valor={busca} aoMudar={setBusca} semDitado />
+              </div>
+            )}
             <ToggleButtonGroup
               aria-label={t.visualizacao}
               selectionMode="single"

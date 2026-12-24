@@ -26,7 +26,7 @@ function versaoDeNavegador(): Plugin {
             '    <meta name="mobile-web-app-capable" content="yes" />',
             '    <meta name="apple-mobile-web-app-title" content="Órbita" />',
             '    <meta name="apple-mobile-web-app-status-bar-style" content="default" />',
-            '    <meta name="theme-color" content="#f3efe6" />',
+            '    <meta name="theme-color" content="#ffffff" />',
             "  </head>",
           ].join("\n"),
         );
@@ -45,8 +45,8 @@ function versaoDeNavegador(): Plugin {
             start_url: "./",
             scope: "./",
             display: "standalone",
-            background_color: "#f3efe6",
-            theme_color: "#f3efe6",
+            background_color: "#ffffff",
+            theme_color: "#ffffff",
             icons: [
               { src: "./icone-192.png", sizes: "192x192", type: "image/png" },
               { src: "./icone-512.png", sizes: "512x512", type: "image/png" },

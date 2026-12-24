@@ -1,5 +1,6 @@
+import { Cabeca } from "../app/Cabeca";
 import { CalendarDays, ChevronLeft, ChevronRight, Flag, Plus, Repeat } from "../icones";
-import { AnelMini } from "../hoje/AnelDoDia";
+import { AnelMini } from "../hoje/AnelMini";
 import { faixasDoDia } from "../hoje/anel";
 import { useEffect, useMemo, useState } from "react";
 import { Button, ToggleButton, ToggleButtonGroup } from "react-aria-components";
@@ -95,7 +96,11 @@ export function Agenda({ aoAbrirProjeto }: { aoAbrirProjeto: (id: string) => voi
 
   return (
     <div className="pagina pagina-larga agenda">
-      <h1>{t.titulo}</h1>
+      <Cabeca titulo={t.titulo}>
+        <Button className="botao principal" onPress={() => setEditando({ evento: novoEvento(ref, visao === "modelo"), dia: null })}>
+          <Plus aria-hidden="true" size="1.1em" /> {visao === "modelo" ? t.novoBloco : t.novo}
+        </Button>
+      </Cabeca>
       <div className="barra-agenda">
         <ToggleButtonGroup
           aria-label={t.visao}
@@ -109,9 +114,6 @@ export function Agenda({ aoAbrirProjeto }: { aoAbrirProjeto: (id: string) => voi
             <ToggleButton key={v} id={v} className="segmentado-opcao">{t.visoes[v]}</ToggleButton>
           ))}
         </ToggleButtonGroup>
-        <Button className="botao principal" onPress={() => setEditando({ evento: novoEvento(ref, visao === "modelo"), dia: null })}>
-          <Plus aria-hidden="true" size="1.1em" /> {visao === "modelo" ? t.novoBloco : t.novo}
-        </Button>
       </div>
 
       {visao !== "modelo" ? (

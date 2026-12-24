@@ -1,3 +1,4 @@
+import { Cabeca } from "../app/Cabeca";
 import { CheckCircle2, Eye, FolderKanban, Pause, Plus, RefreshCw } from "../icones";
 import { DndContext, DragOverlay, PointerSensor, TouchSensor, useDraggable, useSensor, useSensors, type DragEndEvent, type DragStartEvent } from "@dnd-kit/core";
 import { arrayMove, rectSortingStrategy, SortableContext } from "@dnd-kit/sortable";
@@ -181,15 +182,11 @@ export function Projetos({ aoAbrir: abrirProjeto }: { aoAbrir: (id: string) => v
       }}
     >
     <div className="pagina">
-      <div className="cabeca">
-        <div>
-          <h1>{t.titulo}</h1>
-          <p className="pagina-intro">{t.intro} {t.dicaVisoes}</p>
-        </div>
+      <Cabeca titulo={t.titulo} intro={`${t.intro} ${t.dicaVisoes}`}>
         <Button className="botao principal" onPress={() => setCriando(true)}>
           <Plus aria-hidden="true" size="1.1em" /> {t.novo}
         </Button>
-      </div>
+      </Cabeca>
       {/* Quantos projetos estão tocando, num anel; a mesma linha abre "Mudar o limite". */}
       <details className="limite-inline pj-limite">
         <summary>
@@ -327,7 +324,7 @@ export function CartaoProjeto({ projeto: p, aoAbrir }: { projeto: Projeto; aoAbr
   const olhar = horaDeOlhar(p);
   const emUso = p.estado === "em_uso" ? t.emUsoDesde(haQuanto(p.revisadoEm ?? p.alteradoEm)) : null;
   const contexto = pausa ?? emUso ?? (proximo ? t.proximo(proximo) : t.semProximo);
-  // O estado aparece no ícone do planeta (não só na cor): pausa, em uso, concluído.
+  // O estado aparece no ícone (não só na cor): pausa, em uso, concluído.
   const icone = p.estado === "pausado" ? Pause : p.estado === "em_uso" ? RefreshCw : p.estado === "concluido" ? CheckCircle2 : FolderKanban;
   return (
     <Button

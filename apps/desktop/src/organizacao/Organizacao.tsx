@@ -1,5 +1,6 @@
 // "Minha organização": quadros como no Trello. Cada quadro tem colunas com cartões;
 // a forma de ver (Quadro ou Lista) é só exibição e troca a qualquer momento.
+import { Cabeca } from "../app/Cabeca";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Button, Form, Header, Menu, MenuItem, MenuSection, MenuTrigger, Popover } from "react-aria-components";
 import { api, type CartaoOrg, type Coluna, type EtiquetaOrg, type FundoOrg, type Quadro } from "../api";
@@ -51,14 +52,11 @@ export function PaginaOrganizacao() {
 
   return (
     <div className="pagina">
-      <h1>{t.titulo}</h1>
-      <p className="pagina-intro">{t.intro}</p>
-
-      <div className="botoes">
+      <Cabeca titulo={t.titulo} intro={t.intro}>
         <Button className="botao principal" onPress={() => setEditando({ id: "", nome: "", estilo: "quadro", criadoEm: 0, cor: "" })}>
           <Plus aria-hidden="true" size="1.1em" /> {t.adicionar}
         </Button>
-      </div>
+      </Cabeca>
 
       {quadros.length === 0 ? (
         <p className="linha vazia og-vazio">{t.vazio}</p>
@@ -69,7 +67,7 @@ export function PaginaOrganizacao() {
             return (
               <li key={q.id} className="linha dupla og-linha">
                 <button type="button" className="abre org-painel-abrir" onClick={() => setAberto(q.id)} aria-label={`${t.abrir}: ${q.nome}`}>
-                  {/* A cor escolhida para o quadro pinta só o planeta dele. */}
+                  {/* A cor escolhida para o quadro pinta só o sinal dele. */}
                   <span className={"astro og-astro" + classeCor(q.cor ?? "")} style={estiloCor(q.cor ?? "")} aria-hidden="true">{vista === "quadro" ? <LayoutGrid size="1.2em" /> : <List size="1.2em" />}</span>
                   <span className="linha-txt">
                     <span className="og-nome quebra">{q.nome}</span>

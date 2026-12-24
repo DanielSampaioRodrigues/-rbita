@@ -1,3 +1,4 @@
+import { Cabeca } from "../app/Cabeca";
 import { ArrowLeft, ArrowRight, Check, ImagePlus, MoreHorizontal, Pencil, Play, Plus, Timer, Trash2, X } from "../icones";
 import { useEffect, useState, type CSSProperties } from "react";
 import { Button, Checkbox, CheckboxGroup, Form, Label, Menu, MenuItem, MenuTrigger, Popover, ProgressBar, Radio, RadioGroup } from "react-aria-components";
@@ -141,11 +142,11 @@ export function Rotinas() {
 
   return (
     <div className="pagina">
-      <h1>{t.titulo}</h1>
-      <p className="pagina-intro">{t.intro}</p>
-      <Button className="botao principal" onPress={() => setCriando(true)}>
-        <Plus aria-hidden="true" size="1.1em" /> {t.nova}
-      </Button>
+      <Cabeca titulo={t.titulo} intro={t.intro}>
+        <Button className="botao principal" onPress={() => setCriando(true)}>
+          <Plus aria-hidden="true" size="1.1em" /> {t.nova}
+        </Button>
+      </Cabeca>
       <Aviso>{erro}</Aviso>
       {rotinas.length === 0 ? (
         <div className="rotina-vazio largura-leitura">

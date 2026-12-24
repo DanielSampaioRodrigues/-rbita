@@ -43,7 +43,7 @@ export function AbaHoje({ aoIrPara }: { aoIrPara: (aba: AbaSaude) => void }) {
         <Button className="botao principal saude-botao-grande" onPress={() => setComoEstou(true)}>
           <Heart aria-hidden="true" size="1.4em" /> {t.hoje.comoEstou}
         </Button>
-        <p className="texto-suave">{t.hoje.comoEstouAjuda}</p>
+        <p className="texto-suave explica">{t.hoje.comoEstouAjuda}</p>
       </section>
 
       <section className="cartao saude-cartao" aria-labelledby="remedios-hoje">

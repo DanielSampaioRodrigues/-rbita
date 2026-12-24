@@ -1,6 +1,6 @@
 /*
-  Desenho leve (ver ceu.css) nos espaços Projetos, Ideias e Minha organização:
-  listas em linhas com fio, planeta de cada coisa, anel pequeno para o progresso,
+  O desenho do Órbita (ver ceu.css) nos espaços Projetos, Ideias e Organização:
+  listas em linhas com fio, um sinal para cada coisa, anel pequeno para o progresso,
   quadros e mapas planos (sem caixa, sem sombra, sem tracejado).
 */
 
@@ -31,18 +31,17 @@
 .pj-limite > summary::-webkit-details-marker { display: none; }
 .pj-limite > summary:focus-visible { outline: 3px solid var(--cor-foco); outline-offset: 3px; }
 .pj-limite-txt { font-weight: 600; }
-.pj-limite-mudar { display: inline-flex; align-items: center; min-height: 2.3rem; padding: 0 0.9rem; border-radius: 999px; box-shadow: inset 0 0 0 1.5px var(--cor-borda); color: var(--cor-texto-suave); font-size: 0.86rem; font-weight: 600; white-space: nowrap; }
-.pj-limite > summary:hover .pj-limite-mudar { box-shadow: inset 0 0 0 1.5px var(--cor-texto); color: var(--cor-texto); }
-.pj-limite[open] .pj-limite-mudar { background: var(--cor-texto); color: var(--cor-fundo); box-shadow: none; }
+.pj-limite-mudar { display: inline-flex; align-items: center; min-height: 2.3rem; padding: 0; color: var(--cor-texto-suave); font-size: 0.92rem; text-decoration: underline; text-underline-offset: 0.35em; text-decoration-color: var(--cor-borda-controle); white-space: nowrap; }
+.pj-limite > summary:hover .pj-limite-mudar { color: var(--cor-texto); }
 .pj-limite[open] { display: grid; gap: var(--espaco-3); padding: var(--espaco-3) var(--espaco-4) var(--espaco-4); border-radius: var(--canto-grande); background: var(--cor-superficie-alternativa); }
 .pj-limite[open] > summary { margin-bottom: 0; }
 .pj-limite .campo-ajuda { margin: 0; max-width: 44rem; }
 
-/* ---------- Projetos: pastas em pílulas com um ponto chapado ---------- */
+/* ---------- Projetos: pastas com um ponto da cor delas ---------- */
 .pagina > .pastas-projeto { align-self: stretch; margin: 0; }
 .pastas-projeto .pastas-projeto-grade { display: flex; flex-wrap: wrap; gap: var(--espaco-2); max-width: none; }
 .pastas-projeto .pasta-projeto { width: auto; max-width: 100%; min-height: max(44px, 2.75rem); flex-direction: row; align-items: center; gap: 0.55rem; padding: 0.3rem 1rem 0.3rem 0.85rem;
-  border: none; border-radius: 999px; background: none; box-shadow: inset 0 0 0 1.5px var(--cor-borda); text-align: left; transition: none; }
+  border: none; border-radius: var(--canto-botao); background: none; box-shadow: inset 0 0 0 1.5px var(--cor-borda); text-align: left; transition: none; }
 .pastas-projeto .pasta-projeto[data-hovered] { background: var(--cor-superficie-alternativa); }
 .pastas-projeto .pasta-projeto[data-ativa] { border: none; background: var(--cor-texto); color: var(--cor-fundo); box-shadow: none; }
 .pastas-projeto .pasta-projeto-nome { font-size: 0.95rem; }
@@ -109,16 +108,16 @@
 .quadro .kanban-nova { padding-top: var(--espaco-3); border-top: none; }
 .quadro .ideia-cartao-quadro { padding: var(--espaco-2) var(--espaco-3); min-height: 2.75rem; }
 
-/* Mapa mental: chão liso, itens em pílulas chapadas. */
+/* Mapa mental: chão liso, itens chapados de canto curto. */
 .mapa-moldura .mapa-tela { border: none; border-radius: var(--canto-grande); background-color: var(--cor-superficie-alternativa); background-image: none; box-shadow: none; }
 .mapa-tela .mapa-linha { stroke: var(--cor-borda-controle); }
-.mapa-no, .mapa-tela .mapa-no.mapa-no-livre { border: none; border-radius: 999px; background: var(--cor-fundo); box-shadow: none; }
+.mapa-no, .mapa-tela .mapa-no.mapa-no-livre { border: none; border-radius: var(--canto-botao); background: var(--cor-fundo); box-shadow: none; }
 .mapa-tela .mapa-no.nivel-0, .mapa .mapa-no.nivel-0 { border: none; background: var(--cor-texto); color: var(--cor-fundo); }
 .mapa-tela .mapa-no.selecionado { box-shadow: 0 0 0 2.5px var(--cor-texto); }
 .mapa-tela .mapa-no.nivel-0.selecionado { box-shadow: 0 0 0 3px var(--cor-superficie-alternativa), 0 0 0 5px var(--cor-texto); }
 .mapa-tela .mapa-no-livre.movendo { border: none; box-shadow: 0 0 0 2.5px var(--cor-texto); }
 .mapa-tela .mapa-no-livre.alvo { outline: 3px solid var(--cor-texto); outline-offset: 3px; }
-.mapa-moldura .mapa-vista { border: none; border-radius: 999px; background: var(--cor-fundo); box-shadow: none; }
+.mapa-moldura .mapa-vista { border: none; border-radius: var(--canto-botao); background: var(--cor-fundo); box-shadow: none; }
 .mapa-ligados .mapa-ligado { border: none; background: var(--cor-superficie-alternativa); }
 /* Mapa das ideias (ramos fixos): os itens ficam sobre o fundo da página. */
 .mapa .mapa-no { background: var(--cor-superficie-alternativa); }
@@ -131,21 +130,23 @@
 .id-linha .ideia-detalhes { padding-block: 0.15rem; }
 .id-virar { display: inline-flex; align-items: center; gap: 0.4rem; }
 @media (max-width: 600px) { .id-virar { padding: 0; width: 2.75rem; min-height: 2.75rem; justify-content: center; } .id-virar-texto { display: none; } }
-.filtro-etiquetas .etiqueta-alternar { min-height: 2.5rem; border: none; border-radius: 999px; background: none; box-shadow: inset 0 0 0 1.5px var(--cor-borda); font-weight: 600; }
+.filtro-etiquetas .etiqueta-alternar { min-height: 2.6rem; border: none; border-radius: var(--canto-botao); background: none; box-shadow: inset 0 0 0 1.5px var(--cor-borda); font-weight: 600; }
 .filtro-etiquetas .etiqueta-alternar[data-hovered] { box-shadow: inset 0 0 0 1.5px var(--cor-texto); }
 .filtro-etiquetas .etiqueta-alternar[data-selected] { border: none; background: var(--cor-superficie-alternativa); box-shadow: inset 0 0 0 2px var(--cor-texto); }
 .mural .id-mural { padding: var(--espaco-4); border: none; border-radius: var(--canto-grande); background: var(--cor-superficie-alternativa); box-shadow: none; }
 .mural .id-mural[data-hovered] { background: color-mix(in srgb, var(--cor-texto) 9%, var(--cor-fundo)); }
 .id-mural .conta { display: inline-block; margin-right: 0.3rem; }
 
-/* ---------- Minha organização ---------- */
+/* ---------- Organização ---------- */
 .og-vazio { align-self: stretch; max-width: 46rem; }
 .og-linha .org-painel-abrir { border-radius: 0; }
 .og-linha .org-painel-abrir:hover { background: var(--cor-superficie-alternativa); }
 .og-linha .org-painel-acoes { color: var(--cor-texto-suave); }
-/* O planeta do quadro: a cor que a pessoa escolheu (ou o tom do espaço). */
-.og-astro:not(.org-pintado) { --cor: var(--c-organizacao); }
-.og-astro.org-pintado { border: none; }
+/* O sinal do quadro: a cor que a pessoa escolheu (ou o pigmento do espaço). */
+.og-astro:not(.org-pintado) { --cor: var(--c-organizacao); color: color-mix(in srgb, var(--cor) 70%, var(--cor-texto)); }
+.og-astro.org-pintado { border: none; border-radius: var(--canto-pequeno); }
+.og-astro > svg { width: 1.45rem; height: 1.45rem; }
+.og-astro.org-pintado > svg { width: 1.1rem; height: 1.1rem; }
 /* Quadro aberto: colunas e cartões sem borda nem sombra. */
 .org-quadro .org-coluna { border: none; box-shadow: none; }
 .org-quadro .org-coluna.sobre { outline: 2px solid var(--cor-texto); outline-offset: 2px; }

@@ -44,7 +44,7 @@ function Detalhes({ ideia, etiquetas }: { ideia: Ideia; etiquetas: Etiqueta[] })
   );
 }
 
-/** Lista em linhas: a cor da ideia (a própria ou a da primeira etiqueta) no planeta, o texto, os sinais e "virar projeto" num toque. */
+/** Lista em linhas: a cor da ideia (a própria ou a da primeira etiqueta) no sinal, o texto, os sinais e "virar projeto" num toque. */
 export function ListaIdeias({ ideias, etiquetas, aoAbrir, aoVirarProjeto }: Props) {
   return (
     <ul className="id-lista">
