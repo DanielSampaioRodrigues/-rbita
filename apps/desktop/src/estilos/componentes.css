@@ -658,13 +658,20 @@ input[type="date"].entrada-texto, input[type="time"].entrada-texto { color-schem
 
 /* Leitor de livro em tela cheia. */
 .leitor-tela { position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column; background: var(--cor-fundo); }
-.leitor-barra { display: flex; align-items: center; gap: var(--espaco-3); padding: var(--espaco-2) var(--espaco-3); border-bottom: 1px solid var(--cor-borda-suave); flex-wrap: wrap; }
+.leitor-barra { display: flex; align-items: center; gap: var(--espaco-2); padding: var(--espaco-2) var(--espaco-3); border-bottom: 1px solid var(--cor-borda-suave); flex-wrap: wrap; }
 .leitor-titulo { flex: 1; min-width: 8rem; }
-.leitor-controles { display: flex; align-items: center; gap: var(--espaco-2); flex-wrap: wrap; }
-.leitor-conteudo { flex: 1; display: flex; align-items: stretch; min-height: 0; }
+.leitor-controles { display: flex; align-items: center; gap: var(--espaco-1); flex-wrap: wrap; }
+/* Botão que liga e desliga: ligado, ganha o risco de tinta embaixo, como nas abas. */
+.leitor-ligavel { position: relative; }
+.leitor-ligavel[aria-pressed="true"]::after { content: ""; position: absolute; left: 22%; right: 22%; bottom: 0.2rem; height: 2px; border-radius: 2px; background: var(--cor-texto); }
+.leitor-ligavel[aria-pressed="true"] { color: var(--cor-texto); }
+.leitor-letra { font-family: var(--fonte-titulo); font-size: 1.1rem; font-weight: 700; }
+.leitor-conteudo { position: relative; flex: 1; display: flex; align-items: stretch; min-height: 0; }
+/* O papel vai de ponta a ponta; as setas ficam sobre ele. */
+.leitor-papel { position: relative; flex: 1; min-width: 0; display: flex; align-items: stretch; }
 .leitor-pagina { flex: 1; min-width: 0; height: 100%; overflow: auto; }
-.leitor-seta { display: flex; align-items: center; justify-content: center; min-width: 3rem; border: none; background: none; color: var(--cor-texto); cursor: pointer; }
-.leitor-seta[data-hovered] { background: var(--cor-superficie-alternativa); }
+.leitor-seta { display: flex; align-items: center; justify-content: center; min-width: 3rem; border: none; background: none; color: inherit; cursor: pointer; }
+.leitor-seta[data-hovered] { background: color-mix(in srgb, currentColor 8%, transparent); }
 .leitor-aviso { padding: var(--espaco-3); }
 
 /* Dinheiro: tabela por mês e gráficos. */
@@ -687,16 +694,28 @@ input[type="date"].entrada-texto, input[type="time"].entrada-texto { color-schem
 .dinheiro-filtros { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--espaco-3) var(--espaco-4); margin: var(--espaco-3) 0 var(--espaco-1); }
 .dinheiro-filtros .campo { flex: 1; min-width: 12rem; margin: 0; }
 
-/* Painel de ajustes do leitor (abre abaixo da barra). */
-.leitor-ajustes { display: flex; flex-direction: column; gap: var(--espaco-3); padding: var(--espaco-3) var(--espaco-4); border-bottom: 1px solid var(--cor-borda-suave); background: var(--cor-superficie); max-height: 50vh; overflow: auto; }
+/* Ajustes do leitor: no painel ao lado, para ver o efeito na página enquanto muda. */
+.leitor-ajustes { display: flex; flex-direction: column; gap: var(--espaco-3); }
+.leitor-ajustes .campo { margin: 0; }
+.leitor-tamanho { display: flex; align-items: center; gap: var(--espaco-3); }
+.leitor-tamanho output { min-width: 3.5rem; text-align: center; font-variant-numeric: tabular-nums; }
 
 /* Barra da caneta do PDF. */
 .leitor-caneta-barra { display: flex; flex-wrap: wrap; align-items: center; gap: var(--espaco-3) var(--espaco-4); padding: var(--espaco-2) var(--espaco-4); border-bottom: 1px solid var(--cor-borda-suave); background: var(--cor-superficie); }
 .leitor-caneta-opcoes { display: flex; flex-wrap: wrap; align-items: center; gap: var(--espaco-3) var(--espaco-4); }
 
 /* Painel lateral de marcadores, notas e grifos. */
-.leitor-painel { position: absolute; top: 0; right: 0; bottom: 0; width: min(90vw, 22rem); padding: var(--espaco-4); background: var(--cor-superficie); border-left: 1px solid var(--cor-borda-suave); box-shadow: -4px 0 16px rgba(0, 0, 0, 0.08); overflow: auto; z-index: 2; }
+.leitor-painel[hidden] { display: none; }
+.leitor-painel { flex: none; width: min(40vw, 22rem); padding: var(--espaco-4); background: var(--cor-superficie); border-left: 1px solid var(--cor-borda); overflow: auto; }
+/* Tela estreita: o painel sobe por baixo e a página continua à vista em cima. */
+@media (max-width: 760px) {
+  .leitor-barra { padding-inline: var(--espaco-2); }
+  .leitor-controles { flex: 1 1 100%; flex-wrap: nowrap; justify-content: space-between; }
+  .leitor-seta { min-width: 2.2rem; }
+  .leitor-painel { position: absolute; left: 0; right: 0; bottom: 0; width: auto; max-height: 62%; border-left: none; border-top: 1px solid var(--cor-borda); border-radius: 1.1rem 1.1rem 0 0; z-index: 2; }
+}
 .leitor-painel-topo { display: flex; align-items: center; justify-content: space-between; gap: var(--espaco-3); margin-bottom: var(--espaco-3); }
+.leitor-painel-topo h2 { font-family: var(--fonte-titulo); font-size: 1.2rem; }
 .leitor-anotacao { padding: var(--espaco-3) 0; display: flex; flex-direction: column; gap: var(--espaco-2); }
 .leitor-anotacao + .leitor-anotacao { border-top: 1px solid var(--cor-borda-suave); }
 .leitor-anotacao-topo { display: flex; align-items: center; gap: var(--espaco-2); }

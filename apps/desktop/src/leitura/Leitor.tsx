@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Button, Form } from "react-aria-components";
-import { Leitor, CONFIG_PADRAO, CORES_ANOTACAO, pontosParaRetangulos, retangulosParaPontos, type ConfigLeitura, type CorFundo, type GrifoPdf, type Localizacao, type ModoCaneta, type ResultadoBusca, type SelecaoTexto, type Traco } from "@orbita/leitor";
+import { Leitor, CONFIG_PADRAO, CORES_ANOTACAO, coresDeLeitura, pontosParaRetangulos, retangulosParaPontos, type ConfigLeitura, type CorFundo, type GrifoPdf, type Localizacao, type ModoCaneta, type ResultadoBusca, type SelecaoTexto, type Traco } from "@orbita/leitor";
 import atkinsonUrl from "@fontsource-variable/atkinson-hyperlegible-next/files/atkinson-hyperlegible-next-latin-wght-normal.woff2?url";
 import lexendUrl from "@fontsource-variable/lexend/files/lexend-latin-wght-normal.woff2?url";
 import dyslexicUrl from "../fontes/opendyslexic/OpenDyslexic-Regular.woff2?url";
@@ -10,7 +10,7 @@ import { Aviso, Campo } from "../componentes/Campo";
 import { Janela } from "../componentes/Janela";
 import { Segmentado } from "../componentes/Segmentado";
 import { EscolherCor } from "../ideias/etiquetas";
-import { Bookmark, ChevronLeft, ChevronRight, FileText, Highlighter, List, Pause, PenLine, Play, Ruler, Search, SlidersHorizontal, StickyNote, Trash2, X } from "../icones";
+import { Bookmark, ChevronLeft, ChevronRight, FileText, Highlighter, List, Pause, PenLine, Play, Ruler, Search, StickyNote, Trash2, X } from "../icones";
 import { PainelFichamento, type RascunhoFicha } from "./PainelFichamento";
 import { dividirEmFrases, vozesEmPortugues } from "./voz";
 import { textos } from "../textos/pt-BR";
@@ -65,6 +65,8 @@ function base64ParaBytes(b64: string): ArrayBuffer {
   return bytes.buffer;
 }
 
+type Painel = "ajustes" | "anotacoes" | "fichas" | "busca";
+
 /** Tela cheia de leitura de um livro (EPUB ou PDF). */
 export function LeitorLivro({ livro, aoFechar }: { livro: Livro; aoFechar: () => void }) {
   const alvo = useRef<HTMLDivElement>(null);
@@ -82,9 +84,13 @@ export function LeitorLivro({ livro, aoFechar }: { livro: Livro; aoFechar: () =>
     void api.gravarValor(`leitura.posicao.${livro.id}`, p).catch(() => {});
   };
   const [carregando, setCarregando] = useState(true);
-  const [mostrarAjustes, setMostrarAjustes] = useState(false);
-  const [mostrarAnotacoes, setMostrarAnotacoes] = useState(false);
-  const [fichando, setFichando] = useState(false);
+  // Um painel por vez, ao lado da página (embaixo, na tela estreita).
+  const [painel, setPainel] = useState<Painel | null>(null);
+  const alternar = (qual: Painel) => setPainel((p) => (p === qual ? null : qual));
+  // Depois de aberto, o fichamento só se esconde: a ficha pela metade não se perde ao trocar de painel.
+  const jaFichou = useRef(false);
+  if (painel === "fichas") jaFichou.current = true;
+  const mostrarAjustes = painel === "ajustes", mostrarAnotacoes = painel === "anotacoes", fichando = painel === "fichas", buscando = painel === "busca";
   const [rascunho, setRascunho] = useState<RascunhoFicha | null>(null);
   const [anotacoes, setAnotacoes] = useState<Anotacao[]>([]);
   const [selecao, setSelecao] = useState<SelecaoTexto | null>(null);
@@ -96,8 +102,6 @@ export function LeitorLivro({ livro, aoFechar }: { livro: Livro; aoFechar: () =>
   const [corCaneta, setCorCaneta] = useState<CorEtiqueta>("mar");
   const [espessura, setEspessura] = useState("media");
   const ehPdf = livro.formato === "pdf";
-  // Busca no livro.
-  const [buscando, setBuscando] = useState(false);
   // Régua de leitura: uma faixa que acompanha o ponteiro (ou as setas); o resto fica mais escuro.
   const [regua, setRegua] = useState(() => { try { return localStorage.getItem("leitor-regua") === "1"; } catch { return false; } });
   const [yRegua, setYRegua] = useState<number | null>(null);
@@ -318,14 +322,14 @@ export function LeitorLivro({ livro, aoFechar }: { livro: Livro; aoFechar: () =>
   /** Começa uma ficha de citação com o trecho (de uma seleção ou de um grifo). */
   const ficharTrecho = (texto: string, pdfPagina: number, epubCfi: string) => {
     setRascunho({ ficha: "citacao", texto, pagina: pdfPagina ? String(pdfPagina) : "", pdfPagina, epubCfi });
-    setMostrarAnotacoes(false);
-    setFichando(true);
+    setPainel("fichas");
   };
 
   const irPara = (a: Anotacao) => {
     const destino = ehPdf ? String(a.pdfPagina) : a.epubCfiRange || a.epubCfi;
     void motor.current?.irPara(destino);
-    setMostrarAnotacoes(false);
+    // Na tela estreita o painel fica por cima da página: sai da frente.
+    if (window.matchMedia("(max-width: 760px)").matches) setPainel(null);
   };
 
   const apagarAnotacao = async (a: Anotacao) => {
@@ -339,6 +343,7 @@ export function LeitorLivro({ livro, aoFechar }: { livro: Livro; aoFechar: () =>
     if (ehPdf) motor.current?.desenharTracos(tracosDoLivro(lista));
   };
 
+  const papel = coresDeLeitura(config.corFundo);
   const fonteAtual = Object.keys(FONTES).find((k) => FONTES[k] === config.fonte) ?? "atkinson";
 
   return (
@@ -349,16 +354,12 @@ export function LeitorLivro({ livro, aoFechar }: { livro: Livro; aoFechar: () =>
         <div className="leitor-controles">
           <Button className="botao-icone" onPress={() => void marcarPagina()} aria-label={t.marcar}><Bookmark aria-hidden="true" size="1.2em" /></Button>
           <Button className="botao-icone" onPress={() => setNotaAberta(true)} aria-label={t.notaAqui}><StickyNote aria-hidden="true" size="1.2em" /></Button>
-          <Button className={mostrarAnotacoes ? "botao-icone principal" : "botao-icone"} onPress={() => setMostrarAnotacoes((v) => !v)} aria-label={t.verAnotacoes} aria-pressed={mostrarAnotacoes}><List aria-hidden="true" size="1.2em" /></Button>
-          <Button className={buscando ? "botao-icone principal" : "botao-icone"} onPress={() => setBuscando((v) => !v)} aria-label={t.busca.abrir} aria-pressed={buscando}><Search aria-hidden="true" size="1.2em" /></Button>
-          <Button className={fichando ? "botao-icone principal" : "botao-icone"} onPress={() => { setRascunho(null); setFichando((v) => !v); setMostrarAnotacoes(false); }} aria-label={t.fichamento.abrir} aria-pressed={fichando}><FileText aria-hidden="true" size="1.2em" /></Button>
-          <Button className={voz ? "botao-icone principal" : "botao-icone"} onPress={() => (voz ? pararVoz() : void ouvir())} aria-label={voz ? t.voz.parar : t.voz.ouvir} aria-pressed={!!voz}><Play aria-hidden="true" size="1.2em" /></Button>
-          <Button className={regua ? "botao-icone principal" : "botao-icone"} onPress={() => mudarRegua(!regua)} aria-label={t.regua.alternar} aria-pressed={regua}><Ruler aria-hidden="true" size="1.2em" /></Button>
-          <Button className="botao-icone" onPress={() => mudarConfig({ tamanho: Math.max(60, config.tamanho - 10) })} aria-label={t.menor}>A−</Button>
-          <Button className="botao-icone" onPress={() => mudarConfig({ tamanho: Math.min(300, config.tamanho + 10) })} aria-label={t.maior}>A+</Button>
-          <Button className={mostrarAjustes ? "botao-icone principal" : "botao-icone"} onPress={() => setMostrarAjustes((v) => !v)} aria-label={t.ajustes} aria-pressed={mostrarAjustes}>
-            <SlidersHorizontal aria-hidden="true" size="1.2em" />
-          </Button>
+          <Button className="botao-icone leitor-ligavel" onPress={() => alternar("anotacoes")} aria-label={t.verAnotacoes} aria-pressed={mostrarAnotacoes}><List aria-hidden="true" size="1.2em" /></Button>
+          <Button className="botao-icone leitor-ligavel" onPress={() => alternar("busca")} aria-label={t.busca.abrir} aria-pressed={buscando}><Search aria-hidden="true" size="1.2em" /></Button>
+          <Button className="botao-icone leitor-ligavel" onPress={() => { setRascunho(null); alternar("fichas"); }} aria-label={t.fichamento.abrir} aria-pressed={fichando}><FileText aria-hidden="true" size="1.2em" /></Button>
+          <Button className="botao-icone leitor-ligavel" onPress={() => (voz ? pararVoz() : void ouvir())} aria-label={voz ? t.voz.parar : t.voz.ouvir} aria-pressed={!!voz}><Play aria-hidden="true" size="1.2em" /></Button>
+          <Button className="botao-icone leitor-ligavel" onPress={() => mudarRegua(!regua)} aria-label={t.regua.alternar} aria-pressed={regua}><Ruler aria-hidden="true" size="1.2em" /></Button>
+          <Button className="botao-icone leitor-ligavel leitor-letra" onPress={() => alternar("ajustes")} aria-label={t.ajustes} aria-pressed={mostrarAjustes}><span aria-hidden="true">Aa</span></Button>
         </div>
       </div>
 
@@ -396,71 +397,6 @@ export function LeitorLivro({ livro, aoFechar }: { livro: Livro; aoFechar: () =>
         </div>
       )}
 
-      {mostrarAjustes && (
-        <div className="leitor-ajustes">
-          <Segmentado
-            rotulo={t.fundo}
-            valor={config.corFundo}
-            aoMudar={(v) => mudarConfig({ corFundo: v as CorFundo })}
-            opcoes={(["branco", "creme", "polen", "cinza", "escuro"] as CorFundo[]).map((c) => ({ valor: c, nome: t.fundos[c] }))}
-          />
-          {ehPdf ? (
-            <p className="campo-ajuda">{t.soEpub}</p>
-          ) : (
-            <>
-              <Segmentado
-                rotulo={t.fonte}
-                valor={fonteAtual}
-                aoMudar={(v) => mudarConfig({ fonte: FONTES[v] })}
-                opcoes={[
-                  { valor: "atkinson", nome: t.fontes.atkinson },
-                  { valor: "lexend", nome: t.fontes.lexend },
-                  { valor: "dislexia", nome: t.fontes.dislexia },
-                ]}
-              />
-              <Segmentado
-                rotulo={t.entrelinha}
-                valor={chaveProxima(config.entrelinha, ENTRELINHAS)}
-                aoMudar={(v) => mudarConfig({ entrelinha: ENTRELINHAS[v] })}
-                opcoes={[
-                  { valor: "apertada", nome: t.entrelinhas.apertada },
-                  { valor: "media", nome: t.entrelinhas.media },
-                  { valor: "solta", nome: t.entrelinhas.solta },
-                ]}
-              />
-              <Segmentado
-                rotulo={t.margem}
-                valor={chaveProxima(config.margem, MARGENS)}
-                aoMudar={(v) => mudarConfig({ margem: MARGENS[v] })}
-                opcoes={[
-                  { valor: "estreita", nome: t.margens.estreita },
-                  { valor: "media", nome: t.margens.media },
-                  { valor: "larga", nome: t.margens.larga },
-                ]}
-              />
-              <Segmentado
-                rotulo={t.alinhamento}
-                valor={config.alinhamento}
-                aoMudar={(v) => mudarConfig({ alinhamento: v as "esquerda" | "justificado" })}
-                opcoes={[
-                  { valor: "esquerda", nome: t.alinhamentos.esquerda },
-                  { valor: "justificado", nome: t.alinhamentos.justificado },
-                ]}
-              />
-              <Segmentado
-                rotulo={t.modo}
-                valor={config.modo}
-                aoMudar={(v) => mudarConfig({ modo: v as "paginas" | "rolagem" })}
-                opcoes={[
-                  { valor: "paginas", nome: t.modos.paginas },
-                  { valor: "rolagem", nome: t.modos.rolagem },
-                ]}
-              />
-            </>
-          )}
-        </div>
-      )}
-
       {aviso && <div className="leitor-aviso"><Aviso tipo="ok">{aviso}</Aviso></div>}
       {erro ? (
         <div className="leitor-aviso"><Aviso tipo="info">{erro}</Aviso></div>
@@ -488,25 +424,100 @@ export function LeitorLivro({ livro, aoFechar }: { livro: Livro; aoFechar: () =>
         </div>
       )}
 
-      <div className="leitor-conteudo" ref={conteudo}>
+      <div className="leitor-conteudo">
+        <div className="leitor-papel" ref={conteudo} style={{ background: papel.fundo, color: papel.texto }}>
         <Button className="leitor-seta" onPress={() => void motor.current?.anterior()} aria-label={t.anterior}><ChevronLeft aria-hidden="true" size="1.6em" /></Button>
         <div className="leitor-pagina" ref={alvo} />
         {regua && <Regua y={yRegua} caixa={conteudo} altura={Math.round(16 * (config.tamanho / 100) * (config.entrelinha || 1.6) * 1.6)} aoMover={setYRegua} />}
         <Button className="leitor-seta" onPress={() => void motor.current?.proxima()} aria-label={t.proxima}><ChevronRight aria-hidden="true" size="1.6em" /></Button>
+        </div>
+        {mostrarAjustes && (
+          <aside className="leitor-painel leitor-ajustes" aria-label={t.ajustes}>
+            <div className="leitor-painel-topo">
+              <h2>{t.ajustes}</h2>
+              <Button className="botao-icone" onPress={() => setPainel(null)} aria-label={t.fecharPainel}><X aria-hidden="true" size="1.1em" /></Button>
+            </div>
+            <div className="campo" role="group" aria-label={ehPdf ? t.zoom : t.tamanho}>
+              <span className="campo-rotulo">{ehPdf ? t.zoom : t.tamanho}</span>
+              <div className="leitor-tamanho">
+                <Button className="botao" onPress={() => mudarConfig({ tamanho: Math.max(60, config.tamanho - 10) })} isDisabled={config.tamanho <= 60} aria-label={t.menor}>A−</Button>
+                <output aria-live="polite">{config.tamanho}%</output>
+                <Button className="botao" onPress={() => mudarConfig({ tamanho: Math.min(300, config.tamanho + 10) })} isDisabled={config.tamanho >= 300} aria-label={t.maior}>A+</Button>
+              </div>
+            </div>
+            <Segmentado
+              rotulo={t.fundo}
+              valor={config.corFundo}
+              aoMudar={(v) => mudarConfig({ corFundo: v as CorFundo })}
+              opcoes={(["branco", "creme", "polen", "cinza", "escuro"] as CorFundo[]).map((c) => ({ valor: c, nome: t.fundos[c] }))}
+            />
+            {ehPdf ? (
+              <p className="campo-ajuda">{t.soEpub}</p>
+            ) : (
+              <>
+                <Segmentado
+                  rotulo={t.fonte}
+                  valor={fonteAtual}
+                  aoMudar={(v) => mudarConfig({ fonte: FONTES[v] })}
+                  opcoes={[
+                    { valor: "atkinson", nome: t.fontes.atkinson },
+                    { valor: "lexend", nome: t.fontes.lexend },
+                    { valor: "dislexia", nome: t.fontes.dislexia },
+                  ]}
+                />
+                <Segmentado
+                  rotulo={t.entrelinha}
+                  valor={chaveProxima(config.entrelinha, ENTRELINHAS)}
+                  aoMudar={(v) => mudarConfig({ entrelinha: ENTRELINHAS[v] })}
+                  opcoes={[
+                    { valor: "apertada", nome: t.entrelinhas.apertada },
+                    { valor: "media", nome: t.entrelinhas.media },
+                    { valor: "solta", nome: t.entrelinhas.solta },
+                  ]}
+                />
+                <Segmentado
+                  rotulo={t.margem}
+                  valor={chaveProxima(config.margem, MARGENS)}
+                  aoMudar={(v) => mudarConfig({ margem: MARGENS[v] })}
+                  opcoes={[
+                    { valor: "estreita", nome: t.margens.estreita },
+                    { valor: "media", nome: t.margens.media },
+                    { valor: "larga", nome: t.margens.larga },
+                  ]}
+                />
+                <Segmentado
+                  rotulo={t.alinhamento}
+                  valor={config.alinhamento}
+                  aoMudar={(v) => mudarConfig({ alinhamento: v as "esquerda" | "justificado" })}
+                  opcoes={[
+                    { valor: "esquerda", nome: t.alinhamentos.esquerda },
+                    { valor: "justificado", nome: t.alinhamentos.justificado },
+                  ]}
+                />
+                <Segmentado
+                  rotulo={t.modo}
+                  valor={config.modo}
+                  aoMudar={(v) => mudarConfig({ modo: v as "paginas" | "rolagem" })}
+                  opcoes={[
+                    { valor: "paginas", nome: t.modos.paginas },
+                    { valor: "rolagem", nome: t.modos.rolagem },
+                  ]}
+                />
+              </>
+            )}
+          </aside>
+        )}
+        {buscando && motor.current && <PainelBusca motor={motor.current} ehPdf={ehPdf} aoFechar={() => setPainel(null)} />}
+        {mostrarAnotacoes && (
+          <PainelAnotacoes anotacoes={anotacoes.filter((a) => a.tipo !== "ficha")} ehPdf={ehPdf} aoIr={irPara} aoApagar={(a) => void apagarAnotacao(a)} aoFechar={() => setPainel(null)}
+            aoFichar={(a) => ficharTrecho(a.trecho, a.pdfPagina, a.epubCfiRange)} />
+        )}
+        {(fichando || jaFichou.current) && (
+          <PainelFichamento escondido={!fichando} livro={livro} fichas={anotacoes.filter((a) => a.tipo === "ficha")} rascunho={rascunho}
+            local={() => { const l = motor.current?.localizacaoAtual() ?? {}; return { pdfPagina: l.pdfPagina ?? 0, epubCfi: l.epubCfi ?? "" }; }}
+            aoMudou={() => void recarregar()} aoIr={irPara} aoFechar={() => { setPainel(null); setRascunho(null); }} />
+        )}
       </div>
-
-      {buscando && motor.current && <PainelBusca motor={motor.current} ehPdf={ehPdf} aoFechar={() => setBuscando(false)} />}
-
-      {mostrarAnotacoes && (
-        <PainelAnotacoes anotacoes={anotacoes.filter((a) => a.tipo !== "ficha")} ehPdf={ehPdf} aoIr={irPara} aoApagar={(a) => void apagarAnotacao(a)} aoFechar={() => setMostrarAnotacoes(false)}
-          aoFichar={(a) => ficharTrecho(a.trecho, a.pdfPagina, a.epubCfiRange)} />
-      )}
-
-      {fichando && (
-        <PainelFichamento livro={livro} fichas={anotacoes.filter((a) => a.tipo === "ficha")} rascunho={rascunho}
-          local={() => { const l = motor.current?.localizacaoAtual() ?? {}; return { pdfPagina: l.pdfPagina ?? 0, epubCfi: l.epubCfi ?? "" }; }}
-          aoMudou={() => void recarregar()} aoIr={irPara} aoFechar={() => { setFichando(false); setRascunho(null); }} />
-      )}
 
       {selecao && (
         <FormGrifo texto={selecao.texto} aoConfirmar={(cor, nota) => void confirmarGrifo(cor, nota)} aoCancelar={() => { motor.current?.limparSelecao(); setSelecao(null); }}
@@ -545,7 +556,7 @@ function PainelAnotacoes({ anotacoes, ehPdf, aoIr, aoApagar, aoFechar, aoFichar 
   return (
     <aside className="leitor-painel" aria-label={t.anotacoes}>
       <div className="leitor-painel-topo">
-        <strong>{t.anotacoes}</strong>
+        <h2>{t.anotacoes}</h2>
         <Button className="botao-icone" onPress={aoFechar} aria-label={t.fecharPainel}><X aria-hidden="true" size="1.1em" /></Button>
       </div>
       {anotacoes.length === 0 ? (
@@ -629,7 +640,7 @@ function PainelBusca({ motor, ehPdf, aoFechar }: { motor: Leitor; ehPdf: boolean
         <Button className="botao-icone" onPress={aoFechar} aria-label={t.fecharPainel}><X aria-hidden="true" size="1.1em" /></Button>
       </div>
       <Form className="leitor-busca-form" onSubmit={(e) => { e.preventDefault(); void procurar(); }}>
-        <input className="entrada-texto" autoFocus value={termo} onChange={(e) => setTermo(e.target.value)} placeholder={tb.dica} aria-label={tb.campo} />
+        <input className="entrada-texto sozinha" autoFocus value={termo} onChange={(e) => setTermo(e.target.value)} placeholder={tb.dica} aria-label={tb.campo} />
         <Button type="submit" className="botao principal" isDisabled={procurando || termo.trim().length < 2}>{procurando ? tb.procurando : tb.procurar}</Button>
       </Form>
       {achados && <p className="texto-suave pequeno" role="status">{tb.quantos(achados.length)}</p>}

@@ -144,7 +144,6 @@
 .livro-alca-teclado { border-radius: 50%; }
 
 /* Leitor: painéis e fichas sem sombra nem caixa. */
-.leitor-painel { box-shadow: none; border-left: 1px solid var(--cor-borda); }
 .leitor-ficha, .leitor-ficha.editando { padding: var(--espaco-3) 0; border: none; border-top: 1px solid var(--cor-borda); border-radius: 0; }
 .leitor-ficha.editando { padding-inline: var(--espaco-3); border-top: none; border-radius: var(--canto); background: var(--cor-superficie-alternativa); }
 .leitor-busca-item { padding: var(--espaco-2) var(--espaco-1); border: none; border-top: 1px solid var(--cor-borda); border-radius: 0; background: none; }

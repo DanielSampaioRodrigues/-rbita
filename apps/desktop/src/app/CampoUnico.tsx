@@ -2,14 +2,15 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "react-aria-components";
 import { api } from "../api";
 import { avisarMudanca } from "../dados";
-import { usePreferencias } from "../estado";
 import { semAcento } from "../fichas";
-import { Mic } from "../icones";
+import { Mic, Pencil } from "../icones";
 import { textos } from "../textos/pt-BR";
 import { pedirAchado } from "../caderno/achar";
 import { pedirAbrir } from "./abrirDepois";
 import { certeiros, useCoisas, useLugares, type Coisa } from "./coisas";
-import { guardarEm, lugaresVisiveis, palpite, type LugarDeGuardar } from "./lugares";
+import { useRecursos } from "../ditado/recursos";
+import { guardarEm, type LugarDeGuardar } from "./lugares";
+import { useOndeGuardar } from "./ondeGuardar";
 import { useRecado } from "./Recado";
 import { Astro, Nanquim } from "./secoes";
 
@@ -21,21 +22,18 @@ const t = textos.guardar;
  * ser guardado (Enter guarda no lugar marcado) e o que já existe com esse nome.
  */
 export function CampoUnico({ aoAbrir, aoCapturar }: { aoAbrir: (c: Coisa) => void; aoCapturar: () => void }) {
-  const { prefs } = usePreferencias();
   const recado = useRecado();
+  // Microfone no botão só quando há mesmo ditado neste aparelho; sem ele, a janela é para escrever com mais espaço.
+  const temDitado = !!useRecursos().ditado?.instalado;
+  const Icone = temDitado ? Mic : Pencil;
   const caixa = useRef<HTMLFormElement>(null);
   const [texto, setTexto] = useState("");
   const [aberto, setAberto] = useState(false);
-  const [comprados, setComprados] = useState<string[]>([]);
   const escrito = texto.trim();
   const mostra = aberto && !!escrito;
 
   const espacos = useLugares();
   const coisas = useCoisas(mostra);
-  useEffect(() => {
-    if (!mostra) return;
-    api.listarFichas("compra").then((l) => setComprados(l.map((c) => semAcento(c.titulo))), () => {});
-  }, [mostra]);
   // Tocar fora fecha, sem perder o que foi escrito.
   useEffect(() => {
     if (!mostra) return;
@@ -62,12 +60,7 @@ export function CampoUnico({ aoAbrir, aoCapturar }: { aoAbrir: (c: Coisa) => voi
   const achados = [...pelosNomes, ...dentro];
   // O nome inteiro de algo que existe: Enter abre em vez de guardar.
   const igual = pelosNomes.find((a) => semAcento(a.nome) === semAcento(escrito));
-  const onde = lugaresVisiveis(prefs.menu.ocultos);
-  const sugerido = useMemo(() => {
-    const p = palpite(escrito, new Date(), comprados);
-    return onde.includes(p) ? p : "ideias";
-  }, [escrito, comprados, onde]);
-  const emOrdem: LugarDeGuardar[] = [sugerido, ...onde.filter((l) => l !== sugerido)];
+  const { sugerido, emOrdem } = useOndeGuardar(escrito, mostra);
 
   const limpar = () => { setTexto(""); setAberto(false); };
   const abrir = (c: Coisa) => { limpar(); aoAbrir(c); };
@@ -85,7 +78,7 @@ export function CampoUnico({ aoAbrir, aoCapturar }: { aoAbrir: (c: Coisa) => voi
         placeholder={tm.anotar} aria-label={tm.anotarRotulo} aria-expanded={mostra} aria-controls="campo-destinos" autoComplete="off" />
       {escrito
         ? <Button className="botao-icone" type="submit" aria-label={igual ? `${t.abrir} ${igual.nome}` : `${t.em} ${textos.secoes[sugerido]}`}><span className="astro" aria-hidden="true"><Nanquim desenho="seta" /></span></Button>
-        : <Button className="botao-icone" onPress={aoCapturar} aria-label={tm.capturaCompleta}><Mic aria-hidden="true" size="1.2em" strokeWidth={1.75} /></Button>}
+        : <Button className="botao-icone" onPress={aoCapturar} aria-label={temDitado ? tm.capturaCompleta : tm.capturaEspaco}><Icone aria-hidden="true" size="1.2em" strokeWidth={1.75} /></Button>}
       {mostra && (
         <div className="destinos" id="campo-destinos">
           {achados.length > 0 && (

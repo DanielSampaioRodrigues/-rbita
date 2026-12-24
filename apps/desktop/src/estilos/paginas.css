@@ -2049,7 +2049,6 @@
 @media print { .energia-corpo-faixa { display: none; } }
 
 /* Leitor: busca, voz e régua de leitura. */
-.leitor-conteudo { position: relative; }
 .leitor-busca-form { display: flex; gap: var(--espaco-2); }
 .leitor-busca-form .entrada-texto { flex: 1; min-width: 0; }
 .leitor-busca-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; overflow: auto; }

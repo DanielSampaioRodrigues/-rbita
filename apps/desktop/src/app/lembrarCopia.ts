@@ -15,6 +15,10 @@ export function horaDaCopia(ultima: number | null, adiada: number | null, agora 
 /** Há quantos dias foi a última cópia, ou null se nunca. */
 export const diasDaCopia = (ultima: number | null, agora = Date.now()) => (ultima ? Math.floor((agora - ultima) / DIA) : null);
 
+/** Ainda no dia em que o Órbita foi aberto pela primeira vez: o Hoje fica limpo, sem convite nenhum. */
+export const primeiroDia = (p: { recuperacaoPendente: boolean; copiaAdiada: number | null }, agora = new Date()) =>
+  p.recuperacaoPendente && p.copiaAdiada !== null && new Date(p.copiaAdiada).toDateString() === agora.toDateString();
+
 export function useLembrarCopia(): { lembrar: boolean; dias: number | null } {
   const { prefs } = usePreferencias();
   const { ligada } = useSincronia();

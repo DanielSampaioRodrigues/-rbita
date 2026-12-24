@@ -18,11 +18,13 @@ interface Props {
   autoComplete?: string;
   /** Várias linhas (Enter quebra a linha em vez de enviar). */
   multilinha?: boolean;
+  /** Em várias linhas: Enter envia o formulário e Shift + Enter pula linha (só com teclado de verdade). */
+  enterEnvia?: boolean;
   /** Sem microfone nem IA (campos como endereços, nomes de modelo, buscas). */
   semDitado?: boolean;
 }
 
-export function Campo({ rotulo, valor, aoMudar, descricao, secreto, numerico, autoFocus, maximo, autoComplete, multilinha, semDitado }: Props) {
+export function Campo({ rotulo, valor, aoMudar, descricao, secreto, numerico, autoFocus, maximo, autoComplete, multilinha, enterEnvia, semDitado }: Props) {
   const [visivel, setVisivel] = useState(false);
   // Senhas e números nunca recebem ditado.
   const comAjuda = !secreto && !numerico && !semDitado;
@@ -33,8 +35,14 @@ export function Campo({ rotulo, valor, aoMudar, descricao, secreto, numerico, au
   const reescrever = useReescrever(valor, aoMudar, comAjuda, focar);
   const botoes = ditar.botao || reescrever.botao ? <>{reescrever.botao}{ditar.botao}</> : null;
   if (multilinha) {
+    const teclar = (e: React.KeyboardEvent) => {
+      ditar.aoTeclar(e as Parameters<typeof ditar.aoTeclar>[0]);
+      if (!enterEnvia || e.key !== "Enter" || e.shiftKey || e.nativeEvent.isComposing || e.defaultPrevented) return;
+      e.preventDefault();
+      caixa.current?.closest("form")?.requestSubmit();
+    };
     return (
-      <TextField ref={caixa} className="campo" value={valor} onChange={aoMudar} autoFocus={autoFocus} maxLength={maximo} onKeyDown={ditar.aoTeclar}>
+      <TextField ref={caixa} className="campo" value={valor} onChange={aoMudar} autoFocus={autoFocus} maxLength={maximo} onKeyDown={teclar}>
         <Label className="campo-rotulo">{rotulo}</Label>
         {botoes ? (
           <div className="entrada">

@@ -49,6 +49,7 @@ import type { Coisa } from "./coisas";
 import { JanelaAtalhos } from "./JanelaAtalhos";
 import { AvisoGuardar } from "./AvisoGuardar";
 import { InstalarCartao } from "./InstalarCartao";
+import { primeiroDia } from "./lembrarCopia";
 import { Mais } from "./Mais";
 import { Rede } from "./Rede";
 import { Ajuda } from "../ajuda/Ajuda";
@@ -274,7 +275,7 @@ export function App() {
                 navegacao={{ podeVoltar: historico.posicao > 0, podeAvancar: historico.posicao < historico.lugares.length - 1, voltar, avancar }}>
                 <Rede tipo="parte" onde={tp.avisos}><AvisosDeTransicao config={prefs.avisos} aberto={aberto} /></Rede>
                 <Rede tipo="parte" onde={tp.atualizacao}><AvisoAtualizacao /></Rede>
-                <Rede tipo="parte" onde={tp.instalar}><InstalarCartao aqui={secao === "inicio" && !telaExtra} /></Rede>
+                <Rede tipo="parte" onde={tp.instalar}><InstalarCartao aqui={secao === "inicio" && !telaExtra && !primeiroDia(prefs)} /></Rede>
                 {/* Trocar de lugar começa a tela de novo: uma que parou não prende a pessoa. */}
                 <Rede key={`${secao}|${projetoAberto ?? ""}|${telaExtra ?? ""}|${vezAberta}`} tipo="tela" onde={telaExtra ? textos.rede.telas[telaExtra] : textos.secoes[secao]}
                   aoHoje={secao === "inicio" && !telaExtra ? undefined : () => irPara("inicio")} aoContar={telaExtra === "ajuda" ? undefined : contarProblema}>

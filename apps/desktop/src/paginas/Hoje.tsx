@@ -3,7 +3,7 @@ import { Button } from "react-aria-components";
 import { chaveDia, expandir, inicioDoDia, somarDias, type Ocorrencia } from "../agenda/datas";
 import { api, type Caderno, type Livro, type Projeto, type RegistroEnergia } from "../api";
 import { pedirAbrir } from "../app/abrirDepois";
-import { useLembrarCopia } from "../app/lembrarCopia";
+import { primeiroDia, useLembrarCopia } from "../app/lembrarCopia";
 import type { Secao } from "../app/secoes";
 import { GuardarCopia } from "../componentes/GuardarCopia";
 import { useMudancas } from "../dados";
@@ -62,6 +62,8 @@ export function Hoje({ aoAbrirProjeto, aoIr, aoLigarBaixa }: Props) {
   const [viva, setViva] = useState<string | null>(null);
   const [copiando, setCopiando] = useState(false);
   const copia = useLembrarCopia();
+  // No primeiro dia não há o que recuperar: o convite espera o dia seguinte.
+  const recuperar = prefs.recuperacaoPendente && !primeiroDia(prefs, agora);
   const chaveDoDia = inicioDoDia(agora).getTime();
   const esconde = (s: Secao) => prefs.menu.ocultos.includes(s);
 
@@ -110,7 +112,7 @@ export function Hoje({ aoAbrirProjeto, aoIr, aoLigarBaixa }: Props) {
 
   return (
     <div className="pagina pagina-hoje">
-      {prefs.recuperacaoPendente && (
+      {recuperar && (
         <div className="hoje-recado">
           <p>{t.recuperacao}</p>
           <div className="linha-ajuste">

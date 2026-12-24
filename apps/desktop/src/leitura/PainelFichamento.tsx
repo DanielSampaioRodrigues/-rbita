@@ -24,7 +24,8 @@ export interface RascunhoFicha {
   epubCfi: string;
 }
 
-export function PainelFichamento({ livro, fichas, rascunho, local, aoMudou, aoIr, aoFechar }: {
+export function PainelFichamento({ escondido, livro, fichas, rascunho, local, aoMudou, aoIr, aoFechar }: {
+  escondido?: boolean;
   livro: Livro;
   fichas: Anotacao[];
   rascunho: RascunhoFicha | null;
@@ -119,9 +120,9 @@ export function PainelFichamento({ livro, fichas, rascunho, local, aoMudou, aoIr
   const rotuloTexto = { citacao: t.textoCitacao, parafrase: t.textoParafrase, resumo: t.textoResumo, comentario: t.textoComentario }[tipo];
 
   return (
-    <aside className="leitor-painel leitor-fichamento" aria-label={t.titulo}>
+    <aside className="leitor-painel leitor-fichamento" aria-label={t.titulo} hidden={escondido}>
       <div className="leitor-painel-topo">
-        <strong>{t.titulo}</strong>
+        <h2>{t.titulo}</h2>
         <Button className="botao-icone" onPress={aoFechar} aria-label={textos.leitura.leitor.fecharPainel}><X aria-hidden="true" size="1.1em" /></Button>
       </div>
 

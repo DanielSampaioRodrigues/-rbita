@@ -1,23 +1,31 @@
 import { Sparkles } from "../icones";
 import { useEffect, useRef, useState } from "react";
 import { Button, Form } from "react-aria-components";
-import { api, ErroOrbita, type ProvedorVisivel } from "../api";
+import { api, ErroOrbita, MODO_WEB, type ProvedorVisivel } from "../api";
 import { Aviso, Campo } from "../componentes/Campo";
 import { Janela } from "../componentes/Janela";
+import { Segmentado } from "../componentes/Segmentado";
 import { avisarMudanca } from "../dados";
 import { ConferirItens, comoLinhas, faltando, guardarLinhas, type Linha } from "../ia/ConferirItens";
 import { marcarAvisado, precisaAvisar } from "../ia/avisoSensivel";
 import { pareceSensivel } from "../ia/sensivel";
 import { textos } from "../textos/pt-BR";
+import { useRecursos } from "../ditado/recursos";
+import { guardarEm, type LugarDeGuardar } from "./lugares";
+import { useOndeGuardar } from "./ondeGuardar";
 import { useRecado } from "./Recado";
 
 const t = textos.captura;
 const ti = textos.ia;
 
+/** Sem mouse nem teclado de verdade: Enter pula linha, como no resto do aparelho. */
+const TOQUE = typeof matchMedia === "function" && matchMedia("(pointer: coarse)").matches;
+
 type Fase = "escrever" | "sensivel" | "bloqueado" | "separando" | "conferir";
 
 /**
- * Captura sem atrito: escreve, Enter, pronto, vai para Ideias.
+ * Captura sem atrito: escreve, Enter, pronto. O lugar já vem marcado pelo
+ * palpite, como no campo do alto, e a pessoa troca se quiser.
  * Com IA ligada para a conversa, "Separar com IA" divide o texto em ideias,
  * tarefas e compromissos, e a pessoa confere antes de guardar.
  */
@@ -37,11 +45,18 @@ export function Captura({ aberta, aoFechar }: { aberta: boolean; aoFechar: () =>
   const [refeita, setRefeita] = useState(false);
   const pedidoAtual = useRef(0);
   const recado = useRecado();
+  const escrito = texto.trim();
+  // O lugar acompanha o palpite até a pessoa escolher outro.
+  const { sugerido, visiveis } = useOndeGuardar(escrito, aberta);
+  const [escolhido, setEscolhido] = useState<LugarDeGuardar | null>(null);
+  const lugar = escolhido ?? sugerido;
+  const temDitado = !!useRecursos().ditado?.instalado;
 
   useEffect(() => {
     if (!aberta) return;
     setFase("escrever");
     setErro(null);
+    setEscolhido(null);
     setPedidos([]);
     setMudanca("");
     api.estadoIa().then(
@@ -64,11 +79,10 @@ export function Captura({ aberta, aoFechar }: { aberta: boolean; aoFechar: () =>
     fechar();
   };
 
-  const guardar = async () => {
-    if (!texto.trim()) return;
+  const guardar = async (onde: LugarDeGuardar = lugar) => {
+    if (!escrito) return;
     try {
-      await api.criarIdeia(texto);
-      terminar(t.guardada);
+      terminar(await guardarEm(onde, escrito));
     } catch (e) {
       setErro(e instanceof Error ? e.message : String(e));
     }
@@ -149,9 +163,11 @@ export function Captura({ aberta, aoFechar }: { aberta: boolean; aoFechar: () =>
     <Janela titulo={fase === "conferir" ? ti.conferirTitulo : t.titulo} aberta={aberta} aoFechar={fechar}>
       {fase === "escrever" && (
         <Form className="formulario" onSubmit={(e) => (e.preventDefault(), guardar())}>
-          <Campo rotulo={t.campo} valor={texto} aoMudar={setTexto} autoFocus descricao={t.dica} />
+          <Campo rotulo={t.campo} valor={texto} aoMudar={setTexto} autoFocus multilinha enterEnvia={!TOQUE} descricao={TOQUE ? (temDitado ? undefined : t.dicaTeclado) : t.dicaEnter} />
           <Aviso>{erro}</Aviso>
-          {provedor ? <p className="texto-suave pequeno">{ti.vaiPara(provedor.nome, provedor.local)}</p> : <p className="texto-suave pequeno">{t.atalhoGlobal}</p>}
+          <Segmentado<LugarDeGuardar> rotulo={textos.guardar.em} valor={lugar} aoMudar={setEscolhido} opcoes={visiveis.map((l) => ({ valor: l, nome: textos.secoes[l] }))} />
+          {provedor && <p className="texto-suave pequeno">{ti.vaiPara(provedor.nome, provedor.local)}</p>}
+          {!provedor && !MODO_WEB && <p className="texto-suave pequeno">{t.atalhoGlobal}</p>}
           <div className="janela-acoes">
             {provedor && (
               <Button className="botao com-icone separado" isDisabled={!texto.trim()} onPress={() => separar()}>
@@ -159,7 +175,7 @@ export function Captura({ aberta, aoFechar }: { aberta: boolean; aoFechar: () =>
               </Button>
             )}
             <Button className="botao" onPress={fechar}>{textos.comum.cancelar}</Button>
-            <Button className="botao principal" type="submit" isDisabled={!texto.trim()}>{t.guardar}</Button>
+            <Button className="botao principal" type="submit" isDisabled={!escrito}>{t.guardar}</Button>
           </div>
         </Form>
       )}
@@ -170,7 +186,7 @@ export function Captura({ aberta, aoFechar }: { aberta: boolean; aoFechar: () =>
           <div className="janela-acoes">
             <Button className="botao separado" onPress={() => setFase("escrever")}>{ti.voltarTexto}</Button>
             {fase === "sensivel" && <Button className="botao" onPress={() => separar(true)}>{ti.enviarMesmoAssim}</Button>}
-            <Button className="botao principal" onPress={guardar} autoFocus>{ti.guardarComoIdeia}</Button>
+            <Button className="botao principal" onPress={() => void guardar("ideias")} autoFocus>{ti.guardarComoIdeia}</Button>
           </div>
         </>
       )}
