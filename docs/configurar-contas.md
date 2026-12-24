@@ -117,8 +117,8 @@ Vale para o Windows e para o iPad (usa o mesmo projeto **Órbita** do Google e a
 ### 5.3 Testar
 1. Abra o Órbita, vá em **Ajustes > Contas conectadas** e clique em **Ligar a conta Google**.
 2. O navegador abre a tela do Google. Escolha a conta **da faculdade** (a do Classroom).
-3. Deixe **marcadas** as três opções (Drive e as duas do Classroom) e clique em **Continuar**.
-4. No Órbita deve aparecer "Ligado a (seu e-mail)". Clique em **Ver as tarefas do Classroom**: devem aparecer as tarefas das suas turmas, com os prazos.
+3. Deixe **marcada** a opção do Drive e clique em **Continuar**. No Órbita deve aparecer "Ligado a (seu e-mail)".
+4. Clique em **Ligar o Classroom** e deixe marcadas as opções na nova tela do Google. Depois, clique em **Ver as tarefas do Classroom**: devem aparecer as tarefas das suas turmas, com os prazos.
 5. Mande para o Claude um print dessa janela (pode cobrir os nomes) ou a mensagem de erro, se aparecer.
 
 ### Se a conta da faculdade não deixar

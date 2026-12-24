@@ -6,6 +6,10 @@
 // - classroom.courses.readonly e classroom.coursework.me.readonly: ver as turmas, as tarefas,
 //   os prazos e se a tarefa já foi entregue. Só leitura.
 //
+// Cada uma só é pedida quando a pessoa vai usar. O Google trata as do Classroom como
+// sensíveis: antes da análise dele, só 100 pessoas podem dar essas permissões, e a tela
+// avisa que o app não foi verificado. Quem só quer o Drive não passa por isso.
+//
 // No Windows, o login é no navegador do computador e a renovação fica no banco
 // criptografado (Rust, `conector_google_*`). No navegador (iPad), o Google Identity
 // Services dá um acesso de 1 hora que fica só na memória; o Órbita guarda só qual conta é.
@@ -15,7 +19,15 @@ import { carregarScript, idDoCliente, oauth2Carregado, type ClienteToken, type G
 export const ESCOPO_DRIVE = "https://www.googleapis.com/auth/drive.file";
 export const ESCOPO_TURMAS = "https://www.googleapis.com/auth/classroom.courses.readonly";
 export const ESCOPO_TAREFAS = "https://www.googleapis.com/auth/classroom.coursework.me.readonly";
-export const ESCOPOS_CONECTORES = ["openid", "email", ESCOPO_DRIVE, ESCOPO_TURMAS, ESCOPO_TAREFAS].join(" ");
+/** Para que é a ligação: "drive" (Drive e Docs) ou "classroom" (as turmas, mais o Drive, que guarda o trabalho a entregar). */
+export type UsoDoGoogle = "drive" | "classroom";
+const CONHECIDOS = ["openid", "email", ESCOPO_DRIVE, ESCOPO_TURMAS, ESCOPO_TAREFAS];
+/** O que pedir: o que falta para esse uso e o que a pessoa já tinha dado, para não perder. */
+export function escoposPara(uso: UsoDoGoogle, antes?: string): string {
+  const jaTem = (antes ?? "").split(/\s+/);
+  const pedir = ["openid", "email", ESCOPO_DRIVE, ...(uso === "classroom" ? [ESCOPO_TURMAS, ESCOPO_TAREFAS] : [])];
+  return CONHECIDOS.filter((e) => pedir.includes(e) || jaTem.includes(e)).join(" ");
+}
 const CHAVE_WEB = "conector.google.web";
 
 export interface ContaConectada { conta: string; escopos: string }
@@ -40,13 +52,13 @@ function clienteWeb(g: GoogleOauth2): ClienteToken {
   gis = g;
   cliente = g.initTokenClient({
     client_id: idDoCliente(),
-    scope: ESCOPOS_CONECTORES,
+    scope: escoposPara("drive"),
     callback: (r) => { const e = esperando; esperando = null; e?.resolver(r); },
     error_callback: (e) => { const x = esperando; esperando = null; x?.rejeitar(new Error(e?.type === "popup_failed_to_open" ? "O navegador não abriu a janela do Google. Toque de novo." : "A entrada com Google foi cancelada. Nada mudou.")); },
   });
   return cliente;
 }
-function pedirWeb(c: ClienteToken, config: { prompt: string; login_hint?: string }): Promise<RespostaToken> {
+function pedirWeb(c: ClienteToken, config: { prompt: string; login_hint?: string; scope: string }): Promise<RespostaToken> {
   esperando?.rejeitar(new Error("cancelado"));
   return new Promise<RespostaToken>((resolver, rejeitar) => {
     esperando = { resolver, rejeitar };
@@ -74,13 +86,18 @@ export async function contaConectada(): Promise<ContaConectada | null> {
   return api.conectorGoogleSituacao();
 }
 
-/** Liga a conta. No navegador, chame direto do toque (o Safari só abre a janela assim). */
-export async function conectar(): Promise<ContaConectada> {
-  if (!MODO_WEB) return api.conectorGoogleEntrar(ESCOPOS_CONECTORES);
+/**
+ * Liga a conta, ou acrescenta o que falta para um uso novo (passe a conta que já está ligada).
+ * No navegador, chame direto do toque (o Safari só abre a janela assim).
+ */
+export async function conectar(uso: UsoDoGoogle = "drive", antes: ContaConectada | null = null): Promise<ContaConectada> {
+  const scope = escoposPara(uso, antes?.escopos);
+  if (!MODO_WEB) return api.conectorGoogleEntrar(scope);
+  const pedido = antes ? { prompt: "", login_hint: antes.conta, scope } : { prompt: "select_account", scope };
   const pronto = gis ?? oauth2Carregado();
-  const r = await (pronto ? pedirWeb(clienteWeb(pronto), { prompt: "select_account" }) : carregarScript().then((g) => pedirWeb(clienteWeb(g), { prompt: "select_account" })));
+  const r = await (pronto ? pedirWeb(clienteWeb(pronto), pedido) : carregarScript().then((g) => pedirWeb(clienteWeb(g), pedido)));
   if (!r.access_token) throw new Error("A permissão não foi dada no Google. Nada mudou.");
-  const escopos = r.scope ?? ESCOPOS_CONECTORES;
+  const escopos = r.scope ?? scope;
   token = { valor: r.access_token, venceEm: Date.now() + (Number(r.expires_in) || 3600) * 1000, escopos };
   const c = { conta: await emailDe(r.access_token), escopos };
   await api.gravarValor(CHAVE_WEB, c);
@@ -103,7 +120,7 @@ export async function acessoGoogle(): Promise<string> {
   if (!c) throw new SemConta();
   const g = gis ?? oauth2Carregado() ?? (await carregarScript());
   // Renova sem perguntar; se o Google pedir um toque, a tela mostra "Entrar de novo".
-  const r = await pedirWeb(clienteWeb(g), { prompt: "", login_hint: c.conta });
+  const r = await pedirWeb(clienteWeb(g), { prompt: "", login_hint: c.conta, scope: escoposPara("drive", c.escopos) });
   if (!r.access_token) throw new SemConta("Para continuar, toque em “Ligar a conta Google” de novo.");
   token = { valor: r.access_token, venceEm: Date.now() + (Number(r.expires_in) || 3600) * 1000, escopos: r.scope ?? c.escopos };
   return token.valor;

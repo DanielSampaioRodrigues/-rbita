@@ -7,7 +7,7 @@ import { Aviso, Campo } from "../componentes/Campo";
 import { Segmentado } from "../componentes/Segmentado";
 import { Cloud, ExternalLink } from "../icones";
 import { textos } from "../textos/pt-BR";
-import { conectar, conectoresDisponiveis, contaConectada, desconectar, ESCOPO_DRIVE, ESCOPO_TAREFAS, temEscopo, type ContaConectada } from "./google";
+import { conectar, conectoresDisponiveis, contaConectada, desconectar, ESCOPO_DRIVE, ESCOPO_TAREFAS, temEscopo, type ContaConectada, type UsoDoGoogle } from "./google";
 import { JanelaClassroom } from "./JanelaClassroom";
 import { buscarNoZotero, gravarConfigZotero, lerConfigZotero, zoteroDoComputadorPossivel, type ConfigZotero } from "./zotero";
 
@@ -31,10 +31,10 @@ function CartaoGoogle() {
   const [aviso, setAviso] = useState<string | null>(null);
   const [tarefas, setTarefas] = useState(false);
   useEffect(() => { void contaConectada().then(setConta, () => setConta(null)); }, []);
-  const ligar = () => {
+  const ligar = (uso: UsoDoGoogle) => {
     setErro(null); setAviso(null); setOcupado(true);
     // Sem await antes: no iPad, a janela do Google só abre se nascer do toque.
-    conectar().then(setConta, (e) => setErro(mensagem(e))).finally(() => setOcupado(false));
+    conectar(uso, conta).then((c) => { setConta(c); if (uso === "classroom" && !temEscopo(c, ESCOPO_TAREFAS)) setErro(tg.faltaClassroom); }, (e) => setErro(mensagem(e))).finally(() => setOcupado(false));
   };
   const desligar = async () => {
     setErro(null);
@@ -48,15 +48,17 @@ function CartaoGoogle() {
         <>
           <p className="com-icone"><Cloud aria-hidden="true" size="1.1em" /> {tg.ligadoA(conta.conta)}</p>
           {!temEscopo(conta, ESCOPO_DRIVE) && <Aviso tipo="info">{tg.faltaDrive}</Aviso>}
-          {!temEscopo(conta, ESCOPO_TAREFAS) && <Aviso tipo="info">{tg.faltaClassroom}</Aviso>}
+          {!temEscopo(conta, ESCOPO_TAREFAS) && <p className="campo-ajuda">{tg.classroomAParte}</p>}
           <div className="botoes">
-            {temEscopo(conta, ESCOPO_TAREFAS) && <Button className="botao" onPress={() => setTarefas(true)}>{tg.verTarefas}</Button>}
+            {temEscopo(conta, ESCOPO_TAREFAS)
+              ? <Button className="botao" onPress={() => setTarefas(true)}>{tg.verTarefas}</Button>
+              : <Button className="botao" isDisabled={ocupado} onPress={() => ligar("classroom")}>{ocupado ? tg.ligando : tg.ligarClassroom}</Button>}
             <Button className="botao" onPress={() => void desligar()}>{tg.desligar}</Button>
           </div>
         </>
       ) : (
         <div className="botoes">
-          <Button className="botao principal" isDisabled={ocupado} onPress={ligar}>{ocupado ? tg.ligando : tg.ligar}</Button>
+          <Button className="botao principal" isDisabled={ocupado} onPress={() => ligar("drive")}>{ocupado ? tg.ligando : tg.ligar}</Button>
         </div>
       )}
       {erro && <Aviso>{erro}</Aviso>}

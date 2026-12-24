@@ -2,7 +2,7 @@
 // pelo jeito do aparelho (Compartilhar no iPad, "Salvar como" no computador).
 import { useState } from "react";
 import { Button } from "react-aria-components";
-import { conectar, contaConectada, conectoresDisponiveis } from "../conectores/google";
+import { conectar, contaConectada, conectoresDisponiveis, ESCOPO_TAREFAS, temEscopo, type ContaConectada } from "../conectores/google";
 import { salvarNoDrive } from "../conectores/drive";
 import { JanelaClassroom } from "../conectores/JanelaClassroom";
 import { api } from "../api";
@@ -33,14 +33,15 @@ export function useEnviar({ opcoes, aoEscolher, google }: {
   const [ocupado, setOcupado] = useState(false);
   const [pronto, setPronto] = useState<File | null>(null);
   const [noDrive, setNoDrive] = useState<{ nome: string; link: string; docs: boolean } | null>(null);
-  const [semConta, setSemConta] = useState<string | null>(null);
+  /** O que a pessoa escolheu e a conta que já tem (o Classroom pede uma permissão a mais). */
+  const [semConta, setSemConta] = useState<{ qual: string; conta: ContaConectada | null } | null>(null);
   const [classroom, setClassroom] = useState(false);
   const tg = textos.conectores.enviar;
   /** Drive, Docs e Classroom: sem conta ligada, oferece ligar ali mesmo. */
   const noGoogle = async (qual: string) => {
     if (!google) return;
     const conta = await contaConectada().catch(() => null);
-    if (!conta) { setSemConta(qual); return; }
+    if (!conta || (qual === "g:classroom" && !temEscopo(conta, ESCOPO_TAREFAS))) { setSemConta({ qual, conta }); return; }
     if (qual === "g:classroom") { setClassroom(true); return; }
     setOcupado(true);
     recado(tg.salvando);
@@ -83,6 +84,7 @@ export function useEnviar({ opcoes, aoEscolher, google }: {
       ? [{ id: "g:drive", nome: tg.drive, google: true }, ...(google.word ? [{ id: "g:docs", nome: tg.docs, google: true }] : []), { id: "g:classroom", nome: tg.classroom, google: true }]
       : []),
   ];
+  const paraClassroom = semConta?.qual === "g:classroom";
   const janelas = (
     <>
       <Janela titulo={tg.salvoTitulo} aberta={!!noDrive} aoFechar={() => setNoDrive(null)} pequena>
@@ -94,16 +96,20 @@ export function useEnviar({ opcoes, aoEscolher, google }: {
           </Button>
         </div>
       </Janela>
-      <Janela titulo={tg.semContaTitulo} aberta={!!semConta} aoFechar={() => setSemConta(null)} pequena>
-        <p>{tg.semContaTexto}</p>
+      <Janela titulo={paraClassroom ? tg.semClassroomTitulo : tg.semContaTitulo} aberta={!!semConta} aoFechar={() => setSemConta(null)} pequena>
+        <p>{paraClassroom ? tg.semClassroomTexto : tg.semContaTexto}</p>
         <div className="janela-acoes">
           <Button className="botao" onPress={() => setSemConta(null)}>{textos.comum.cancelar}</Button>
           <Button className="botao principal" autoFocus onPress={() => {
-            const qual = semConta;
+            const s = semConta;
             setSemConta(null);
+            if (!s) return;
             // Sem await antes: no iPad, a janela do Google só abre se nascer do toque.
-            conectar().then(() => { if (qual) void noGoogle(qual); }, (e) => recado(t.erro(e instanceof Error ? e.message : String(e))));
-          }}>{textos.conectores.google.ligar}</Button>
+            conectar(s.qual === "g:classroom" ? "classroom" : "drive", s.conta).then((c) => {
+              if (s.qual === "g:classroom" && !temEscopo(c, ESCOPO_TAREFAS)) recado(textos.conectores.google.faltaClassroom);
+              else void noGoogle(s.qual);
+            }, (e) => recado(t.erro(e instanceof Error ? e.message : String(e))));
+          }}>{paraClassroom ? textos.conectores.google.ligarClassroom : textos.conectores.google.ligar}</Button>
         </div>
       </Janela>
       {google && <JanelaClassroom aberta={classroom} aoFechar={() => setClassroom(false)} fazerArquivo={async () => { const a = await aoEscolher(google.pdf); return a ? { nome: a.nome, tipo: a.tipo, dados: a.dados } : null; }} />}

@@ -46,7 +46,7 @@ export interface ErroDaJanela {
   message?: string;
 }
 export interface ClienteToken {
-  requestAccessToken(config?: { prompt?: string; login_hint?: string }): void;
+  requestAccessToken(config?: { prompt?: string; login_hint?: string; scope?: string }): void;
 }
 export interface GoogleOauth2 {
   initTokenClient(config: {
