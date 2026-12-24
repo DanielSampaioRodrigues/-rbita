@@ -25,14 +25,15 @@ export function MargemTexto({ editor, lado, estreita, oculta, doc, ia, abrirDeFo
   /** Só a folha: as ferramentas saem da tela; a barrinha do trecho continua. */
   oculta?: boolean;
   /** Para o menu do alto e os atalhos abrirem uma parte (procurar, folha). */
-  abrirDeFora: RefObject<((q: QualTexto) => void) | null>;
-  ia?: { aberta: boolean; aoTocar: () => void };
+  abrirDeFora: RefObject<((q: QualTexto | "referencia") => void) | null>;
+  ia?: { aberta: boolean; aoTocar: (e: React.MouseEvent<HTMLElement>) => void };
 }) {
   const f = useFormato(editor, { norma: doc.config.conjunto === "apa" ? "apa" : "abnt" });
   const balao = useBalao<QualTexto>();
   const { aberto, abrir, fechar } = balao, { e, c } = f;
   const barra = useRef<HTMLDivElement>(null);
   abrirDeFora.current = (q) => {
+    if (q === "referencia") { f.abrirReferencia(); return; }
     const de = barra.current?.querySelector<HTMLElement>("[data-parte=estojo]") ?? document.querySelector<HTMLElement>(".documento-tela .cad-volta");
     if (de) balao.abrirEm(q, de);
   };
@@ -49,7 +50,7 @@ export function MargemTexto({ editor, lado, estreita, oculta, doc, ia, abrirDeFo
         {b("por", "mais", tb.por)}
         {b("estojo", "estojo", tb.estojo)}
         <span className="cad-folga fim" aria-hidden="true" />
-        {ia && <BotaoCad desenho="conversa" nome={textos.caderno.margem.ia} ativo={ia.aberta} aoTocar={() => { fechar(); ia.aoTocar(); }} />}
+        {ia && <BotaoCad desenho="conversa" nome={textos.caderno.margem.ia} balao aberto={ia.aberta} aoTocar={(ev) => { fechar(); ia.aoTocar(ev); }} />}
         <BotaoCad desenho="desfazer" nome={t.desfazer} desligado={!e.desfazer} aoTocar={() => c().undo().run()} />
         {!estreita && <BotaoCad desenho="refazer" nome={t.refazer} desligado={!e.refazer} aoTocar={() => c().redo().run()} />}
       </div>}
@@ -87,7 +88,7 @@ export function TiraTexto({ editor, tamanhoCss, extra }: { editor: Editor; taman
 }
 
 /** Os balões, as janelas e a barrinha do trecho escolhido. */
-function Resto({ f, lado, balao, doc, ia, semBarrinha }: { /** A caixa de texto já tem a tira encostada nela. */ semBarrinha?: boolean; f: Formato; lado: LadoMargem; balao: ReturnType<typeof useBalao<QualTexto>>; doc?: OpcoesDocumento; ia?: { aoTocar: () => void } }) {
+function Resto({ f, lado, balao, doc, ia, semBarrinha }: { /** A caixa de texto já tem a tira encostada nela. */ semBarrinha?: boolean; f: Formato; lado: LadoMargem; balao: ReturnType<typeof useBalao<QualTexto>>; doc?: OpcoesDocumento; ia?: { aberta: boolean; aoTocar: (e: React.MouseEvent<HTMLElement>) => void } }) {
   const { aberto, abrir, fechar, trocar } = balao, { e, c } = f;
   const barra = useRef<HTMLDivElement>(null);
   const flutuante = useMenuFlutuante(f.editor, useMenuFlutuanteLigado() && !semBarrinha, barra);
@@ -116,7 +117,7 @@ function Resto({ f, lado, balao, doc, ia, semBarrinha }: { /** A caixa de texto 
           {b("marcatexto", t.marcaTexto, f.alternarMarca, e.marcado)}
           {b("link", t.link, (ev) => abrir("link", ev), e.linkAtivo)}
           <button type="button" className="cad-sel-b" aria-haspopup="dialog" aria-expanded={aberto?.qual === "soLetra"} onClick={(ev) => abrir("soLetra", ev)}><Nanquim desenho="estilo" className="cad-ic" />{tb.letra}</button>
-          {ia && <button type="button" className="cad-sel-b" onClick={() => { fechar(); ia.aoTocar(); }}><Nanquim desenho="conversa" className="cad-ic" />{textos.caderno.margem.selecao.ia}</button>}
+          {ia && <button type="button" className="cad-sel-b" aria-haspopup="dialog" aria-expanded={ia.aberta} onClick={(ev) => { fechar(); ia.aoTocar(ev); }}><Nanquim desenho="conversa" className="cad-ic" />{textos.caderno.margem.selecao.ia}</button>}
         </div>, document.body)}
       {aberto && <BaloesTexto f={f} aberto={aberto} lado={ladoDo(aberto.de, lado)} doc={doc} evitar={daBarrinha ? trecho : undefined} aoTrocar={trocar} aoFechar={fechar} />}
       {f.janelas}

@@ -17,7 +17,9 @@ import { textoDaFoto } from "./foto";
 import { ConferirFoto, useFoto } from "./FotoLida";
 import { Balao, BotaoCad, Fileira, LADOS_MARGEM, LinhaBalao, useBalao, useLadoMargem } from "./Margem";
 import { textos } from "../textos/pt-BR";
+import { useIaNoTexto } from "./editor/IaNoTexto";
 import { MargemTexto } from "./editor/MargemTexto";
+import { MexidaDaIa } from "./editor/mexer";
 import type { QualTexto } from "./editor/BaloesTexto";
 import { parteEm, partesDoTexto, rolarAte, useOndeNoTexto } from "./editor/partes";
 import { manterSumario } from "./editor/sumario";
@@ -100,7 +102,7 @@ function EditorPaginado({ html, config, inteiras, corrida, aoMudar, aoEditor }: 
   const [divisao, setDivisao] = useState(0);
   const paginas = configPaginas(config, corrida);
   const editor = useEditor({
-    extensions: [...extensoesBase(), Paginas.configure({ config: paginas, aoDividir: () => { setDivisao((n) => n + 1); clearTimeout(timerSumario.current); timerSumario.current = setTimeout(() => { if (editorRef.current) manterSumario(editorRef.current); }, 350); } })],
+    extensions: [...extensoesBase(), MexidaDaIa, Paginas.configure({ config: paginas, aoDividir: () => { setDivisao((n) => n + 1); clearTimeout(timerSumario.current); timerSumario.current = setTimeout(() => { if (editorRef.current) manterSumario(editorRef.current); }, 350); } })],
     content: html || "",
     editorProps: { attributes: { class: "doc-conteudo", "aria-label": te.documentoTitulo, spellcheck: "true", lang: "pt-BR" } },
     onUpdate: ({ editor: e }) => {
@@ -231,7 +233,7 @@ export function DocumentoAberto({ caderno, abas, aoTrocar, aoFecharAba, aoFechar
   // As ferramentas na margem, como na folha do caderno (no celular, no pé, e o texto só corre).
   const { lado, escolhido, mudar: mudarLado, estreita } = useLadoMargem();
   const [soFolha, setSoFolha] = useState(false);
-  const abrirParte = useRef<((q: QualTexto) => void) | null>(null);
+  const abrirParte = useRef<((q: QualTexto | "referencia") => void) | null>(null);
   const tela = useRef<HTMLDivElement>(null), rolagem = useRef<HTMLDivElement>(null);
   const emFolhas = inteiras && !estreita;
   useCorDoPapel(tela, emFolhas ? "" : "#ffffff");
@@ -284,6 +286,7 @@ export function DocumentoAberto({ caderno, abas, aoTrocar, aoFecharAba, aoFechar
       marcarLida(pagina.id);
     },
   });
+  const ia = useIaNoTexto({ editor, aoFoto: foto.escolher, aoReferencia: () => abrirParte.current?.("referencia"), irAte: (pos) => { mexeu.current = true; if (editor && rolagem.current) rolarAte(editor, rolagem.current, pos); } });
   const verPartes = () => {
     if (!editor || editor.isDestroyed) return null;
     const partes = partesDoTexto(editor), aqui = parteEm(partes, onde.pos + 1);
@@ -351,6 +354,7 @@ export function DocumentoAberto({ caderno, abas, aoTrocar, aoFecharAba, aoFechar
       )}
       {envio.janelas}
       {foto.tela}
+      {ia.tela(lado)}
       {pagina && <ConferirFoto raiz={tela} pagina={pagina.id} fotos={fotosDe(pagina.papel)} aberto={ehRecente(pagina.id)} aoFechar={refazerFoto} />}
       {editor && <JanelaFormatar editor={editor} aberta={formatando} aoFechar={() => setFormatando(false)} config={vista} aoConfig={mudarConfig} />}
       {erro && <div className="leitor-aviso"><Aviso>{erro}</Aviso></div>}
@@ -363,7 +367,7 @@ export function DocumentoAberto({ caderno, abas, aoTrocar, aoFecharAba, aoFechar
           </div>
         </div>
         {editor && (
-          <MargemTexto editor={editor} lado={lado} estreita={estreita} oculta={soFolha} abrirDeFora={abrirParte}
+          <MargemTexto editor={editor} lado={lado} estreita={estreita} oculta={soFolha} abrirDeFora={abrirParte} ia={ia.margem}
             doc={{ config: vista, aoConfig: mudarConfig, inteiras, aoInteiras: estreita ? undefined : verInteiras, aoFormatar: () => setFormatando(true), aoFoto: foto.escolher }} />
         )}
       </div>

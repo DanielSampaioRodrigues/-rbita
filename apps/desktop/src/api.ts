@@ -1118,6 +1118,8 @@ export interface Api {
   conferirEscritaIa(imagem: string, quantas: number, sensivel: boolean, minhas?: string[]): Promise<PalavraConferida[]>;
   /** IA do caderno: pedido livre sobre a página (texto e imagens em data: URL). */
   iaCaderno(pedido: string, contexto: string, imagens: string[], sensivel: boolean): Promise<RespostaIaCaderno>;
+  /** Mexe no documento de texto: vão os blocos em HTML, voltam só os que mudaram (contando do 1). */
+  mexerDocumentoIa(modo: "rever" | "simples" | "livre", pedido: string, blocos: string[]): Promise<{ blocos: { n: number; html: string }[]; resposta: string; provedor: string; local: boolean }>;
   /** Lê fotos (lousa, livro, folha): em texto, ou em caixas com o lugar de cada uma. */
   lerFotoIa(imagens: string[], modo: "texto" | "quadro"): Promise<LeituraDeFoto>;
   /** IA com liberdade no caderno: recebe a descrição (JSON) e devolve o plano de mudanças. A tela confere e aplica. */
@@ -1428,6 +1430,7 @@ export function criarApiDeComandos(chamar: Chamar): Api {
   ajustarOrganizacaoIa: (texto, itens, mudanca, sensivel) => chamar("ajustar_organizacao_ia", { texto, itens, mudanca, sensivel }),
   revisarTextoIa: (texto, sensivel, modo, instrucao) => chamar("revisar_texto_ia", { texto, sensivel, modo: modo ?? null, instrucao: instrucao ?? null }),
   iaCaderno: (pedido, contexto, imagens, sensivel) => chamar("ia_caderno", { pedido, contexto, imagens, sensivel }),
+  mexerDocumentoIa: (modo, pedido, blocos) => chamar("mexer_documento_ia", { modo, pedido, blocos }),
   lerFotoIa: (imagens, modo) => chamar("ler_foto_ia", { imagens, modo }),
   iaCadernoAgir: (pedido, descricao, imagens, sensivel, fontes) => chamar("ia_caderno_agir", { pedido, descricao, imagens, sensivel, fontes: fontes ?? "" }),
   iaFontes: (pedido, trechos, sensivel) => chamar("ia_fontes", { pedido, trechos, sensivel }),
@@ -2988,7 +2991,7 @@ function simularDitado(modo: string | null): Pick<Api, "ditadoEstado" | "ditadoB
 }
 
 /** IA de mentira para ver as telas no navegador. `?ia=1` já vem com Claude; `?ia=erro` falha ao sugerir. */
-function simularIa(comClaude: boolean, comErro: boolean, ehEtapa: (id: string) => Promise<boolean>): Pick<Api, "estadoIa" | "salvarProvedorIa" | "removerProvedorIa" | "definirFuncaoIa" | "bloquearSensivelIa" | "testarProvedorIa" | "memoriaDoComputador" | "planejarComIa" | "organizarTextoIa" | "ajustarOrganizacaoIa" | "desenharIconesIa" | "revisarTextoIa" | "iaCaderno" | "lerFotoIa" | "iaCadernoAgir" | "iaFontes" | "conferirEscritaIa" | "gerarTemaIa" | "modelosImagemIa" | "gerarImagemIa"> {
+function simularIa(comClaude: boolean, comErro: boolean, ehEtapa: (id: string) => Promise<boolean>): Pick<Api, "estadoIa" | "salvarProvedorIa" | "removerProvedorIa" | "definirFuncaoIa" | "bloquearSensivelIa" | "testarProvedorIa" | "memoriaDoComputador" | "planejarComIa" | "organizarTextoIa" | "ajustarOrganizacaoIa" | "desenharIconesIa" | "revisarTextoIa" | "iaCaderno" | "mexerDocumentoIa" | "lerFotoIa" | "iaCadernoAgir" | "iaFontes" | "conferirEscritaIa" | "gerarTemaIa" | "modelosImagemIa" | "gerarImagemIa"> {
   const espera = (ms = 400) => new Promise((r) => setTimeout(r, ms));
   const estado: EstadoIa = { provedores: [], funcoes: {}, modelos: {}, bloquearSensivel: false };
   if (comClaude) {
@@ -3084,6 +3087,16 @@ ${JSON.stringify(tema)}`;
         ? `<ul><li>Tema central<ul>${linhas.map((l) => `<li>${esc(l)}</li>`).join("") || "<li>Ramo 1</li><li>Ramo 2</li>"}</ul></li></ul>`
         : `<h2>${esc(pedido.slice(0, 60))}</h2><ul>${linhas.map((l) => `<li>${esc(l)}</li>`).join("") || "<li>(página sem texto digitado)</li>"}</ul>${imagens.length ? `<p>Recebi ${imagens.length} imagem(ns) da página.</p>` : ""}`;
       return { html, provedor: "Claude", local: false };
+    },
+    // Simulação da IA no documento: corrige erros combinados, ou responde.
+    mexerDocumentoIa: async (modo, pedido, blocos) => {
+      await espera(900);
+      if (comErro) throw new ErroOrbita("ia", "O provedor não aceitou a chave. Confira se ela foi colada inteira.", undefined, undefined, undefined, "chave");
+      const base = { provedor: "Claude", local: false, resposta: "" };
+      if (modo === "livre" && /\?\s*$/.test(pedido)) return { ...base, blocos: [], resposta: "<p>O texto diz que o sono profundo guarda os fatos e o sono REM junta emoção e ideias.</p>" };
+      if (modo === "livre") return { ...base, blocos: [{ n: Math.max(1, blocos.length), html: `${blocos[blocos.length - 1] ?? ""}<h2>Conclusão</h2><p>Dormir bem depois de estudar ajuda a guardar o que foi aprendido.</p>` }] };
+      const certo = (h: string) => h.replace(/\bsao\b/g, "são").replace(/\bvoce\b/g, "você").replace(/\bmemoria\b/g, "memória").replace(/\bnao\b/g, "não").replace(/as pessoa\b/g, "as pessoas").replace(/ ,/g, ",");
+      return { ...base, blocos: blocos.flatMap((h, i) => (certo(h) === h ? [] : [{ n: i + 1, html: certo(h) }])) };
     },
     // Simulação da leitura de foto: a lousa do exemplo ("Sono e memória"), com uma dúvida.
     lerFotoIa: async (imagens, modo) => {

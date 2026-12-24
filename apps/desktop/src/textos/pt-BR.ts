@@ -1945,6 +1945,23 @@ export const textos = {
       virarFolha: "Usar folha comum",
     },
     /** A margem de ferramentas e os balões dela (Margem.tsx). */
+    iaTexto: {
+      titulo: "Perguntar à IA",
+      campo: "Escreva o que você precisa", campoRotulo: "Pedido para a IA", pedir: "Pedir",
+      valeTudo: "Vale para o documento todo. Para um pedaço só, escolha o trecho antes.",
+      valeTrecho: "Vale só para o trecho escolhido.",
+      semIa: "Para pedir à IA, ligue uma em Ajustes, IA.",
+      rever: "Rever o texto", reverAjuda: "ortografia, acentos e concordância",
+      simples: "Deixar mais simples", simplesAjuda: "frases curtas, sem perder nada",
+      referencia: "Montar a referência", referenciaAjuda: "ABNT ou APA, sem IA",
+      foto: "Ler uma foto", fotoAjuda: "lousa, livro ou folha",
+      lendo: (n: number, total: number) => (total > 1 ? `Lendo o texto, parte ${n} de ${total}. Você pode continuar escrevendo.` : "Lendo o texto. Você pode continuar escrevendo."),
+      parar: "Parar",
+      feito: (n: number, recusados: number) => `${n === 0 ? "Não achei nada para mudar." : n === 1 ? "Mudei um parágrafo. O que mudou está sublinhado." : `Mudei ${n} parágrafos. O que mudou está sublinhado.`}${recusados ? ` ${recusados === 1 ? "Um parágrafo ficou" : `${recusados} parágrafos ficaram`} como estava${recusados === 1 ? "" : "m"}, para não perder nada.` : ""}`,
+      ver: "Ver", desfazer: "Desfazer", bom: "Ficou bom", porNoTexto: "Pôr no texto",
+      vazio: "Ainda não há texto para rever.",
+      parouNoMeio: (e: string) => `${e} O que já tinha mudado continua sublinhado no texto.`,
+    },
     foto: {
       titulo: "Foto da lousa ou da folha",
       menu: "Foto da lousa ou da folha", menuAjuda: "a IA lê e passa para texto",

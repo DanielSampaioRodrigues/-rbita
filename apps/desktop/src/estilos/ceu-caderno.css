@@ -113,6 +113,20 @@ button.foto-recorte { cursor: zoom-in; }
   .cad-dica.foto-aviso { left: 12px; right: 12px; max-width: none; }
 }
 
+/* ---------- A IA no texto ---------- */
+.cad-balao.ia-balao { width: 360px; }
+.ia-pedido > div:first-child { display: flex; align-items: center; gap: 4px; border-bottom: 1.5px solid var(--cor-texto); }
+.ia-pedido textarea { flex: 1; min-width: 0; min-height: 44px; padding: 9px 2px; border: none; outline: none; background: none; color: inherit; font: inherit; line-height: 1.4; resize: none; field-sizing: content; max-height: 9.5em; }
+.ia-pedido textarea::placeholder { color: var(--cor-texto-suave); opacity: 1; }
+.ia-pedido > div:first-child:focus-within { border-bottom-width: 3px; margin-bottom: -1.5px; }
+.ia-pedido .botao { flex: none; min-height: 38px; padding: 0 14px; margin: 3px 0; }
+/* O que a IA mudou: sublinhado de tinta, sem fundo colorido, até a pessoa dizer que ficou bom. */
+.ia-mudou { text-decoration: underline; text-decoration-color: var(--p-barro, #a5563c); text-decoration-thickness: 2px; text-underline-offset: 0.22em; text-decoration-skip-ink: none; }
+.ia-aviso-resposta { max-height: 40dvh; overflow-y: auto; line-height: 1.5; }
+.ia-aviso-resposta > :first-child { margin-top: 0; }
+.ia-aviso-resposta > :last-child { margin-bottom: 4px; }
+@media print { .ia-mudou { text-decoration: none; } }
+
 /* ---------- A folha ---------- */
 .caderno-palco { position: relative; flex: 1; min-width: 0; min-height: 0; display: flex; }
 .caderno-palco[hidden] { display: none; }

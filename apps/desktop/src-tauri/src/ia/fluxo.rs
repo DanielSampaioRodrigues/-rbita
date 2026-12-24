@@ -14,7 +14,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 use super::protocolo::{self, FormatoImagem, Imagem, Pedido};
-use super::{agente, caderno, escrita, fontes, foto, organizar, planejar, revisar, tema, Escolhido, Provedor, TipoProvedor};
+use super::{agente, caderno, escrita, fontes, documento, foto, organizar, planejar, revisar, tema, Escolhido, Provedor, TipoProvedor};
 use crate::erro::Erro;
 
 /// As ordens que passam por aqui (as mesmas, com os mesmos argumentos, no Windows e no navegador).
@@ -30,6 +30,7 @@ pub const COMANDOS: &[&str] = &[
     "ia_caderno_agir",
     "ia_fontes",
     "ler_foto_ia",
+    "mexer_documento_ia",
     "gerar_tema_ia",
     "desenhar_icones_ia",
     "modelos_imagem_ia",
@@ -288,6 +289,38 @@ pub fn avancar(conn: &Connection, comando: &str, args: &str, resposta: Option<&R
                 return Err(protocolo::erro("resposta", "A IA não respondeu nada. Tente de novo ou pedir de outro jeito."));
             }
             pronto(RespostaFontes { html, provedor: e.provedor.nome.clone(), local: e.provedor.local() })
+        }
+        // Mexer no documento de texto: vão os blocos numerados, voltam só os que mudaram.
+        "mexer_documento_ia" => {
+            #[derive(Deserialize)]
+            struct A {
+                modo: String,
+                #[serde(default)]
+                pedido: String,
+                blocos: Vec<String>,
+            }
+            #[derive(Serialize)]
+            #[serde(rename_all = "camelCase")]
+            struct Mexida {
+                blocos: Vec<documento::Bloco>,
+                resposta: String,
+                provedor: String,
+                local: bool,
+            }
+            let a: A = ler_args(comando, args)?;
+            let Some(o_que) = documento::pedido(&a.modo, &a.pedido) else { return Err(Erro::TextoVazio) };
+            if a.blocos.iter().map(|b| b.chars().count()).sum::<usize>() > documento::MAXIMO_DE_CARACTERES {
+                return Err(protocolo::erro("grande", "O texto é grande demais para ir de uma vez. Escolha só o trecho e peça de novo."));
+            }
+            let e = super::provedor_da_funcao(conn, "caderno", false)?;
+            let resposta = match r {
+                None => return pedir(protocolo::pedido_completar_com_imagens(&e, documento::SISTEMA, &documento::montar(&o_que, &a.blocos), &[]), 0),
+                Some(r) => protocolo::ler_completar(e.provedor.tipo, &protocolo::ler_resposta(r.situacao, &r.corpo)?)?,
+            };
+            let Some((blocos, fala)) = documento::ler(&resposta) else {
+                return Err(protocolo::erro("resposta", "A IA não respondeu no formato combinado. O texto ficou como estava. Tente de novo."));
+            };
+            pronto(Mexida { blocos, resposta: fala, provedor: e.provedor.nome.clone(), local: e.provedor.local() })
         }
         // Ler uma foto (lousa, livro, folha): texto com as dúvidas marcadas, ou as caixas do quadro.
         "ler_foto_ia" => {
@@ -558,6 +591,21 @@ mod testes {
         // Imagem que não é data: URL não vai.
         let ruim = json!({"pedido": "x", "imagens": ["https://exemplo.com/a.png"], "sensivel": false}).to_string();
         assert!(matches!(avancar(&conn, "ia_caderno", &ruim, None), Err(Erro::Ia { motivo: "grande", .. })));
+    }
+
+    #[test]
+    fn mexe_so_nos_blocos_que_mudaram() {
+        let (_pasta, conn) = banco_de_teste();
+        salvar_provedor(&conn, provedor(TipoProvedor::Claude, "Claude", "https://api.anthropic.com"), Some("sk-segredo")).unwrap();
+        let args = |modo: &str, pedido: &str| json!({"modo": modo, "pedido": pedido, "blocos": ["<p>a casa sao azul</p>", "<p>certo</p>"]}).to_string();
+        let fala = |t: &str| resposta(0, 200, json!({"content":[{"type":"text","text":t}]}));
+        let (p, _) = pedido(avancar(&conn, "mexer_documento_ia", &args("rever", ""), None).unwrap());
+        let corpo = p.corpo.unwrap();
+        assert!(corpo.contains("a casa sao azul") && corpo.contains("ortografia"));
+        let v = valor(avancar(&conn, "mexer_documento_ia", &args("rever", ""), Some(&fala("<bloco n=\"1\"><p>A casa é azul</p></bloco>"))).unwrap());
+        assert_eq!(v["blocos"], json!([{"n": 1, "html": "<p>A casa é azul</p>"}]));
+        assert!(matches!(avancar(&conn, "mexer_documento_ia", &args("livre", " "), None), Err(Erro::TextoVazio)));
+        assert!(matches!(avancar(&conn, "mexer_documento_ia", &args("rever", ""), Some(&fala("ok"))), Err(Erro::Ia { motivo: "resposta", .. })));
     }
 
     #[test]
