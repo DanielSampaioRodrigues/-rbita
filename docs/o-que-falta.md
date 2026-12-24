@@ -113,7 +113,7 @@ Já existem: estante em prateleiras, leitor de EPUB e PDF com fontes e cores, su
 - [x] ~~Página do projeto, política de privacidade e como instalar~~ (24/12/2026): em `site/`, aprovadas por Dan e publicadas com a 0.60.0.
 - [x] ~~Decidir sobre código aberto~~: GPL-3.0 com atribuição de autoria.
 - [x] ~~Apagar tudo do aparelho, inclusive para quem perdeu o PIN e as palavras~~ (24/12/2026).
-- [ ] **Endereço definitivo antes de divulgar.** No navegador, os dados ficam presos ao endereço: mudar depois obriga cada pessoa a levar os dados por cópia ou sincronização.
+- [ ] **Endereço definitivo antes de divulgar.** No navegador, os dados ficam presos ao endereço: mudar depois obriga cada pessoa a levar os dados por cópia ou sincronização. Dan decide quando voltar de viagem. Precisa dele: criar um registro no painel do domínio `arcano3.com.br` e liberar o endereço novo no cadastro do Google. Cuidado: o GitHub passa a desviar o endereço antigo para o novo, então **antes da troca** quem já usa (hoje, só ele) faz uma cópia dos dados ou liga a sincronização. O resto (páginas, app, avisos) é com o Claude.
 - [ ] **Um contato que não seja público** (e-mail do Órbita) para dúvidas e pedidos sobre dados. Hoje só existe a página de recados do GitHub, que pede conta e é pública.
 - [ ] Doação e galeria de temas da comunidade.
 
