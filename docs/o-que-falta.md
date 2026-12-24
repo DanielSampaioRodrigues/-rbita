@@ -1,6 +1,6 @@
 # O que falta implementar
 
-24/12/2026 · versão 0.60.0 (pronta, ainda não publicada). A lista foi **conferida no código** em 12/11/2026 (0.51.1) e atualizada a cada versão desde então (não só nas anotações): cada item abaixo foi procurado nos arquivos do app. A lista anterior (25/10, versão 0.29.2) tinha ficado desatualizada e levou a erro: dizia que faltavam coisas que já existiam. Ao terminar um item, riscar aqui no mesmo commit.
+24/12/2026 · versão 0.60.0. A lista foi **conferida no código** em 12/11/2026 (0.51.1) e atualizada a cada versão desde então (não só nas anotações): cada item abaixo foi procurado nos arquivos do app. A lista anterior (25/10, versão 0.29.2) tinha ficado desatualizada e levou a erro: dizia que faltavam coisas que já existiam. Ao terminar um item, riscar aqui no mesmo commit.
 
 O histórico do que já foi feito está na especificação (`docs/especificacao.md`) e nas notas de cada versão (`apps/desktop/notas-da-versao.md`).
 
@@ -59,6 +59,11 @@ Já existem: estante em prateleiras, leitor de EPUB e PDF com fontes e cores, su
   - Campo do alto: "dentista amanhã 15h", "comprar leite, pão", "dormi mal". Ele acerta o lugar? O teclado do iPad cobre as opções?
   - Exame com foto do resultado; "Levar para a consulta" em PDF, no iPad e no Windows.
   - Cartão do pet em PDF, com foto tirada pelo iPad.
+- [ ] **Testes da 0.60.0 (dados mais seguros, Ajuda, páginas públicas; 24/12/2026)**, no iPad e no Windows. Aqui passou em simulação, no banco de verdade do navegador e no motor do Safari:
+  - Os dados da 0.59.0 estão todos lá depois de atualizar?
+  - Escrever e sair logo em seguida, no iPad: o fim do texto e do traço ficou?
+  - Página de início: "Baixar para Windows" baixa o instalador; "Abrir no navegador" abre o Órbita.
+  - "Apagar tudo deste aparelho": só num aparelho de teste.
 - [ ] **Testes da 0.59.0 (caderno refeito, 24/12/2026)**, no iPad e no Windows. Aqui foi testado em simulação, com o banco de verdade no navegador e no motor do Safari, sempre com mouse e teclado; cadernos feitos na 0.58.0 abriram inteiros:
   - Os cadernos, quadros e documentos de antes estão todos lá, com capa, traços e texto?
   - Apple Pencil: a margem atrapalha a mão? Tocar duas vezes na ferramenta abre o balão certo?
@@ -105,7 +110,7 @@ Já existem: estante em prateleiras, leitor de EPUB e PDF com fontes e cores, su
 - [ ] Assinatura digital do instalador do Windows (tira o aviso "O Windows protegeu o computador").
 - [ ] Análise do Google para os escopos do Classroom (sem ela, até 100 pessoas) e logo na tela do Google. Desde a 0.60.0 isso só pesa para quem liga o Classroom: o Drive e a sincronização não dependem da análise.
 - [ ] Versões Mac, Android e iOS do mesmo código (Onda 3); hoje o iPad usa a versão de navegador.
-- [x] ~~Página do projeto, política de privacidade e como instalar~~ (24/12/2026): prontas em `site/`. **Só vão ao ar depois de Dan aprovar.**
+- [x] ~~Página do projeto, política de privacidade e como instalar~~ (24/12/2026): em `site/`, aprovadas por Dan e publicadas com a 0.60.0.
 - [x] ~~Decidir sobre código aberto~~: GPL-3.0 com atribuição de autoria.
 - [x] ~~Apagar tudo do aparelho, inclusive para quem perdeu o PIN e as palavras~~ (24/12/2026).
 - [ ] **Endereço definitivo antes de divulgar.** No navegador, os dados ficam presos ao endereço: mudar depois obriga cada pessoa a levar os dados por cópia ou sincronização.
