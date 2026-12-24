@@ -5,7 +5,7 @@
 
 import { useEffect, useState } from "react";
 import { Button } from "react-aria-components";
-import { Download, X } from "../icones";
+import { Download } from "../icones";
 import { MODO_WEB } from "../api";
 import { textos } from "../textos/pt-BR";
 
@@ -76,7 +76,7 @@ export function InstalarCartao({ aqui }: { aqui: boolean }) {
   const ios = ehIos();
 
   return (
-    <aside className="cartao instalar-cartao" aria-label={t.titulo}>
+    <aside className="instalar-cartao" aria-label={t.titulo}>
       <div className="instalar-texto">
         <p className="instalar-titulo com-icone"><Download aria-hidden="true" size="1.1em" /> {t.titulo}</p>
         <p className="texto-suave pequeno">{t.texto}</p>
@@ -87,9 +87,6 @@ export function InstalarCartao({ aqui }: { aqui: boolean }) {
         <Button className="botao" onPress={() => fechar(String(Date.now()))}>{t.agoraNao}</Button>
         <Button className="link" onPress={() => fechar("nunca")}>{t.nuncaMais}</Button>
       </div>
-      <Button className="botao-icone instalar-fechar" aria-label={t.agoraNao} onPress={() => fechar(String(Date.now()))}>
-        <X aria-hidden="true" size="1.1em" />
-      </Button>
     </aside>
   );
 }

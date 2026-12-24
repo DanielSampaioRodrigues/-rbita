@@ -234,10 +234,12 @@
 .menu-item.atual { font-weight: 650; }
 
 /* Cartão "Instalar o Órbita" (só no navegador): discreto, no alto da página, com saída rápida. */
-.instalar-cartao { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: var(--espaco-4); margin: var(--espaco-7) var(--espaco-5) 0; padding: var(--espaco-4) var(--espaco-5); padding-right: 3.2rem; }
-.instalar-cartao .instalar-texto { flex: 1 1 20rem; display: grid; gap: var(--espaco-1); }
+.instalar-cartao { display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; gap: var(--espaco-3) var(--espaco-5); margin: var(--espaco-4) auto 0; width: min(100% - 2 * var(--espaco-5), 58rem); box-sizing: border-box; padding: var(--espaco-3) var(--espaco-3) var(--espaco-3) var(--espaco-5); border-radius: var(--canto-grande); background: var(--cor-superficie-alternativa); }
+.instalar-cartao .instalar-texto { flex: 1 1 18rem; display: grid; gap: 2px; }
 .instalar-cartao .instalar-titulo { font-weight: 650; }
-.instalar-cartao .instalar-fechar { position: absolute; top: var(--espaco-2); right: var(--espaco-2); }
+.instalar-cartao .botoes { display: flex; align-items: center; gap: var(--espaco-3); }
+/* Um pedido de cada vez: primeiro o de guardar os dados; este aparece depois. */
+.conteudo:has(.hoje-recado) > .instalar-cartao { display: none; }
 
 /* Menu no modo organizar (ligado pelo "Organizar a tela inicial"): a barra alarga um
    pouco para caber alça, nome e botões; os nomes aparecem mesmo em janela estreita. */
