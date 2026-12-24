@@ -65,8 +65,6 @@ export interface Preferencias {
   contornoLetras: boolean;
   /** Temas criados no editor ou importados. */
   temasProprios: Tema[];
-  /** Tela inicial montável: ordem dos blocos, escondidos e largos. */
-  inicio: { ordem: string[]; ocultos: string[]; largos: string[] };
   /** Ordem dos espaços e os escondidos (que continuam abertos por atalho). */
   menu: { ordem: SecaoMenu[]; ocultos: SecaoMenu[] };
   /** Os espaços que a pessoa pôs na barra, na ordem. "Hoje" vem sempre antes e "Tudo" depois. */
@@ -95,10 +93,6 @@ export type LembreteCorpo = (typeof LEMBRETES_CORPO)[number];
 
 export const ESTILOS_FOCO = ["anel", "circulo", "analogico", "ampulheta", "barra"] as const;
 export type EstiloFoco = (typeof ESTILOS_FOCO)[number];
-
-export const BLOCOS_INICIO = ["capturar", "energia", "hoje", "continuar", "ideias", "novidades", "organizacao", "rotinas", "foco", "dinheiro", "saude", "cuidado", "estudos", "hobbies", "leitura", "caderno"] as const;
-/** Atalhos para os outros módulos: começam escondidos, para o Início não mudar sem a pessoa pedir. */
-export const BLOCOS_ATALHO = ["organizacao", "rotinas", "foco", "dinheiro", "saude", "cuidado", "estudos", "hobbies", "leitura", "caderno"] as const;
 
 /** Seções do menu lateral, na ordem de fábrica. Seção nova de versão futura entra aqui (e no fim do menu de quem já arrumou). */
 export const SECOES_MENU = ["inicio", "organizacao", "ideias", "projetos", "agenda", "rotinas", "foco", "energia", "dinheiro", "saude", "cuidado", "estudos", "hobbies", "leitura", "caderno", "compras", "pets", "aparencia", "ajustes"] as const;
@@ -131,7 +125,6 @@ export const PADRAO: Preferencias = {
   vidro: 0,
   contornoLetras: true,
   temasProprios: [],
-  inicio: { ordem: [...BLOCOS_INICIO], ocultos: [...BLOCOS_ATALHO], largos: ["energia", "hoje", "continuar", "novidades"] },
   menu: { ordem: [...SECOES_MENU], ocultos: [] },
   barra: ["caderno", "agenda", "saude"],
   visual: 2,
@@ -190,7 +183,6 @@ export function validar(bruto: unknown): Preferencias {
     contornoLetras: p.contornoLetras !== false,
     vidro: typeof p.vidro === "number" && p.vidro >= 0 && p.vidro <= 100 ? Math.round(p.vidro) : PADRAO.vidro,
     fundoVisivel: typeof p.fundoVisivel === "number" && p.fundoVisivel >= 0 && p.fundoVisivel <= 100 ? Math.round(p.fundoVisivel) : PADRAO.fundoVisivel,
-    inicio: validarInicio(p.inicio),
     menu: validarMenu(p.menu),
     barra: validarBarra(p.barra, validarMenu(p.menu)),
     visual: 2,
@@ -277,21 +269,6 @@ function validarTemasProprios(bruto: unknown): Tema[] {
     }
   }
   return temas;
-}
-
-function validarInicio(bruto: unknown): Preferencias["inicio"] {
-  const b = (typeof bruto === "object" && bruto !== null ? bruto : {}) as Record<string, unknown>;
-  const lista = (v: unknown) => (Array.isArray(v) ? v.filter((x): x is string => (BLOCOS_INICIO as readonly string[]).includes(x as string)) : []);
-  const ordem = [...new Set(lista(b.ordem))];
-  const ocultos = [...new Set(lista(b.ocultos))];
-  // Blocos novos (de versões futuras) entram no fim. Os atalhos de módulo que a
-  // pessoa ainda não conhecia entram escondidos: nada muda na tela sem aviso.
-  for (const bloco of BLOCOS_INICIO) {
-    if (ordem.includes(bloco)) continue;
-    ordem.push(bloco);
-    if ((BLOCOS_ATALHO as readonly string[]).includes(bloco) && !ocultos.includes(bloco)) ocultos.push(bloco);
-  }
-  return { ordem, ocultos, largos: Array.isArray(b.largos) ? lista(b.largos) : [...PADRAO.inicio.largos] };
 }
 
 function validarMenu(bruto: unknown): Preferencias["menu"] {

@@ -556,9 +556,9 @@ export function QuadroHobby({ hobby, aoFechar }: { hobby: Hobby; aoFechar: () =>
           <Button className="botao pequeno com-icone" onPress={() => void adicionarArquivo(true)} isDisabled={ocupado}><ImagePlus aria-hidden="true" size="1em" /> {tq.adicionarImagem}</Button>
           <Button className="botao pequeno com-icone" onPress={() => (setErro(null), setLink({ nome: "", endereco: "" }))} isDisabled={ocupado}><Link2 aria-hidden="true" size="1em" /> {tq.adicionarLink}</Button>
           <Button className="botao pequeno com-icone" onPress={() => (setErro(null), setGravando(true))} isDisabled={ocupado}><Mic aria-hidden="true" size="1em" /> {tq.adicionarAudio}</Button>
-          <Button className={desenhando ? "botao pequeno com-icone principal" : "botao pequeno com-icone"} onPress={() => setDesenhando((v) => !v)} aria-pressed={desenhando}><PenLine aria-hidden="true" size="1em" /> {tq.desenhar}</Button>
+          <Button className="botao pequeno com-icone leitor-ligavel" onPress={() => setDesenhando((v) => !v)} aria-pressed={desenhando}><PenLine aria-hidden="true" size="1em" /> {tq.desenhar}</Button>
           <Button className="botao pequeno com-icone" onPress={() => setEditandoFundo(true)}><Palette aria-hidden="true" size="1em" /> {tq.fundo.botao}</Button>
-          <Button className={aparencia.grade ? "botao pequeno com-icone principal" : "botao pequeno com-icone"} onPress={() => mudarAparencia((a) => ({ ...a, grade: !a.grade }))} aria-pressed={aparencia.grade} aria-label={tq.grade.rotulo}>
+          <Button className="botao pequeno com-icone leitor-ligavel" onPress={() => mudarAparencia((a) => ({ ...a, grade: !a.grade }))} aria-pressed={aparencia.grade} aria-label={tq.grade.rotulo}>
             <LayoutGrid aria-hidden="true" size="1em" /> {tq.grade.botao}
           </Button>
           <span className="hobby-zoom" role="group" aria-label={tq.zoom.grupo}>

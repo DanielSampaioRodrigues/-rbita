@@ -27,48 +27,7 @@
   font-weight: 650;
 }
 
-.lateral-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--espaco-1); }
-
-.lateral-item {
-  display: flex;
-  align-items: center;
-  gap: var(--espaco-3);
-  width: 100%;
-  min-height: 2.5rem;
-  padding: var(--espaco-2) var(--espaco-3);
-  border: none;
-  border-radius: var(--canto);
-  background: transparent;
-  color: var(--cor-texto-suave);
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-  transition: background var(--transicao), color var(--transicao);
-}
-
-.lateral-item[data-hovered] { background: var(--cor-superficie-alternativa); color: var(--cor-texto); }
-
 /* Seção atual: fundo, cor e uma barra, para não depender só da cor. */
-.lateral-item[aria-current="page"] {
-  background: var(--cor-superficie-alternativa);
-  color: var(--cor-texto);
-  font-weight: 650;
-  box-shadow: inset 3px 0 0 var(--cor-destaque);
-}
-
-.lateral-rodape {
-  margin-top: auto;
-  display: grid;
-  gap: var(--espaco-3);
-  padding-top: var(--espaco-4);
-  border-top: 1px solid var(--cor-borda);
-}
-
-.lateral-rodape .interruptor { padding: var(--espaco-2) var(--espaco-3); }
-
-.lateral-dica { margin-left: auto; }
-
-.lateral-versao { padding: 0 var(--espaco-3); font-size: 0.8rem; color: var(--cor-texto-suave); }
 
 /* "position: relative" prende as peças invisíveis dos controles dentro da área que rola.
    O fundo é a cor do tema na opacidade calculada pelo contraste automático. */
@@ -133,28 +92,9 @@
 .moldura.imersivo .leitor-barra { padding-left: 3.4rem; }
 
 /* Menu recolhido (fora do caderno): o botão de menu fica junto das setas. */
-.lateral-marca .lateral-recolher { margin-left: auto; }
 /* Grande e com o nome escrito, para achar e tocar sem esforço (44 px, o mínimo para o dedo). */
-.menu-recolhido {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--espaco-2);
-  height: 2.75rem;
-  padding: 0 var(--espaco-3);
-  margin-right: var(--espaco-2);
-  border: 1px solid var(--cor-borda-controle);
-  border-radius: var(--canto);
-  background: var(--cor-superficie);
-  color: var(--cor-texto);
-  font: inherit;
-  font-weight: 600;
-  cursor: pointer;
-  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.12);
-}
 /* O botão é mais alto que as setas: a página desce um pouco para o título não encostar. */
 .moldura.recolhida .pagina { padding-top: calc(var(--espaco-7) + var(--espaco-4)); }
-.menu-recolhido[data-hovered] { background: var(--cor-superficie-alternativa); }
-.menu-recolhido[data-focus-visible] { outline: 2px solid var(--cor-destaque); outline-offset: 2px; }
 
 /* Janela estreita com o menu fixo: a barra lateral fica só com os ícones.
    O texto some só da tela; o leitor de tela continua lendo o nome. */
@@ -165,7 +105,6 @@
   }
   .moldura:not(.menu-aberto) > .lateral :is(.lateral-dica, .lateral-versao) { display: none; }
   .moldura:not(.menu-aberto) > .lateral .lateral-marca { flex-direction: column; padding: 0; }
-  .moldura:not(.menu-aberto) > .lateral .lateral-marca .lateral-recolher { margin-left: 0; }
 }
 
 /* Telas de entrada (criar, abrir, recuperar) */
@@ -226,11 +165,7 @@
 
 /* Setas de voltar e avançar: sempre no mesmo lugar, no alto da área de conteúdo. */
 /* Altura zero: as setas ocupam o espaço que a página já deixa no topo, sem empurrar nada. */
-.setas-navegacao { display: flex; gap: var(--espaco-1); height: 0; padding: var(--espaco-3) var(--espaco-5) 0; position: relative; z-index: 1; }
-.setas-navegacao .botao-icone[data-disabled] { opacity: 0.4; cursor: default; }
 /* Setas grandes (44 px, o mínimo para o dedo) e com traço mais grosso, para ver e tocar sem esforço. */
-.setas-navegacao .seta-nav { width: 2.75rem; height: 2.75rem; color: var(--cor-texto); }
-.setas-navegacao .historico-botao { width: 2rem; margin: 0 calc(var(--espaco-1) * -1); color: var(--cor-texto-suave); }
 .menu-item.atual { font-weight: 650; }
 
 /* Cartão "Instalar o Órbita" (só no navegador): discreto, no alto da página, com saída rápida. */
@@ -243,29 +178,7 @@
 
 /* Menu no modo organizar (ligado pelo "Organizar a tela inicial"): a barra alarga um
    pouco para caber alça, nome e botões; os nomes aparecem mesmo em janela estreita. */
-.moldura.organizando-menu > .lateral { width: 18.5rem; }
-.lateral-organizar-dica { margin: 0; padding: 0 var(--espaco-2); font-size: 0.85rem; color: var(--cor-texto-suave); }
-.lateral-org-item { border-radius: var(--canto); background: var(--cor-superficie); }
-.lateral-org-item.arrastando { opacity: 0.45; }
-.lateral-org-barra { display: flex; align-items: center; gap: var(--espaco-1); min-height: 2.5rem; padding-right: var(--espaco-1); border: 1px dashed var(--cor-borda); border-radius: var(--canto); }
-.lateral-org-barra .alca { width: 2rem; height: 2.25rem; flex: none; touch-action: none; }
-.lateral-org-barra .botao-icone { width: 2rem; height: 2rem; flex: none; }
-.lateral-org-barra .botao-icone[data-disabled] { opacity: 0.35; cursor: default; }
-.lateral-org-icone { flex: none; color: var(--cor-texto-suave); }
-.lateral-org-nome { flex: 1; min-width: 0; font-size: 0.92rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.lateral-org-travada { display: inline-grid; place-items: center; width: 2rem; height: 2rem; flex: none; color: var(--cor-texto-suave); opacity: 0.6; }
 /* Cópia que acompanha o ponteiro ao arrastar um item do menu (fica por cima de tudo, sem animação). */
-.menu-etiqueta-arrastada {
-  display: inline-flex; align-items: center; gap: var(--espaco-2);
-  padding: var(--espaco-2) var(--espaco-3);
-  border: 1px solid var(--cor-borda-controle); border-radius: var(--canto);
-  background: var(--cor-superficie); color: var(--cor-texto); font-weight: 600;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18); cursor: grabbing; white-space: nowrap;
-}
-@media (max-width: 760px) {
-  .moldura.organizando-menu:not(.menu-aberto) > .lateral { width: 18.5rem; padding-left: var(--espaco-3); padding-right: var(--espaco-3); }
-  .moldura.organizando-menu.menu-aberto > .lateral { width: 18.5rem; }
-}
 .moldura:is(.imersivo, .recolhida).organizando-menu.menu-aberto > .lateral { width: 18.5rem; }
 
 /* Aviso da sincronização, ao lado das setas: pequeno, sem animação; só o texto muda. */
@@ -294,17 +207,6 @@
 .sinc-assistente > p, .sinc-assistente .formulario > p { margin: 0; }
 
 .sinc-topo { display: flex; align-items: center; gap: var(--espaco-4); }
-.sinc-topo-icone {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 2.75rem;
-  height: 2.75rem;
-  border-radius: 50%;
-  background: var(--cor-superficie-alternativa);
-  color: var(--cor-destaque);
-  border: 1px solid var(--cor-borda-suave, var(--cor-borda));
-}
 .sinc-topo-texto { display: grid; gap: var(--espaco-1); min-width: 0; }
 .sinc-topo-passo {
   margin: 0;
@@ -325,10 +227,7 @@
   display: flex;
   align-items: center;
   gap: var(--espaco-3);
-  padding: var(--espaco-2) var(--espaco-3);
-  border: 1px solid var(--cor-borda);
-  border-radius: var(--canto);
-  background: var(--cor-fundo);
+  padding: var(--espaco-2) 0;
   max-width: 100%;
 }
 .sinc-conta-foto {
@@ -341,8 +240,8 @@
 .sinc-conta-foto.inicial {
   display: grid;
   place-items: center;
-  background: var(--cor-destaque);
-  color: var(--cor-texto-sobre-destaque);
+  background: var(--cor-superficie-alternativa);
+  color: var(--cor-texto);
   font-weight: 700;
 }
 .sinc-conta-texto { display: grid; min-width: 0; }
@@ -353,7 +252,7 @@
 .sinc-franqueza p { margin: 0; }
 
 /* Proteção extra (senha de sincronização opcional): a caixinha e a troca, lado a lado com o texto */
-.sinc-protecao { display: grid; gap: var(--espaco-3); padding: var(--espaco-4); border: 1px solid var(--cor-borda); border-radius: var(--canto); }
+.sinc-protecao { display: grid; gap: var(--espaco-3); padding: var(--espaco-4) 0; border-top: 1px solid var(--cor-borda); border-bottom: 1px solid var(--cor-borda); }
 .sinc-protecao .caixa { flex: none; }
 .sinc-protecao-rotulo { font-weight: 600; }
 .sinc-protecao-troca { list-style: none; margin: 0; padding: 0 0 0 calc(1.25rem + var(--espaco-3)); display: grid; gap: var(--espaco-2); color: var(--cor-texto-suave); }
@@ -364,10 +263,8 @@
   display: grid;
   grid-template-columns: auto 1fr;
   gap: var(--espaco-3);
-  padding: var(--espaco-3) var(--espaco-4);
-  border: 1px solid var(--cor-borda);
-  border-radius: var(--canto);
-  background: var(--cor-fundo);
+  padding: var(--espaco-3) 0;
+  border-top: 1px solid var(--cor-borda);
 }
 .sinc-par-numero {
   display: grid;
@@ -447,24 +344,3 @@
 .sinc-cartao-rodape { padding-top: var(--espaco-4); border-top: 1px solid var(--cor-borda); }
 
 /* Primeira tela com Google em destaque */
-.primeira-conta { display: grid; gap: var(--espaco-2); margin-bottom: var(--espaco-3); }
-.botao.botao-google-destaque { justify-content: center; width: 100%; gap: var(--espaco-3); }
-.primeira-sem-conta {
-  position: relative;
-  display: grid;
-  justify-items: start;
-  gap: var(--espaco-2);
-  padding-top: var(--espaco-4);
-  border-top: 1px solid var(--cor-borda);
-}
-.primeira-ou {
-  position: absolute;
-  top: 0;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  padding: 0 var(--espaco-3);
-  background: var(--cor-superficie);
-  font-size: 0.85rem;
-  color: var(--cor-texto-suave);
-}
-.primeira-sem-conta p { margin: 0; }

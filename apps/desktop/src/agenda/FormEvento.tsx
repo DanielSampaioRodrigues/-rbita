@@ -144,7 +144,7 @@ export function FormEvento({ inicial, dia, aoFechar }: { inicial: Evento; dia: s
             className="segmentado"
           >
             {ORDEM_DIAS.map((d) => (
-              <ToggleButton key={d} id={String(d)} className="segmentado-opcao" aria-label={t.diasSemana[d]}>
+              <ToggleButton key={d} id={String(d)} className="segmentado-opcao">
                 {t.diasSemanaCurtos[d]}
               </ToggleButton>
             ))}

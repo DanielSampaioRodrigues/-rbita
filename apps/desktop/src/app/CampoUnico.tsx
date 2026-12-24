@@ -71,16 +71,16 @@ export function CampoUnico({ aoAbrir, aoCapturar }: { aoAbrir: (c: Coisa) => voi
   };
 
   return (
-    <form ref={caixa} className="anotar" onSubmit={(e) => { e.preventDefault(); if (igual) abrir(igual); else void guardar(sugerido); }}
+    <form ref={caixa} className="anotar" role="search" aria-label={tm.anotarRotulo} onSubmit={(e) => { e.preventDefault(); if (igual) abrir(igual); else void guardar(sugerido); }}
       onBlur={(e) => { if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget as Node)) setAberto(false); }}
       onKeyDown={(e) => { if (e.key === "Escape" && mostra) { e.stopPropagation(); setAberto(false); } }}>
       <input className="anotar-campo" value={texto} onChange={(e) => { setTexto(e.target.value); setAberto(true); }} onFocus={() => setAberto(true)}
-        placeholder={tm.anotar} aria-label={tm.anotarRotulo} aria-expanded={mostra} aria-controls="campo-destinos" autoComplete="off" />
+        placeholder={tm.anotar} aria-label={tm.anotarRotulo} autoComplete="off" />
       {escrito
         ? <Button className="botao-icone" type="submit" aria-label={igual ? `${t.abrir} ${igual.nome}` : `${t.em} ${textos.secoes[sugerido]}`}><span className="astro" aria-hidden="true"><Nanquim desenho="seta" /></span></Button>
         : <Button className="botao-icone" onPress={aoCapturar} aria-label={temDitado ? tm.capturaCompleta : tm.capturaEspaco}><Icone aria-hidden="true" size="1.2em" strokeWidth={1.75} /></Button>}
       {mostra && (
-        <div className="destinos" id="campo-destinos">
+        <div className="destinos">
           {achados.length > 0 && (
             <ul className="destinos-achados" aria-label={t.abrir}>
               {achados.map((a) => (

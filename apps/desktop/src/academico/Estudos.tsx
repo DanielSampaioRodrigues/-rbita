@@ -350,7 +350,7 @@ function EscolhaNivel({ atual, nomeAtual, perfilAtual, aoEscolher, aoCancelar }:
           const escolher = () => (n === "personalizado" ? setMontando(true) : aoEscolher(n));
           return (
             <li key={n}>
-              <Button className={atual === n ? "linha estudos-fase atual" : "linha estudos-fase"} onPress={escolher} aria-label={t.nivel.escolher(t.nivel.nomes[n])} aria-pressed={atual === n}>
+              <Button className={atual === n ? "linha estudos-fase atual" : "linha estudos-fase"} onPress={escolher} aria-pressed={atual === n}>
                 <Astro secao="estudos" icone={Icone} />
                 <span className="linha-txt">
                   <strong>{t.nivel.nomes[n]}</strong>

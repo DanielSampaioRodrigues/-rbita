@@ -39,12 +39,12 @@ export function ultimaCoisa(p: Pick<Projeto, "ondeParei">): string | null {
   return texto.trim() ? resumir(texto) : null;
 }
 
-/** "Pausado há 3 dias — última coisa: revisar o capítulo 2". Null se não está pausado. */
+/** "Pausado há 3 dias. Última coisa: revisar o capítulo 2". Null se não está pausado. */
 export function linhaPausa(p: Pick<Projeto, "estado" | "pausadoEm" | "ondeParei">, agora = Date.now()): string | null {
   if (p.estado !== "pausado") return null;
   const quando = p.pausadoEm ? t.pausadoHa(haQuanto(p.pausadoEm, agora)) : t.pausado;
   const ultima = ultimaCoisa(p);
-  return ultima ? `${quando} — ${t.ultimaCoisa(ultima)}` : quando;
+  return ultima ? `${quando}. ${t.ultimaCoisa(ultima)}` : quando;
 }
 
 /**

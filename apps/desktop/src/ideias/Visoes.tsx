@@ -52,7 +52,7 @@ export function ListaIdeias({ ideias, etiquetas, aoAbrir, aoVirarProjeto }: Prop
         const cor = corDaIdeia(i, etiquetas);
         return (
           <li key={i.id} className="linha dupla id-linha">
-            <Button className="abre id-abrir" onPress={() => aoAbrir(i)} aria-label={t.abrir(i.texto)}>
+            <Button className="abre id-abrir" onPress={() => aoAbrir(i)}>
               <Astro secao="ideias" cor={cor ? `var(--etq-${cor})` : undefined} />
               <span className="linha-txt">
                 <span className="quebra id-texto">{i.texto}</span>
@@ -81,7 +81,7 @@ export function MuralIdeias({ ideias, etiquetas, aoAbrir }: Props) {
         const cor = corDaIdeia(i, etiquetas);
         return (
           <li key={i.id}>
-            <Button className={cor ? `mural-cartao id-mural borda-${cor}` : "mural-cartao id-mural"} onPress={() => aoAbrir(i)} aria-label={t.abrir(i.texto)}>
+            <Button className={cor ? `mural-cartao id-mural borda-${cor}` : "mural-cartao id-mural"} onPress={() => aoAbrir(i)}>
               <span className="quebra id-texto">{cor && <span className="conta" style={{ "--cor": `var(--etq-${cor})` } as CSSProperties} aria-hidden="true" />} {i.texto}</span>
               {i.nota && <span className="texto-suave pequeno mural-nota">{textoSimples(i.nota)}</span>}
               <Detalhes ideia={{ ...i, nota: "" }} etiquetas={etiquetas} />
@@ -215,7 +215,7 @@ export function MapaIdeias({ ideias, etiquetas, aoAbrir }: Props) {
                   <ul className="mapa-filhos">
                     {g.ideias.map((i) => (
                       <li key={i.id} className="mapa-ramo">
-                        <Button className="mapa-no" onPress={() => aoAbrir(i)} aria-label={t.abrir(i.texto)}>
+                        <Button className="mapa-no" onPress={() => aoAbrir(i)}>
                           <span className="quebra">{i.texto}</span>
                         </Button>
                       </li>

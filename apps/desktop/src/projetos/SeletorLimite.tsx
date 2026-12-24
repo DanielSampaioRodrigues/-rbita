@@ -18,7 +18,7 @@ export function SeletorLimite({ valor, aoMudar, rotulo }: { valor: number; aoMud
     >
       <Label className="campo-rotulo">{rotulo ?? textos.limite.campo}</Label>
       <Group>
-        <Input className="entrada-texto" inputMode="numeric" style={{ maxWidth: "6rem" }} />
+        <Input className="entrada-texto sozinha" inputMode="numeric" style={{ maxWidth: "6rem" }} />
       </Group>
     </NumberField>
   );

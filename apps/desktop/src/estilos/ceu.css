@@ -53,7 +53,7 @@
 /* ---------- Letras ---------- */
 /* A Alegreya Sans vem com algarismos antigos, de alturas diferentes; aqui, sempre os alinhados. */
 body { font-feature-settings: "lnum"; }
-h1, h2, h3, .janela-titulo, .janela-dialogo > [slot="title"] { font-family: var(--fonte-titulo); }
+h1, h2, h3, .janela-dialogo > [slot="title"] { font-family: var(--fonte-titulo); }
 h1 { font-size: clamp(2rem, 4.4vw, 2.75rem); font-weight: 700; line-height: 1.08; letter-spacing: -0.012em; text-wrap: balance; }
 h2 { font-size: 1.35rem; font-weight: 700; line-height: 1.15; letter-spacing: 0; }
 h3 { font-size: 1.15rem; font-weight: 700; }
@@ -145,7 +145,9 @@ h3 { font-size: 1.15rem; font-weight: 700; }
 @media (max-width: 600px) {
   .trilha > .lugar:nth-of-type(n + 5) { display: none; }
   .moldura.imersivo.menu-aberto > .trilha > .lugar:nth-of-type(n + 5) { display: grid; }
-  .foco-mini span { display: none; }
+  /* No celular fica só o relógio; o tempo continua dito pelo leitor de tela. */
+  .foco-mini { position: relative; }
+  .foco-mini span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 }
 
 /* ---------- Botões, trocas, abas e campos ---------- */
@@ -282,6 +284,8 @@ button.linha { cursor: pointer; }
 .tudo-lugar .linha-txt small { line-height: 1.35; }
 .tudo-lugar[data-hovered] .linha-nome { text-decoration: underline; text-underline-offset: 0.3em; }
 .tudo-arruma { display: grid; }
+.tudo-ordem { margin: 0; padding: 0; list-style: none; max-width: 24rem; }
+.tudo-ordem .linha { flex-wrap: nowrap; }
 .tudo-arruma .linha { flex-wrap: wrap; row-gap: 0; }
 .tudo-arruma .linha-txt { flex: 1 1 9rem; }
 @media (max-width: 600px) { .tudo-arruma .linha-txt { flex-basis: 70%; } .tudo-arruma .escolha { margin-left: 2.95rem; } }

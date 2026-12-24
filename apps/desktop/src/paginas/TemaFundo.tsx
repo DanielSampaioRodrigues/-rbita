@@ -214,7 +214,7 @@ export function TemaFundo({ aoEditarTema, parte }: { aoEditarTema: (tema: Tema) 
         <Label className="visualmente-oculto">{t.fundo}</Label>
         {grupos.map((g) => (
           <div key={g.id} className="aparencia-grupo-fundos" role="group" aria-labelledby={`grupo-fundo-${g.id}`}>
-            <h3 id={`grupo-fundo-${g.id}`} className="aparencia-subtitulo">{g.titulo}</h3>
+            <h2 id={`grupo-fundo-${g.id}`} className="aparencia-subtitulo">{g.titulo}</h2>
             {g.dica && <p className="campo-ajuda">{g.dica}</p>}
             <div className="grade-fundos aparencia-grade-fundos">
               {g.opcoes.map((o) => (

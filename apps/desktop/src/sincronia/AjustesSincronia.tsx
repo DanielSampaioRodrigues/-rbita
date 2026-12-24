@@ -87,9 +87,6 @@ export function AjustesSincronia() {
   const comSenha = modo === "senha";
   const cabecalho = (
     <div className="sinc-cartao-topo">
-      <span className="sinc-topo-icone" aria-hidden="true">
-        <RefreshCw size="1.3em" strokeWidth={1.75} />
-      </span>
       <div className="sinc-cartao-titulo">
         <h2>{t.nomeAssunto}</h2>
         {s.disponibilidade === "sim" && temChave !== null && (

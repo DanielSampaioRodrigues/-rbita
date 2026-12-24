@@ -212,7 +212,7 @@ function Semana({ de, ocorrencias, prazos, modelo, aoAbrir, aoAbrirProjeto }: { 
         const vazio = doDia.length === 0 && doPrazo.length === 0;
         return (
           <section key={chave} className={eHoje ? "semana-dia hoje" : "semana-dia"} aria-label={modelo ? t.diasSemana[d.getDay()] : fmtDiaLongo.format(d)}>
-            <h3 className="agenda-dia-cabecalho">
+            <h2 className="agenda-dia-cabecalho">
               {modelo ? (
                 <span className="agenda-dia-nome">{t.diasSemana[d.getDay()]}</span>
               ) : (
@@ -223,7 +223,7 @@ function Semana({ de, ocorrencias, prazos, modelo, aoAbrir, aoAbrirProjeto }: { 
                 </>
               )}
               {eHoje && <span className="selo">{t.hoje}</span>}
-            </h3>
+            </h2>
             {vazio ? (
               <p className="agenda-livre">{t.diaLivre}</p>
             ) : (
@@ -272,7 +272,7 @@ function Mes({ referencia, ocorrencias, prazos, aoAbrirDia }: { referencia: Date
             const classes = ["mes-dia", fora && "fora", chave === hoje && "hoje"].filter(Boolean).join(" ");
             return (
               <div key={chave} role="gridcell">
-                <Button className={classes} onPress={() => aoAbrirDia(d)} aria-label={`${t.abrirDia(fmtDiaLongo.format(d))}${doDia.length ? `, ${doDia.length}` : ""}`}>
+                <Button className={classes} onPress={() => aoAbrirDia(d)} aria-label={[t.abrirDia(fmtDiaLongo.format(d)), ...doDia.map((o) => o.titulo)].join(", ")}>
                   <span className="mes-numero">{d.getDate()}</span>
                   {doDia.slice(0, 3).map((o) => (
                     <span key={o.id} className={o.classe}>{o.titulo}</span>

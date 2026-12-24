@@ -3,6 +3,7 @@
   Fonte, tamanho, densidade e espaços vêm das preferências da pessoa.
 */
 :root {
+  accent-color: var(--cor-destaque);
   /* Valores de segurança até o app aplicar as preferências. */
   --fonte-texto: "Atkinson Hyperlegible Next Variable", "Segoe UI", sans-serif;
   --tamanho-base: 18px;

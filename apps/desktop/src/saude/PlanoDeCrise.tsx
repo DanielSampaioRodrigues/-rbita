@@ -69,8 +69,8 @@ export function PlanosSaude({ semIntro }: { semIntro?: boolean }) {
       ) : (
         <ul className="lista-simples sem-marcador saude-planos-lista">
           {planos.map((p) => (
-            <li key={p.id} className={`cartao compacto saude-plano saude-plano-${p.tipo}`}>
-              <div className="linha-ajuste">
+            <li key={p.id} className="saude-plano">
+              <div className="saude-plano-cabeca">
                 <strong className="quebra">
                   <span className="livro-selo">{t.tipos[p.tipo]}</span> {p.titulo}
                 </strong>
@@ -133,7 +133,7 @@ function FormPlano({ inicial, aoSalvar, aoCancelar }: { inicial: PlanoSaude; aoS
 function Secao({ titulo, texto }: { titulo: string; texto: string }) {
   if (!texto) return null;
   return (
-    <div className="campo">
+    <div className="saude-plano-parte">
       <span className="campo-rotulo">{titulo}</span>
       <p className="quebra">{texto}</p>
     </div>

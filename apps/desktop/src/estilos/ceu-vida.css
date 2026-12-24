@@ -10,9 +10,6 @@
 .saude-cartao h2 svg, .cuidado-cartao h2 svg { display: none; }
 
 /* "Como estou agora": o botão e a frase, lado a lado, sem cartão. */
-.saude-pagina .saude-como-estou { flex-direction: row; flex-wrap: wrap; align-items: center; gap: var(--espaco-3) var(--espaco-4); }
-.saude-pagina .saude-botao-grande { width: auto; min-height: 3.1rem !important; padding-inline: 1.4rem; font-size: 1.05rem; }
-.saude-como-estou > p { flex: 1 1 14rem; margin: 0; }
 
 /* Listas da saúde: linhas com fio. */
 .saude-doses, .saude-registros, .saude-remedios, .saude-consultas { gap: 0; padding: 0; }
@@ -32,14 +29,12 @@
 .saude-ficha { padding-left: calc(1.85rem + var(--espaco-3)); }
 .saude-ficha dt { font-size: 0.82rem; }
 @media (max-width: 600px) { .saude-ficha { padding-left: 0; grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-.saude-consulta { padding: var(--espaco-3) var(--espaco-1); }
 .saude-dia-titulo { font-family: var(--fonte-titulo); }
-.saude-nota-lateral, .cuidado-consulta, .cuidado-sessao-form, .energia-saldo { border-radius: var(--canto-grande); }
-.saude-pagina .saude-plano-crise { border-left: none; }
+.cuidado-consulta, .cuidado-sessao-form, .energia-saldo { border-radius: var(--canto-grande); }
 /* Vazio: uma frase calma, sem ícone grande nem caixa. */
 .saude-vazio { align-items: flex-start; padding: var(--espaco-2) var(--espaco-1); text-align: left; color: var(--cor-texto-suave); }
 .saude-vazio > svg, .cuidado-vazio > svg { display: none; }
-.saude-recolhivel, .cuidado-recolhivel { border-top-color: var(--cor-borda); }
+.cuidado-recolhivel { border-top-color: var(--cor-borda); }
 
 /* Registro rápido (janela): escolhas em botão ou em quadro, sem relevo. */
 .saude-chip-tipo, .saude-nivel { border-width: 1.5px; border-color: var(--cor-borda); border-radius: var(--canto-grande); background: none; }
@@ -51,7 +46,6 @@
 
 /* Energia e Profissionais, dentro da Saúde. */
 .nivel-energia[data-selected] { font-weight: 650; }
-.energia-atividade.gasta { border-style: solid; }
 .energia-detalhe, .energia-semana-dia { border-color: var(--cor-borda); }
 .energia-semana-dia:last-child { border-bottom: 1px solid var(--cor-borda); }
 .energia-terapia-aviso { border-left: none; border-radius: var(--canto-grande); }

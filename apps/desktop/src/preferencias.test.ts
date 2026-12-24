@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { barraSugerida, BLOCOS_ATALHO, BLOCOS_INICIO, carregar, MAXIMO_BARRA, PADRAO, salvar, SECOES_MENU, validar } from "./preferencias";
+import { barraSugerida, carregar, MAXIMO_BARRA, PADRAO, salvar, SECOES_MENU, validar } from "./preferencias";
 
 class Memoria implements Storage {
   private dados = new Map<string, string>();
@@ -67,14 +67,6 @@ describe("preferências", () => {
     const antigo = validar({ menu: { ordem: [], ocultos: ["caderno", "agenda"] } });
     expect(antigo.barra).toEqual(["saude", "projetos", "ideias"]);
     expect(barraSugerida(["foco", "saude"])).toEqual(["saude", "foco"]);
-  });
-
-  it("tela inicial guarda ordem válida e acrescenta blocos que faltam", () => {
-    const r = validar({ inicio: { ordem: ["hoje", "xyz", "hoje", "capturar"], ocultos: ["novidades", "nada"], largos: [] } });
-    expect(r.inicio.ordem.slice(0, 2)).toEqual(["hoje", "capturar"]);
-    expect(r.inicio.ordem).toHaveLength(BLOCOS_INICIO.length);
-    // Os atalhos de módulo que a pessoa ainda não viu entram escondidos: o Início não muda sem aviso.
-    expect(r.inicio.ocultos).toEqual(["novidades", ...BLOCOS_ATALHO]);
   });
 
   it("menu guarda ordem válida, acrescenta seções novas no fim e não esconde as travadas", () => {

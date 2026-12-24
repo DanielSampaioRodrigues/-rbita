@@ -120,6 +120,8 @@ export function Ajustes({ modo, temSenha, aoMudarSeguranca, aoRestaurar }: Props
     // Menu escondido (tela estreita): o foco vai para o título da seção, para quem usa teclado ou leitor de tela.
     const menuVisivel = (menuRef.current?.getClientRects().length ?? 0) > 0;
     if (alvo === "titulo") {
+      // A lista fica parada no lugar (tem rolagem própria): o assunto aberto começa do alto, sempre à vista.
+      tituloRef.current?.closest(".conteudo")?.scrollTo?.({ top: 0 });
       if (!menuVisivel) tituloRef.current?.focus();
     } else {
       botoes.current.get(alvo)?.focus();

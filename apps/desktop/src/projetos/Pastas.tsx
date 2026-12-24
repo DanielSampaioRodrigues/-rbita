@@ -64,11 +64,11 @@ export function FileiraPastas({
       <h2 id="titulo-pastas-projeto" className="visualmente-oculto">{t.titulo}</h2>
       <ul className="pastas-projeto-grade">
         <li>
-          <BotaoPasta nome={t.todos} cor="cinza" quantidade={projetos.length} rotulo={t.todosAjuda} ativa={selecionada === null} aoPress={() => aoSelecionar(null)} />
+          <BotaoPasta nome={t.todos} cor="cinza" quantidade={projetos.length} ativa={selecionada === null} aoPress={() => aoSelecionar(null)} />
         </li>
         {pastas.map((p) => (
           <ItemPastaArrastavel key={p.id} id={p.id}>
-            <BotaoPasta nome={p.nome} cor={p.cor} quantidade={quantos(p.id)} rotulo={t.abrirPasta(p.nome, quantos(p.id))} ativa={selecionada === p.id} aoPress={() => aoSelecionar(p.id)} />
+            <BotaoPasta nome={p.nome} cor={p.cor} quantidade={quantos(p.id)} ativa={selecionada === p.id} aoPress={() => aoSelecionar(p.id)} />
           </ItemPastaArrastavel>
         ))}
         <li>
@@ -126,12 +126,12 @@ function PontoPasta({ cor }: { cor?: string }) {
   return <span className="pj-pasta-ponto" style={{ background: corDaPasta(cor) }} aria-hidden="true" />;
 }
 
-function BotaoPasta({ nome, cor, quantidade, rotulo, ativa, aoPress }: { nome: string; cor: string; quantidade: number; rotulo: string; ativa: boolean; aoPress: () => void }) {
+function BotaoPasta({ nome, cor, quantidade, ativa, aoPress }: { nome: string; cor: string; quantidade: number; ativa: boolean; aoPress: () => void }) {
   return (
-    <Button className="pasta-projeto" aria-pressed={ativa} aria-label={rotulo} onPress={aoPress} data-ativa={ativa || undefined}>
+    <Button className="pasta-projeto" aria-pressed={ativa} onPress={aoPress} data-ativa={ativa || undefined}>
       <PontoPasta cor={cor} />
       <span className="pasta-projeto-nome quebra">{nome}</span>
-      <span className="pj-pasta-conta" aria-hidden="true">{quantidade}</span>
+      <span className="pj-pasta-conta">{quantidade}</span>
     </Button>
   );
 }

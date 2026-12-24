@@ -10,7 +10,7 @@ import { avaliarPin, avaliarSenha } from "../acesso/validacao";
 import { api, comoErro, escolherOndeSalvarBackup, type Confirmacao, type ModoAbrir, type ModoChaveSincronia } from "../api";
 import { Aviso, Campo } from "../componentes/Campo";
 import { useConfirmarIdentidade } from "../componentes/ConfirmarIdentidade";
-import { Check, Cloud, Lock, RefreshCw, Smartphone } from "../icones";
+import { Check } from "../icones";
 import { textos } from "../textos/pt-BR";
 import { DriveOcupado } from "./driveRest";
 import { AcessoNegado, SemInternet } from "./armazenamento";
@@ -131,11 +131,10 @@ function Progresso({ etapas }: { etapas: Etapa[] }) {
   );
 }
 
-/** Cabeçalho de cada passo: ícone, passo X de Y, título (recebe o foco). */
-function Topo({ icone, passo, titulo, tituloRef }: { icone: ReactNode; passo?: string; titulo: string; tituloRef: RefObject<HTMLHeadingElement | null> }) {
+/** Cabeçalho de cada passo: passo X de Y e título (recebe o foco). */
+function Topo({ passo, titulo, tituloRef }: { passo?: string; titulo: string; tituloRef: RefObject<HTMLHeadingElement | null> }) {
   return (
     <div className="sinc-topo">
-      <span className="sinc-topo-icone" aria-hidden="true">{icone}</span>
       <div className="sinc-topo-texto">
         {passo && <p className="sinc-topo-passo">{passo}</p>}
         <Heading slot="title" ref={tituloRef} tabIndex={-1} className="sinc-topo-titulo">
@@ -463,7 +462,7 @@ export function AssistenteSincronia({ inicio, pinConhecido, aoFechar }: PropsAss
     const indisponivel = s.disponibilidade !== "sim" || !arm;
     corpo = (
       <>
-        <Topo icone={<Cloud size="1.4em" strokeWidth={1.75} />} passo={numero("conta")} titulo={indisponivel ? t.nomeAssunto : t.contaTitulo} tituloRef={tituloRef} />
+        <Topo passo={numero("conta")} titulo={indisponivel ? t.nomeAssunto : t.contaTitulo} tituloRef={tituloRef} />
         {indisponivel ? (
           <>
             <p>{s.disponibilidade === "sem-credencial" ? t.semCredencial : t.indisponivel}</p>
@@ -507,7 +506,7 @@ export function AssistenteSincronia({ inicio, pinConhecido, aoFechar }: PropsAss
   } else if (passo === "olhando") {
     corpo = (
       <>
-        <Topo icone={<Cloud size="1.4em" strokeWidth={1.75} />} passo={numero("conta")} titulo={t.contaTitulo} tituloRef={tituloRef} />
+        <Topo passo={numero("conta")} titulo={t.contaTitulo} tituloRef={tituloRef} />
         {s.conta && <CartaoConta conta={s.conta} />}
         <p role="status">{t.olhando}</p>
       </>
@@ -524,7 +523,7 @@ export function AssistenteSincronia({ inicio, pinConhecido, aoFechar }: PropsAss
           else ir("pinPrimeiro");
         }}
       >
-        <Topo icone={<Lock size="1.4em" strokeWidth={1.75} />} passo={numero("protecao")} titulo={t.protecaoTitulo} tituloRef={tituloRef} />
+        <Topo passo={numero("protecao")} titulo={t.protecaoTitulo} tituloRef={tituloRef} />
         <p>{t.protecaoTexto}</p>
         <div className="sinc-protecao">
           <Checkbox className="caixa" isSelected={protecao} onChange={setProtecao} aria-describedby="sinc-protecao-troca">
@@ -576,7 +575,6 @@ export function AssistenteSincronia({ inicio, pinConhecido, aoFechar }: PropsAss
         }}
       >
         <Topo
-          icone={<Lock size="1.4em" strokeWidth={1.75} />}
           passo={numero("senhaNova")}
           titulo={soTrocar ? t.senhaNovaAjustesTitulo : ligandoProtecao ? t.ligarProtecaoTitulo : t.senhaNovaTitulo}
           tituloRef={tituloRef}
@@ -614,7 +612,7 @@ export function AssistenteSincronia({ inicio, pinConhecido, aoFechar }: PropsAss
           });
         }}
       >
-        <Topo icone={<Smartphone size="1.4em" strokeWidth={1.75} />} passo={numero("pinPrimeiro")} titulo={jaUsaPin ? t.pinConfirmarTitulo : t.pinEscolherTitulo} tituloRef={tituloRef} />
+        <Topo passo={numero("pinPrimeiro")} titulo={jaUsaPin ? t.pinConfirmarTitulo : t.pinEscolherTitulo} tituloRef={tituloRef} />
         <p>{jaUsaPin ? t.pinConfirmarTexto : t.pinEscolherTexto(comoAbre)}</p>
         {protecao && <p className="texto-suave pequeno">{t.pinParaQue}</p>}
         <Campo rotulo={textos.pin.rotulo} valor={pin} aoMudar={setPin} secreto numerico maximo={8} descricao={textos.pin.dica} />
@@ -658,7 +656,7 @@ export function AssistenteSincronia({ inicio, pinConhecido, aoFechar }: PropsAss
           });
         }}
       >
-        <Topo icone={<Lock size="1.4em" strokeWidth={1.75} />} passo={numero("perguntas")} titulo={t.perguntasTitulo} tituloRef={tituloRef} />
+        <Topo passo={numero("perguntas")} titulo={t.perguntasTitulo} tituloRef={tituloRef} />
         <p>{t.perguntasTexto}</p>
         <div className="aviso aviso-info sinc-franqueza">
           <p>{t.perguntasLimite}</p>
@@ -715,7 +713,7 @@ export function AssistenteSincronia({ inicio, pinConhecido, aoFechar }: PropsAss
   } else if (passo === "pularPerguntas") {
     corpo = (
       <>
-        <Topo icone={<Lock size="1.4em" strokeWidth={1.75} />} passo={numero("pularPerguntas")} titulo={t.pularTitulo} tituloRef={tituloRef} />
+        <Topo passo={numero("pularPerguntas")} titulo={t.pularTitulo} tituloRef={tituloRef} />
         <p>{t.pularTexto}</p>
         <p className="texto-suave">{t.pularOnde}</p>
         <div className="janela-acoes">
@@ -747,7 +745,7 @@ export function AssistenteSincronia({ inicio, pinConhecido, aoFechar }: PropsAss
           });
         }}
       >
-        <Topo icone={<Lock size="1.4em" strokeWidth={1.75} />} passo={numero("senha")} titulo={t.senhaTitulo} tituloRef={tituloRef} />
+        <Topo passo={numero("senha")} titulo={t.senhaTitulo} tituloRef={tituloRef} />
         {info ? <Aviso tipo="info">{info}</Aviso> : <p>{t.senhaTexto}</p>}
         {s.conta && <CartaoConta conta={s.conta} />}
         <Campo rotulo={t.senhaRotulo} valor={senha} aoMudar={setSenha} secreto autoComplete="current-password" />
@@ -781,7 +779,7 @@ export function AssistenteSincronia({ inicio, pinConhecido, aoFechar }: PropsAss
           });
         }}
       >
-        <Topo icone={<Lock size="1.4em" strokeWidth={1.75} />} passo={numero("esqueci")} titulo={t.esqueciTitulo} tituloRef={tituloRef} />
+        <Topo passo={numero("esqueci")} titulo={t.esqueciTitulo} tituloRef={tituloRef} />
         {!temRecuperacao || recPerguntas === null ? (
           <>
             <p>{temRecuperacao ? t.conferindo : t.esqueciSemPerguntas}</p>
@@ -829,7 +827,7 @@ export function AssistenteSincronia({ inicio, pinConhecido, aoFechar }: PropsAss
           ir("pinAparelho");
         }}
       >
-        <Topo icone={<Lock size="1.4em" strokeWidth={1.75} />} passo={numero("senhaDepois")} titulo={t.senhaDepoisTitulo} tituloRef={tituloRef} />
+        <Topo passo={numero("senhaDepois")} titulo={t.senhaDepoisTitulo} tituloRef={tituloRef} />
         <p>{t.senhaDepoisTexto}</p>
         <Campo rotulo={t.senhaRotulo} valor={senha} aoMudar={setSenha} secreto autoComplete="new-password" descricao={av.dica ?? t.senhaDica} />
         <Campo rotulo={t.senhaConfirmar} valor={senha2} aoMudar={setSenha2} secreto autoComplete="new-password" />
@@ -851,7 +849,7 @@ export function AssistenteSincronia({ inicio, pinConhecido, aoFechar }: PropsAss
   } else if (passo === "pinAparelho") {
     corpo = (
       <PassoPinAparelho
-        topo={<Topo icone={<Smartphone size="1.4em" strokeWidth={1.75} />} passo={numero("pinAparelho")} titulo={t.pinAparelhoTitulo} tituloRef={tituloRef} />}
+        topo={<Topo passo={numero("pinAparelho")} titulo={t.pinAparelhoTitulo} tituloRef={tituloRef} />}
         cofre={cofre}
         pinConhecido={pinConhecido}
         pinDaRecuperacao={pelaRecuperacao ? pin : null}
@@ -877,7 +875,7 @@ export function AssistenteSincronia({ inicio, pinConhecido, aoFechar }: PropsAss
           void ligarNovo();
         }}
       >
-        <Topo icone={<RefreshCw size="1.4em" strokeWidth={1.75} />} passo={numero("juntar")} titulo={t.juntarTitulo} tituloRef={tituloRef} />
+        <Topo passo={numero("juntar")} titulo={t.juntarTitulo} tituloRef={tituloRef} />
         <p>{t.juntarTexto(dadosLocais)}</p>
         <RadioGroup className="campo" value={juntar} onChange={(v) => setJuntar(v as "tudo" | "drive")}>
           <Label className="visualmente-oculto">{t.juntarTitulo}</Label>
@@ -910,7 +908,7 @@ export function AssistenteSincronia({ inicio, pinConhecido, aoFechar }: PropsAss
   } else if (passo === "trabalhando") {
     corpo = (
       <>
-        <Topo icone={<RefreshCw size="1.4em" strokeWidth={1.75} />} titulo={t.trabalhandoTitulo} tituloRef={tituloRef} />
+        <Topo titulo={t.trabalhandoTitulo} tituloRef={tituloRef} />
         <p className="texto-suave">{t.trabalhandoTexto}</p>
         <Progresso etapas={etapas} />
         <p role="status" className="visualmente-oculto">
@@ -935,7 +933,7 @@ export function AssistenteSincronia({ inicio, pinConhecido, aoFechar }: PropsAss
     const tituloAjuste = inicio === "protecao" ? t.protecaoLigadaAviso : (info ?? t.prontoTitulo);
     corpo = (
       <>
-        <Topo icone={<Check size="1.4em" strokeWidth={2} />} titulo={soAjuste ? tituloAjuste : t.prontoTitulo} tituloRef={tituloRef} />
+        <Topo titulo={soAjuste ? tituloAjuste : t.prontoTitulo} tituloRef={tituloRef} />
         {inicio === "protecao" && <p>{comPerguntas ? t.perguntasGuardadas : t.prontoSemPerguntas}</p>}
         {!soAjuste && (
           <>

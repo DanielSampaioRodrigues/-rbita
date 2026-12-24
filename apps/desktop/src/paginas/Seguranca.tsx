@@ -26,8 +26,7 @@ export function Seguranca({ modo, temSenha, aoMudar }: { modo: ModoAbrir | null;
   };
 
   return (
-    <section className="cartao">
-      <h2>{t.titulo}</h2>
+    <div className="cartao">
       <div className="linha-ajuste">
         <div>
           <p className="campo-rotulo">{t.comoAbre}</p>
@@ -51,7 +50,7 @@ export function Seguranca({ modo, temSenha, aoMudar }: { modo: ModoAbrir | null;
       <Janela titulo={t.verTitulo} aberta={janela === "chave"} aoFechar={fechar}>
         <VerChave modo={modo} temSenha={temSenha} aoFechar={fechar} />
       </Janela>
-    </section>
+    </div>
   );
 }
 

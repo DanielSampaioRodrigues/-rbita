@@ -84,7 +84,7 @@ function EscolhaDeFonte() {
       <Label className="visualmente-oculto">{t.fonte}</Label>
       {GRUPOS_FONTES.map(({ grupo, fontes }) => (
         <div key={grupo} className="aparencia-grupo-fontes" role="group" aria-labelledby={`grupo-fonte-${grupo}`}>
-          <h3 id={`grupo-fonte-${grupo}`} className="aparencia-subtitulo">{ta.gruposFontes[grupo]}</h3>
+          <h2 id={`grupo-fonte-${grupo}`} className="aparencia-subtitulo">{ta.gruposFontes[grupo]}</h2>
           <div className="aparencia-grade-fontes">
             {fontes.map((f) => (
               <Radio key={f} value={f} className="aparencia-fonte">

@@ -391,6 +391,14 @@ Dan achou o Órbita "pesado", "complicado de mexer" e "cansativo", e pediu para 
 
 "Anote ou procure" (`app/CampoUnico.tsx`) junta o anotar e a busca, em todas as telas. Enquanto a pessoa escreve, aparece o que já existe com aquele nome e **onde o texto vai ser guardado**: Ideias, Compras, Agenda, Saúde ou Lazer. O palpite usa só palavras (`app/lugares.ts`, `app/compromisso.ts`), sem IA e sem internet; a pessoa vê e troca antes de guardar, e um recado diz onde ficou. Enter guarda no lugar marcado; se o texto for o nome inteiro de algo que existe, Enter abre. Texto comprido é sempre ideia. Espaço escondido não é oferecido; Ideias fica sempre.
 
+### Leitor, janela de anotar e barra na ordem da pessoa (0.60.0)
+
+- **Leitor de livros:** a barra tem poucos botões, com nome e risco de tinta no que está ligado. Só um painel abre por vez (Ajustes, Marcadores, Fichamento ou Buscar), ao lado da página no computador e embaixo no celular; nunca por cima do texto. O tamanho da letra fica no botão "Aa". Trocar de painel não apaga a ficha pela metade nem perde o lugar da leitura.
+- **Janela "Anotar":** texto de várias linhas (Enter guarda, Shift + Enter pula linha; no toque, Enter pula linha). "Guardar em" vem marcado pelo palpite e a pessoa troca se quiser. No aparelho de toque, a dica é o microfone do próprio teclado.
+- **Primeiro dia sem convites:** no primeiro dia de uso, o Hoje não mostra convite de recuperação nem de instalar.
+- **Barra na ordem da pessoa:** em Tudo > Arrumar, "Na barra, nesta ordem" tem setas para subir e descer cada espaço (por toque, mouse ou teclado). Hoje fica sempre em primeiro e Tudo em último.
+- **Ajustes:** a lista de assuntos fica parada no lugar, com rolagem própria, e o assunto aberto começa sempre do alto da tela.
+
 ### Compras (0.58.0; pedido da comunidade)
 
 Lista de pegar (`src/compras/`): vários itens de uma vez ("leite, 2 pães, sabão"), separados sozinhos por lugar (mercado, farmácia e o que a pessoa criar). Tocar risca; "O de sempre" traz de volta o que ela costuma comprar; "Copiar a lista" serve para mandar a alguém. Sem preço e sem meta: dinheiro é no Dinheiro.

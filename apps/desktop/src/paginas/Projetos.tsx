@@ -316,7 +316,7 @@ export function Projetos({ aoAbrir: abrirProjeto }: { aoAbrir: (id: string) => v
 
 /**
  * Resumo de um projeto: título, onde parou e progresso discreto. O cartão inteiro abre o projeto.
- * Pausado: "Pausado há 3 dias — última coisa: …", para lembrar o contexto sem precisar abrir.
+ * Pausado: "Pausado há 3 dias. Última coisa: …", para lembrar o contexto sem precisar abrir.
  */
 export function CartaoProjeto({ projeto: p, aoAbrir }: { projeto: Projeto; aoAbrir: () => void }) {
   const proximo = p.ondeParei?.proximoPasso;
@@ -330,7 +330,6 @@ export function CartaoProjeto({ projeto: p, aoAbrir }: { projeto: Projeto; aoAbr
     <Button
       className={`abre pj-projeto projeto-${p.estado}`}
       onPress={aoAbrir}
-      aria-label={`${t.abrir}: ${p.titulo}${olhar ? `. ${t.horaDeOlhar}` : ""}`}
     >
       <Astro secao="projetos" icone={icone} cor={p.estado === "pausado" || p.estado === "concluido" ? "var(--cor-texto-suave)" : undefined} />
       <span className="linha-txt">

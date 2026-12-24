@@ -6,7 +6,7 @@ import { api } from "../api";
 import { Interruptor } from "../componentes/Interruptor";
 import { useMudancas } from "../dados";
 import { usePreferencias } from "../estado";
-import { Ajuda, Keyboard, Lock } from "../icones";
+import { Ajuda, ArrowDown, ArrowUp, Keyboard, Lock } from "../icones";
 import { MAXIMO_BARRA, SECOES_JUNTAS, type SecaoMenu } from "../preferencias";
 import { oQueVem, type DadosVem } from "../pets/contas";
 import { proximoNaSaude, type DadosExame, type DadosVacina } from "../saude/listaExames";
@@ -60,6 +60,7 @@ export function Mais({ aoIr, aoVerAtalhos, aoBloquear, aoAjuda }: Props) {
   const recado = useRecado();
   const detalhes = useDetalhes();
   const [arrumando, setArrumando] = useState(false);
+  const [ditoOrdem, setDitoOrdem] = useState("");
   const { ocultos } = prefs.menu;
   const escondidos = ocultos.filter((s) => !SECOES_JUNTAS[s]);
 
@@ -67,6 +68,13 @@ export function Mais({ aoIr, aoVerAtalhos, aoBloquear, aoAjuda }: Props) {
     if (prefs.barra.includes(s)) return mudar({ barra: prefs.barra.filter((x) => x !== s) });
     if (prefs.barra.length >= MAXIMO_BARRA) return recado(t.barraCheia(MAXIMO_BARRA));
     mudar({ barra: [...prefs.barra, s] });
+  };
+  const mover = (s: SecaoMenu, passo: -1 | 1) => {
+    const barra = [...prefs.barra], de = barra.indexOf(s), para = de + passo;
+    if (de < 0 || para < 0 || para >= barra.length) return;
+    [barra[de], barra[para]] = [barra[para], barra[de]];
+    mudar({ barra });
+    setDitoOrdem(t.foiPara(textos.secoes[s], para + 1));
   };
   const esconder = (s: SecaoMenu) => mudar({ menu: { ...prefs.menu, ocultos: [...ocultos, s] }, barra: prefs.barra.filter((x) => x !== s) });
   const mostrar = (s: SecaoMenu) => mudar({ menu: { ...prefs.menu, ocultos: ocultos.filter((x) => x !== s) } });
@@ -83,7 +91,7 @@ export function Mais({ aoIr, aoVerAtalhos, aoBloquear, aoAjuda }: Props) {
       <div key={s} className="linha">
         <Astro secao={s} />
         <span className="linha-txt">{nome}</span>
-        <Button className="escolha" onPress={() => alternarBarra(s)} aria-pressed={naBarra} aria-label={naBarra ? t.tirarNome(nome) : t.porNome(nome)}>{naBarra ? t.naBarra : t.porNaBarra}</Button>
+        <Button className="escolha" onPress={() => alternarBarra(s)} aria-pressed={naBarra} aria-label={`${naBarra ? t.naBarra : t.porNaBarra}: ${nome}`}>{naBarra ? t.naBarra : t.porNaBarra}</Button>
         <Button className="texto-botao" onPress={() => esconder(s)} aria-label={t.esconderNome(nome)}>{t.esconder}</Button>
       </div>
     );
@@ -100,6 +108,24 @@ export function Mais({ aoIr, aoVerAtalhos, aoBloquear, aoAjuda }: Props) {
           ? <Button className="botao principal" onPress={() => setArrumando(false)}>{t.pronto}</Button>
           : <Button className="texto-botao" onPress={() => setArrumando(true)}>{t.arrumar}</Button>}
       </header>
+
+      {arrumando && prefs.barra.length > 1 && (
+        <section className="bloco" aria-labelledby="tudo-ordem">
+          <h2 id="tudo-ordem">{t.ordem}</h2>
+          <p className="texto-suave pequeno">{t.ordemAjuda}</p>
+          <ol className="tudo-arruma tudo-ordem">
+            {prefs.barra.map((s, i) => (
+              <li key={s} className="linha">
+                <Astro secao={s} />
+                <span className="linha-txt">{textos.secoes[s]}</span>
+                <Button className="botao-icone" onPress={() => mover(s, -1)} isDisabled={i === 0} aria-label={t.subir(textos.secoes[s])}><ArrowUp aria-hidden="true" size="1.15em" /></Button>
+                <Button className="botao-icone" onPress={() => mover(s, 1)} isDisabled={i === prefs.barra.length - 1} aria-label={t.descer(textos.secoes[s])}><ArrowDown aria-hidden="true" size="1.15em" /></Button>
+              </li>
+            ))}
+          </ol>
+          <p className="visualmente-oculto" role="status">{ditoOrdem}</p>
+        </section>
+      )}
 
       {GRUPOS_DE_ESPACOS.map((g) => {
         const visiveis = g.secoes.filter((s) => !ocultos.includes(s));

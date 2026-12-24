@@ -31,7 +31,7 @@ describe("tempo dos projetos", () => {
 
   it("monta a linha de contexto do projeto pausado", () => {
     const base = { estado: "pausado" as const, pausadoEm: diasAtras(3), ondeParei: { texto: "", proximoPasso: "Revisar o roteiro", links: [], atualizadoEm: 0 } };
-    expect(linhaPausa(base, agora)).toBe("Pausado há 3 dias — última coisa: Revisar o roteiro");
+    expect(linhaPausa(base, agora)).toBe("Pausado há 3 dias. Última coisa: Revisar o roteiro");
     expect(linhaPausa({ ...base, ondeParei: null }, agora)).toBe("Pausado há 3 dias");
     expect(linhaPausa({ ...base, pausadoEm: null, ondeParei: null }, agora)).toBe("Pausado");
     expect(linhaPausa({ ...base, estado: "ativo" }, agora)).toBeNull();

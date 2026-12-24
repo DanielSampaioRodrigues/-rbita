@@ -13,7 +13,6 @@
 
 /* ---------- Estudos ---------- */
 .pagina.estudos { max-width: 66rem; }
-.estudos-nivel { display: flex; flex-wrap: wrap; align-items: center; gap: var(--espaco-3); }
 .estudos-nivel-atual { color: var(--cor-texto-suave); font-weight: 600; }
 
 /* A escolha da fase: uma lista plana, cada fase com um sinal. */
@@ -161,6 +160,9 @@
 .quadro-hobby .leitor-controles { flex: 1 1 auto; min-width: 0; flex-wrap: wrap; justify-content: flex-start; padding: 0.25rem; }
 .quadro-hobby .leitor-controles > :first-child { margin-left: auto; }
 .quadro-hobby .leitor-controles > * { flex: none; }
+/* Ferramentas sem caixa; o que está ligado ganha o risco de tinta embaixo. */
+.quadro-hobby .leitor-controles .botao { border-color: transparent; background: none; color: var(--cor-texto); font-weight: 600; }
+.quadro-hobby .leitor-controles .botao[data-hovered] { background: var(--cor-superficie-alternativa); }
 @media (max-width: 700px) {
   .quadro-hobby .leitor-controles { flex: 1 1 100%; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
   .quadro-hobby .leitor-controles::-webkit-scrollbar { display: none; }
