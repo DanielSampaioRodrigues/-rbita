@@ -5,6 +5,7 @@
 // do localStorage.
 import { useEffect, useSyncExternalStore } from "react";
 import { api } from "./api";
+import { registrarPendencia } from "./pendencias";
 
 /** Todas as chaves usadas hoje (para a exportação em JSON). */
 export const CHAVES_DE_VALOR = ["rotinas.personalizacao", "rotinas.feitos", "foco.salvos", "energia.contas", "energia.corpo", "leitura.estante", "leitura.config", "estudos.extras", "saude.ciclo"] as const;
@@ -123,12 +124,7 @@ const todas = new Set<Loja<unknown>>();
 export function gravarTudoAgora(): Promise<void> {
   return Promise.all([...todas].map((l) => l.gravarAgora())).then(() => undefined);
 }
-if (typeof window !== "undefined") {
-  window.addEventListener("pagehide", () => void gravarTudoAgora());
-  document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState === "hidden") void gravarTudoAgora();
-  });
-}
+registrarPendencia(gravarTudoAgora);
 
 export function criarLoja<T>(o: OpcoesLoja<T>): Loja<T> {
   let atual = o.vazio();

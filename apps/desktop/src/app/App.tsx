@@ -58,6 +58,7 @@ import { ProvedorRecado } from "./Recado";
 import { ProvedorAtualizacao } from "../atualizacao/atualizacao";
 import { AvisoAtualizacao } from "../atualizacao/TelasAtualizacao";
 import { ProvedorSincronia } from "../sincronia/ProvedorSincronia";
+import { guardarPendencias } from "../pendencias";
 
 const tp = textos.rede.partes;
 
@@ -160,6 +161,7 @@ export function App() {
     setCapturando(false);
     // Gravando uma aula: guarda antes de trancar (trancado, o som não teria onde entrar).
     await pararAula().catch(() => null);
+    await guardarPendencias();
     try {
       await api.bloquear();
     } catch (e) {

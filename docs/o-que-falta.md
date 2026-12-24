@@ -68,7 +68,7 @@ Já existem: estante em prateleiras, leitor de EPUB e PDF com fontes e cores, su
   - Formatar um trabalho seu em ABNT e abrir o Word.
   - "Procurar regras novas" da ABNT, já com o arquivo no ar.
 - [ ] **Ficou de fora da 0.59.0:** a janela de captura (microfone e atalho) ainda guarda só em Ideias e, no iPad, não tem microfone (a versão de navegador não tem ditado próprio); a letra à mão só entra na procura depois de virar texto; PDFs trazidos antes da 0.59.0 não entram na procura.
-- [ ] **`scripts/teste-web.cjs` está desatualizado**: ainda espera a entrada com PIN, que saiu na 0.54.0, e para no primeiro passo. Refazer com as telas de hoje.
+- [x] **`scripts/teste-web.cjs` refeito com as telas de hoje** (24/12/2026): dia a dia, todas as telas, PIN e cópias, e a passagem da versão anterior. `teste-sync.cjs` e `teste-web-ia.cjs` também voltaram a rodar.
 - [ ] **Testes da 0.57.0 (desenho leve em todas as telas, 17/12/2026)**, no iPad e no Windows. Só foi testado em simulação (claro, escuro, celular e baixo estímulo), com mouse: olhar cada espaço com os dados de verdade; arrastar (tarefas no quadro, cartões da Organização, capas entre prateleiras) com dedo e caneta; os gráficos de Dinheiro > Entender; o quadro de um hobby.
 - [ ] **Desenho leve, o que ficou de fora da 0.57.0:** arrastar para ordenar a barra; leitor de livro e conversa com a IA não foram revistos.
 - [ ] **Testes da 0.55.0 (publicada em 24/11/2026)**, no iPad e no Windows:

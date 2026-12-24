@@ -38,6 +38,7 @@ import { markdown, medirDocumento, textoSimples } from "../exportar/documento";
 import { useEnviar, type ArquivoPronto } from "../exportar/MenuEnviar";
 import { useMeusEstilos } from "./editor/meusEstilos";
 import { nomeDeArquivo } from "../exportar/entregar";
+import { useGuardarAoSair } from "../pendencias";
 
 const t = textos.caderno;
 const te = t.editor;
@@ -112,7 +113,7 @@ function EditorPaginado({ html, config, inteiras, corrida, aoMudar, aoEditor }: 
     editorProps: { attributes: { class: "doc-conteudo", "aria-label": te.documentoTitulo, spellcheck: "true", lang: "pt-BR" } },
     onUpdate: ({ editor: e }) => {
       clearTimeout(timer.current);
-      timer.current = setTimeout(() => aoMudarRef.current(e.getHTML()), 500);
+      timer.current = setTimeout(() => { timer.current = undefined; aoMudarRef.current(e.getHTML()); }, 500);
     },
   });
   editorRef.current = editor;
@@ -127,12 +128,13 @@ function EditorPaginado({ html, config, inteiras, corrida, aoMudar, aoEditor }: 
     editor.storage.paginas.repaginar?.();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [editor, chave]);
-  useEffect(() => () => {
+  useEffect(() => () => clearTimeout(timerSumario.current), []);
+  useGuardarAoSair(() => {
+    if (timer.current === undefined) return;
     clearTimeout(timer.current);
-    clearTimeout(timerSumario.current);
+    timer.current = undefined;
     if (editor && !editor.isDestroyed) aoMudarRef.current(editor.getHTML());
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [editor]);
+  });
   const alturas = editor && divisao ? estadoDasPaginas(editor.state).alturas : [];
   const total = alturas.reduce((a, b) => a + b, 0);
   return (
@@ -198,17 +200,22 @@ export function DocumentoAberto({ caderno, abas, aoTrocar, aoFecharAba, aoFechar
   };
   // A tela muda na hora; o que se grava espera um pouco (o cabeçalho muda a cada letra).
   const timerConfig = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const gravarConfig = useRef<(() => unknown) | null>(null);
+  useGuardarAoSair(() => gravarConfig.current?.());
   const [configTela, setConfigTela] = useState<ConfigDocumento | null>(null);
   const mudarConfig = (c: ConfigDocumento) => {
     if (!pagina) return;
     setConfigTela(c);
     clearTimeout(timerConfig.current);
-    timerConfig.current = setTimeout(() => {
+    gravarConfig.current = () => {
+      clearTimeout(timerConfig.current);
+      gravarConfig.current = null;
       const nova = { ...pagina, papel: { ...((pagina.papel as object) ?? {}), texto: true, documento: c } };
       setPagina(nova);
       setConfigTela(null);
-      void api.salvarPaginaCaderno(nova).catch((e) => setErro(mensagem(e)));
-    }, 600);
+      return api.salvarPaginaCaderno(nova).catch((e) => setErro(mensagem(e)));
+    };
+    timerConfig.current = setTimeout(() => void gravarConfig.current?.(), 600);
   };
   const vista = configTela ?? config;
   const te2 = t.enviar;

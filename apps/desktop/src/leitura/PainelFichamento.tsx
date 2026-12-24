@@ -11,6 +11,7 @@ import { entregarArquivo, nomeDeArquivo } from "../exportar/entregar";
 import { Copy, FileText, Pencil, Trash2, X } from "../icones";
 import { textos } from "../textos/pt-BR";
 import { fichamentoEmDocx, fichamentoEmTexto, formatarFicha, referenciaSugerida, type CabecalhoFichamento } from "./fichamento";
+import { useGuardarAoSair } from "../pendencias";
 
 const t = textos.leitura.leitor.fichamento;
 const chave = (livroId: string) => `leitura.fichamento.${livroId}`;
@@ -61,11 +62,14 @@ export function PainelFichamento({ escondido, livro, fichas, rascunho, local, ao
     }, () => { carregado.current = true; });
   }, [livro.id]);
   // A referência e o ano são gravados logo depois de a pessoa parar de digitar.
+  const falta = useRef<(() => Promise<unknown>) | null>(null);
   useEffect(() => {
     if (!carregado.current) return;
-    const id = window.setTimeout(() => void api.gravarValor(chave(livro.id), cab).catch(() => {}), 600);
+    falta.current = () => { falta.current = null; return api.gravarValor(chave(livro.id), cab).catch(() => {}); };
+    const id = window.setTimeout(() => void falta.current?.(), 600);
     return () => window.clearTimeout(id);
   }, [cab, livro.id]);
+  useGuardarAoSair(() => falta.current?.());
 
   const limpar = () => {
     setEditando(null); setTexto(""); setPagina("");

@@ -106,7 +106,8 @@ async function sincronizarAgora(p) {
   await espera(p, 400);
 }
 async function ir(p, modulo) {
-  await p.locator("nav").getByRole("button", { name: modulo, exact: true }).first().click();
+  await p.getByRole("button", { name: "Tudo", exact: true }).first().click();
+  await p.locator(".conteudo").getByRole("button", { name: new RegExp(`^${modulo}`) }).first().click();
   await espera(p, 600);
 }
 async function textoMainTem(p, texto, ms = 8000) {
@@ -125,38 +126,20 @@ async function textoMainSemIsso(p, texto, ms = 8000) {
   }
   return false;
 }
-async function fecharDicas(p) {
-  const n = p.getByRole("button", { name: "Não mostrar mais" });
-  if (await n.count()) await n.first().click();
-}
-/** Primeira tela, "Usar sem conta" (no modo de teste o Google aparece em destaque). */
+/** Primeira vez de hoje (sem PIN); a trava com PIN é ligada depois, como em Ajustes > Segurança. */
 async function criarCofre(p) {
-  const semConta = p.getByRole("button", { name: "Usar sem conta" });
-  if (await semConta.count()) await semConta.click();
-  else await p.getByRole("button", { name: "Começar" }).click();
-  await espera(p, 300);
-  await p.getByRole("button", { name: "Continuar" }).click();
-  await espera(p, 300);
-  const pins = p.locator("input[type=password]");
-  await pins.nth(0).fill(PIN);
-  await pins.nth(1).fill(PIN);
-  await p.getByRole("button", { name: "Continuar" }).click();
-  await p.getByText("Guarde sua chave de recuperação").waitFor({ timeout: 30000 });
-  await p.getByRole("button", { name: "Pronto, abrir o Órbita" }).click();
-  await espera(p, 2000);
-  await fecharDicas(p);
+  await p.getByRole("button", { name: "Começar" }).click();
+  await p.getByRole("button", { name: "Escolher tudo" }).click();
+  await p.getByRole("button", { name: "Abrir o Órbita" }).click();
+  await p.locator(".anotar-campo").waitFor({ timeout: 15000 });
+  await sinc(p, (s, api, pin) => api.mudarModo({ tipo: "aparelho" }, "pin", pin), PIN);
+  await espera(p, 500);
 }
 const foto = async (p, nome) => {
   if (CAPTURAS) await p.screenshot({ path: path.join(CAPTURAS, `${nome}.png`) });
 };
 const janela = (p) => p.getByRole("dialog");
 async function abrirSincronizar(p) {
-  // Tela estreita (iPad em pé): o menu fica recolhido atrás de um botão.
-  const abrirMenu = p.getByRole("button", { name: "Abrir o menu" });
-  if ((await abrirMenu.count()) && (await abrirMenu.first().isVisible())) {
-    await abrirMenu.first().click();
-    await espera(p, 400);
-  }
   await ir(p, "Ajustes");
   await p.locator("main").locator("button", { hasText: "Sincronizar aparelhos" }).first().click();
   await espera(p, 600);
@@ -391,7 +374,8 @@ const versaoNaPasta = (nome) => pasta.arquivos.get(nome)?.versao ?? null;
     ok(ppB2.pastas.map((x) => x.nome).join() === "Casa" && ppB2.projeto.pastas.length === 0, "a pasta apagada no A some no B, e o projeto continua");
 
     passo("bloqueado não sincroniza; ao abrir, busca");
-    await B.locator("button.lateral-item", { hasText: "Bloquear" }).click();
+    await B.getByRole("button", { name: "Tudo", exact: true }).first().click();
+    await B.getByRole("button", { name: /^Bloquear/ }).first().click();
     await espera(B, 1500);
     await sinc(A, (s, api) => api.criarIdeia("Feita com o B bloqueado"));
     await sincronizarAgora(A);
@@ -479,10 +463,9 @@ const versaoNaPasta = (nome) => pasta.arquivos.get(nome)?.versao ?? null;
     passo("C: primeira tela com Google em destaque, PIN, e entra por \"Esqueci a senha\"");
     await C.goto(URL_APP);
     await espera(C, 2500);
-    ok(await C.getByRole("button", { name: "Entrar com Google" }).isVisible(), "primeira tela mostra \"Entrar com Google\" em destaque");
-    ok(await C.getByRole("button", { name: "Usar sem conta" }).isVisible(), "\"Usar sem conta\" continua, menor");
+    ok(await C.getByRole("button", { name: "Já uso o Órbita com a minha conta Google" }).isVisible(), "a primeira tela tem \"Já uso o Órbita com a minha conta Google\"");
     await foto(C, "14-primeira-tela-google");
-    await C.getByRole("button", { name: "Entrar com Google" }).click();
+    await C.getByRole("button", { name: "Já uso o Órbita com a minha conta Google" }).click();
     await esperarTexto(C, "Escolha o PIN do Órbita");
     const pinsC = C.locator("input[type=password]");
     await pinsC.nth(0).fill(PIN);
@@ -550,7 +533,7 @@ const versaoNaPasta = (nome) => pasta.arquivos.get(nome)?.versao ?? null;
     D.on("pageerror", (e) => erros.push(`D [${etapa}] página: ${e}`));
     await D.goto(URL_APP);
     await espera(D, 2500);
-    await D.getByRole("button", { name: "Entrar com Google" }).click();
+    await D.getByRole("button", { name: "Já uso o Órbita com a minha conta Google" }).click();
     await esperarTexto(D, "Escolha o PIN do Órbita");
     const pinsD = D.locator("input[type=password]");
     await pinsD.nth(0).fill(PIN);

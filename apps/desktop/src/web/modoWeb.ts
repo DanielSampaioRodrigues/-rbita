@@ -33,6 +33,7 @@ import {
 } from "./cofreWeb";
 import { faltaGuardar, guardou, naoGuardou, registrarTentar } from "./guardar";
 import { BancoGuardado, copiaDeAntes, limparCopias, type Guardado } from "./partes";
+import { guardarPendencias } from "../pendencias";
 import { aoCeder, perderAVez } from "./umaAba";
 
 type ClasseErro = new (codigo: TipoErro["codigo"], mensagem: string, tentativasRestantes?: number, posicoes?: number[], limite?: number, motivo?: string) => TipoErro;
@@ -181,14 +182,18 @@ export function modoWeb(criarBase: (chamar: Chamar) => Api, { ErroOrbita: E, com
     return fila;
   };
   registrarTentar(salvarAgora);
-  aoCeder(salvarAgora);
+  /** Primeiro o que as telas ainda estavam juntando, depois o banco. */
+  const salvarTudo = async () => { await guardarPendencias(); await salvarAgora(); };
+  aoCeder(salvarTudo);
   const agendarSalvar = () => {
     if (!chave) return;
     if (pendente) clearTimeout(pendente);
-    pendente = setTimeout(() => void salvarAgora(), 600);
+    // Espera curta: só pedaços pequenos são gravados, e quem escreve e fecha em seguida não perde nada.
+    pendente = setTimeout(() => void salvarAgora(), 60);
   };
-  document.addEventListener("visibilitychange", () => document.visibilityState === "hidden" && void salvarAgora());
-  window.addEventListener("pagehide", () => void salvarAgora());
+  const aoSairDaFrente = () => { void salvarAgora(); void salvarTudo(); };
+  document.addEventListener("visibilitychange", () => document.visibilityState === "hidden" && aoSairDaFrente());
+  window.addEventListener("pagehide", aoSairDaFrente);
 
   const fecharDados = async () => {
     aberto = false;

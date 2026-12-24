@@ -744,6 +744,7 @@ export const textos = {
     direto: { nome: "Abrir direto", descricao: "O Órbita abre sem pedir nada. Use só se ninguém mais mexe neste aparelho." },
     aviso:
       "Windows Hello, PIN e abrir direto protegem contra quem mexe no computador, mas não contra um vírus no seu usuário do Windows.",
+    avisoWeb: "O PIN protege contra quem pega este aparelho, mas não contra um programa malicioso instalado nele.",
   },
   criar: {
     boasVindasTitulo: "Um lugar calmo para o seu dia, as suas ideias e os seus estudos.",

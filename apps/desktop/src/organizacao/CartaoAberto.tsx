@@ -17,6 +17,7 @@ import { CORES_ORG, PALETA_ORG } from "./cores";
 import { CapaCartao, ChipEtiqueta, EscolherCor, SeloPrazo, useImagemAnexo } from "./partes";
 import { lerVinculos, sincronizarCartao } from "./agenda";
 import { completarCartao } from "./regras";
+import { useGuardarAoSair } from "../pendencias";
 
 const t = textos.organizacao;
 const tc = t.cartao;
@@ -108,10 +109,8 @@ function Detalhe({ inicial, acoes, aoFechar }: { inicial: CartaoOrg; acoes: Acoe
     if (relogio.current) await guardarAgora();
     aoFechar();
   };
-  // Se a janela fechar por fora (clique fora, Esc), grava o que faltava.
-  useEffect(() => () => {
-    if (relogio.current) void guardarAgora();
-  }, [guardarAgora]);
+  // Se a janela fechar por fora (clique fora, Esc) ou o Órbita sair da frente, grava o que faltava.
+  useGuardarAoSair(() => (relogio.current ? guardarAgora() : undefined));
 
   const coluna = acoes.colunas.find((x) => x.id === c.colunaId);
   const aplicadas = acoes.etiquetas.filter((e) => c.etiquetas.includes(e.id));

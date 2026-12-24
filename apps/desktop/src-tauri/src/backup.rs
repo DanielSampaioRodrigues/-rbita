@@ -591,11 +591,11 @@ mod testes {
             let conn = banco::abrir(&cofre.caminho_banco(), chave).unwrap();
             let ideias: Vec<String> = itens::listar_ideias(&conn).unwrap().into_iter().map(|n| n.texto).collect();
             println!("ideias: {ideias:?}");
-            assert!(ideias.iter().any(|t| t == "Ideia logo antes do backup"));
-            assert!(ideias.iter().any(|t| t == "Ideia de teste com acentuação ção"));
+            assert!(ideias.iter().any(|t| t == "Ideia antes da cópia"));
+            assert!(ideias.iter().any(|t| t == "Ideia protegida"));
             let ev = eventos::listar(&conn, 0, i64::MAX).unwrap();
             println!("compromissos: {:?}", ev.iter().map(|e| e.titulo.as_str()).collect::<Vec<_>>());
-            assert!(ev.iter().any(|e| e.titulo == "Consulta teste"));
+            assert!(ev.iter().any(|e| e.titulo == "Consulta do teste"));
             // As 6 palavras vieram dentro do banco (para "Ver a chave").
             assert_eq!(banco::ler_config(&conn, portatil::CONFIG_PALAVRAS).unwrap(), Some(palavras.join(" ")));
         };

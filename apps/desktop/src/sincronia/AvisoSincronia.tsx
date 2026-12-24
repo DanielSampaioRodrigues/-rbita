@@ -59,6 +59,12 @@ export function AvisoSincronia() {
   // Durante um ciclo rápido, continua mostrando o estado de antes (nada pisca a cada minuto).
   const estavel = useRef<Fase>("ok");
   if (estado.fase !== "sincronizando") estavel.current = estado.fase;
+  // O botão do painel muda junto com a situação. Quem estava nele com o teclado continua no painel
+  // (sem isso o foco se perdia, e nem o Esc fechava).
+  const painel = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (painel.current && !painel.current.contains(document.activeElement)) painel.current.querySelector<HTMLElement>("button")?.focus();
+  }, [estado.fase]);
   if (!ligada) return null;
   const mostrarCiclo = estado.fase === "sincronizando" && (demorando || pedido || estado.ultima === null);
   const visto = mostrarCiclo || estado.fase !== "sincronizando" ? estado : { ...estado, fase: estavel.current };
@@ -98,7 +104,7 @@ export function AvisoSincronia() {
           <span className="sinc-texto">{rotulo}</span>
         </Button>
         <Popover className="menu-popover sinc-painel" placement="bottom start">
-          <Dialog className="sinc-dialogo" aria-labelledby="sinc-titulo">
+          <Dialog ref={painel} className="sinc-dialogo" aria-labelledby="sinc-titulo">
             <Heading slot="title" id="sinc-titulo" className="sinc-titulo">
               {t.titulo}
             </Heading>

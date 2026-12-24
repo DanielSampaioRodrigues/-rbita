@@ -1,5 +1,5 @@
 import { Label, Radio, RadioGroup } from "react-aria-components";
-import type { ModoAbrir } from "../api";
+import { MODO_WEB, type ModoAbrir } from "../api";
 import { textos } from "../textos/pt-BR";
 
 const t = textos.modos;
@@ -33,7 +33,7 @@ export function EscolhaModo({ valor, aoMudar, rotulo, comHello, comSenha = true 
           </Radio>
         ))}
       </div>
-      <p className="campo-ajuda">{t.aviso}</p>
+      <p className="campo-ajuda">{MODO_WEB ? t.avisoWeb : t.aviso}</p>
     </RadioGroup>
   );
 }

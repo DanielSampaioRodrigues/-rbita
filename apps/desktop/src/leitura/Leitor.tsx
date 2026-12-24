@@ -14,6 +14,7 @@ import { Bookmark, ChevronLeft, ChevronRight, FileText, Highlighter, List, Pause
 import { PainelFichamento, type RascunhoFicha } from "./PainelFichamento";
 import { dividirEmFrases, vozesEmPortugues } from "./voz";
 import { textos } from "../textos/pt-BR";
+import { useGuardarAoSair } from "../pendencias";
 
 const t = textos.leitura.leitor;
 const CHAVE_CONFIG = "orbita.leitura.config";
@@ -81,8 +82,9 @@ export function LeitorLivro({ livro, aoFechar }: { livro: Livro; aoFechar: () =>
     const p = posPendente.current;
     if (!p) return;
     posPendente.current = null;
-    void api.gravarValor(`leitura.posicao.${livro.id}`, p).catch(() => {});
+    return api.gravarValor(`leitura.posicao.${livro.id}`, p).catch(() => {});
   };
+  useGuardarAoSair(gravarPos);
   const [carregando, setCarregando] = useState(true);
   // Um painel por vez, ao lado da página (embaixo, na tela estreita).
   const [painel, setPainel] = useState<Painel | null>(null);

@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
 import { MODO_WEB, noApp } from "../api";
 import { textos } from "../textos/pt-BR";
+import { guardarPendencias } from "../pendencias";
 
 // Atualização dentro do app (princípio 1: nada muda sem aviso).
 // O Órbita só consulta se há versão nova; baixar e instalar é sempre a pessoa que manda.
@@ -83,6 +84,8 @@ async function consultar(): Promise<Atualizacao | null> {
     instalar: async (aoProgresso) => {
       let total: number | null = null;
       let baixado = 0;
+      // No Windows o instalador fecha o Órbita sozinho: nada pode ficar esperando para gravar.
+      await guardarPendencias();
       await encontrada.downloadAndInstall((e) => {
         if (e.event === "Started") total = e.data.contentLength ?? null;
         else if (e.event === "Progress") {

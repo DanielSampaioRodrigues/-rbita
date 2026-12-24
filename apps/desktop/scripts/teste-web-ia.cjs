@@ -7,7 +7,7 @@
 //   pnpm motor && rm -rf dist-web && VITE_ORBITA_WEB=1 pnpm exec vite build
 //   node scripts/teste-web-ia.cjs          (opções: --porta 8781, --mostrar)
 //
-// O roteiro: cria o cofre com PIN; cadastra o Claude em Ajustes (conferir a chave
+// O roteiro: passa pela primeira vez; cadastra o Claude em Ajustes (conferir a chave
 // = pedir a lista de modelos); cria um projeto e usa "Planejar com a IA" até a
 // proposta aparecer; usa "Separar com IA" na captura; confere que a chave foi nos
 // cabeçalhos certos (com o aviso de navegador da Anthropic) e não apareceu na tela;
@@ -33,7 +33,6 @@ const PORTA = Number(arg("--porta", "8781"));
 const MOSTRAR = process.argv.includes("--mostrar");
 const DIST = path.resolve(__dirname, "../dist-web");
 const URL_APP = `http://localhost:${PORTA}/`;
-const PIN = "2580";
 const CHAVE = "sk-ant-teste-1234567890-ABCD";
 
 if (!fs.existsSync(path.join(DIST, "index.html"))) {
@@ -69,7 +68,8 @@ const espera = (p, ms = 500) => p.waitForTimeout(ms);
 const main = (p) => p.locator("main");
 const dialogo = (p, nome) => (nome ? p.getByRole("dialog", { name: nome }) : p.getByRole("dialog"));
 async function ir(p, modulo) {
-  await p.locator("nav").getByRole("link", { name: modulo, exact: true }).or(p.locator("nav").getByRole("button", { name: modulo, exact: true })).first().click();
+  await p.getByRole("button", { name: "Tudo", exact: true }).first().click();
+  await p.locator(".conteudo").getByRole("button", { name: new RegExp(`^${modulo}`) }).first().click();
   await espera(p, 600);
 }
 
@@ -105,24 +105,12 @@ async function anthropic(route) {
   p.on("pageerror", (e) => erros.push(`[${etapa}] página: ${e}`));
 
   try {
-    passo("criar o cofre com PIN");
+    passo("primeira vez");
     await p.goto(URL_APP);
-    await espera(p, 1500);
-    const semConta = p.getByRole("button", { name: "Usar sem conta" });
-    if (await semConta.isVisible().catch(() => false)) await semConta.click();
-    else await p.getByRole("button", { name: "Começar" }).click();
-    await espera(p, 300);
-    await p.getByRole("button", { name: "Continuar" }).click();
-    await espera(p, 300);
-    const pins = p.locator("input[type=password]");
-    await pins.nth(0).fill(PIN);
-    await pins.nth(1).fill(PIN);
-    await p.getByRole("button", { name: "Continuar" }).click();
-    await p.getByText("Guarde sua chave de recuperação").waitFor({ timeout: 20000 });
-    await p.getByRole("button", { name: "Pronto, abrir o Órbita" }).click();
-    await espera(p, 2000);
-    const naoMostrar = p.getByRole("button", { name: "Não mostrar mais" });
-    if (await naoMostrar.count()) await naoMostrar.first().click();
+    await p.getByRole("button", { name: "Começar" }).click();
+    await p.getByRole("button", { name: "Escolher tudo" }).click();
+    await p.getByRole("button", { name: "Abrir o Órbita" }).click();
+    await p.locator(".anotar-campo").waitFor({ timeout: 15000 });
 
     passo("Ajustes > IA: o Sabiá bloqueado pelo navegador tem explicação clara");
     await ir(p, "Ajustes");
@@ -177,9 +165,9 @@ async function anthropic(route) {
     if (!(await main(p).innerText()).includes("Contratar o caminhão")) falhar("as etapas aprovadas não foram criadas no projeto");
 
     passo("Capturar > Separar com IA");
-    await p.getByRole("button", { name: "Capturar" }).first().click();
+    await p.locator("form.anotar .botao-icone").click();
     await espera(p, 800);
-    d = dialogo(p, "Capturar");
+    d = dialogo(p);
     await d.getByLabel("O que você quer guardar?").fill("tive uma ideia de livro e preciso comprar fita");
     await d.getByRole("button", { name: "Separar com IA" }).click();
     // Depois de separar, a janela troca de título: procura na janela aberta.

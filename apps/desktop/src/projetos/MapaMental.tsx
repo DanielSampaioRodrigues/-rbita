@@ -9,6 +9,7 @@ import { textos } from "../textos/pt-BR";
 import { lerComMigracao } from "../valores";
 import { curva, enquadrar, moverPorTecla, paraMundo, paraTela, posicoesAutomaticas, toqueDuplo, zoomEm, type Ponto, type Toque, type Vista } from "./mapaGeometria";
 import { EtiquetaPrazo } from "./prazos";
+import { useGuardarAoSair } from "../pendencias";
 
 const t = textos.mapa;
 
@@ -160,15 +161,19 @@ export function MapaMental({ projetoId, titulo, tarefas, executar, aoSugerirPass
   }, [tarefas]);
 
   // Guarda posições e vista (um instante depois de parar de mexer).
+  const falta = useRef<(() => Promise<unknown>) | null>(null);
   useEffect(() => {
     if (!lido) return;
-    const id = window.setTimeout(() => {
+    falta.current = () => {
+      falta.current = null;
       const pos = Object.fromEntries(Object.entries(manuais).filter(([k]) => ids.has(k)).map(([k, p]) => [k, [Math.round(p.x), Math.round(p.y)] as [number, number]]));
       const g: Guardado = vista ? { pos, vista } : { pos };
-      api.gravarValor(chaveMapa(projetoId), g).catch(() => {});
-    }, 300);
+      return api.gravarValor(chaveMapa(projetoId), g).catch(() => {});
+    };
+    const id = window.setTimeout(() => void falta.current?.(), 300);
     return () => window.clearTimeout(id);
   }, [manuais, vista, ids, projetoId, lido]);
+  useGuardarAoSair(() => falta.current?.());
 
   const tamanhoTela = () => {
     const r = tela.current?.getBoundingClientRect();

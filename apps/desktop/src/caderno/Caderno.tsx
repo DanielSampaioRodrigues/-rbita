@@ -93,6 +93,7 @@ import { Balao, BotaoCad, EscolhasBalao, Gota, Grossuras, LADOS_MARGEM, LinhaBal
 import { DESENHO_ESCRITA, MargemCaderno, type QualBalao } from "./MargemCaderno";
 import { comCor, ehEscrita, ESCRITAS, FORMAS, gravarPref, gravarTintas, grupoDe, lerPref, lerTintas, type Escrita, type FerramentaUI, type ModoBorracha } from "./ferramentas";
 import { textos } from "../textos/pt-BR";
+import { useGuardarAoSair } from "../pendencias";
 
 const t = textos.caderno;
 const tm = t.margem;
@@ -1147,11 +1148,25 @@ function CadernoAberto({ caderno, abas, aoTrocar, aoFecharAba, aoFechar }: { cad
   const documento = caderno.modo === "documento";
   const sel = paginas.find((p) => p.id === selId) ?? paginas[0];
 
+  // As cenas que esperam um instante para gravar. Saindo do caderno (ou do Órbita), grava na hora:
+  // quem reabre logo em seguida tem que achar o último traço.
+  const porGravar = useRef(new Map<string, Cena>());
+  const saiu = useRef(false);
+  const gravarCena = (id: string) => {
+    clearTimeout(timers.current[id]);
+    const c = porGravar.current.get(id);
+    porGravar.current.delete(id);
+    return c && api.salvarCenaCaderno(id, serializarCena(c)).catch((e) => setErro(mensagem(e)));
+  };
   const agendarSalvarCena = (id: string, nova: Cena) => {
     clearTimeout(timers.current[id]);
     if (!lidas.current.has(id)) return; // ainda carregando: junta com o que está no cofre quando chegar
-    timers.current[id] = setTimeout(() => void api.salvarCenaCaderno(id, serializarCena(nova)).catch((e) => setErro(mensagem(e))), 700);
+    porGravar.current.set(id, nova);
+    if (saiu.current) void gravarCena(id);
+    else timers.current[id] = setTimeout(() => void gravarCena(id), 700);
   };
+  useGuardarAoSair(() => Promise.all([...porGravar.current.keys()].map(gravarCena)));
+  useEffect(() => { saiu.current = false; return () => { saiu.current = true; }; }, []);
   /** A cena com o texto da página de texto preservado (o desenho não mexe nele). */
   const comDocumento = (id: string, nova: Cena): Cena => {
     const doc = cenasRef.current[id]?.documento;
@@ -3013,6 +3028,7 @@ function CadernoAberto({ caderno, abas, aoTrocar, aoFecharAba, aoFechar }: { cad
     setCenas((m) => ({ ...m, [pid]: nova }));
     registrarCena(pid, nova);
     clearTimeout(timers.current[pid]);
+    porGravar.current.delete(pid);
     await api.salvarCenaCaderno(pid, serializarCena(nova));
   };
   const criarPaginaDaIa = async (m: Extract<Mudanca, { op: "nova_pagina" | "mapa" }>, base: PaginaCaderno | undefined, ordem: number): Promise<string> => {

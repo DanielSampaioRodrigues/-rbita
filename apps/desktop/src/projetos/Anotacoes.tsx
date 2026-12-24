@@ -3,6 +3,7 @@ import { api, type Projeto } from "../api";
 import { Aviso } from "../componentes/Campo";
 import { CampoRico } from "../componentes/CampoRico";
 import { textos } from "../textos/pt-BR";
+import { useGuardarAoSair } from "../pendencias";
 
 const t = textos.projeto;
 const fmtData = new Intl.DateTimeFormat("pt-BR", { day: "numeric", month: "long", year: "numeric" });
@@ -60,10 +61,7 @@ export function AnotacoesProjeto({ projeto }: { projeto: Projeto }) {
     }
   }, [projeto.anotacoes]);
 
-  // Ao sair da página, grava o que faltava.
-  useEffect(() => () => {
-    if (relogio.current) void guardarRef.current();
-  }, []);
+  useGuardarAoSair(() => (relogio.current ? guardarRef.current() : undefined));
 
   return (
     <section className="secao-anotacoes largura-leitura" aria-labelledby="titulo-anotacoes">

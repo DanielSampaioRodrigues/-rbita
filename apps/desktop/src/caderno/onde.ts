@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import { api } from "../api";
 import { ehArea, type Area } from "./lugares";
+import { useGuardarAoSair } from "../pendencias";
 
 export interface OndeParou {
   /** Id da página. */
@@ -56,16 +57,17 @@ export function gravarOnde(cadernoId: string, onde: OndeParou): Promise<void> {
 
 /** Guarda onde a pessoa está depois de um instante parada, e na hora ao sair do caderno. */
 export function useGuardarOnde(cadernoId: string, onde: Omit<OndeParou, "quando"> | null, mudou: unknown[]) {
-  const falta = useRef<(() => void) | null>(null);
+  const falta = useRef<(() => Promise<void>) | null>(null);
   useEffect(() => {
     if (!onde) return;
-    const guardar = () => { falta.current = null; void gravarOnde(cadernoId, { ...onde, quando: Date.now() }).catch(() => {}); };
+    const guardar = () => { falta.current = null; return gravarOnde(cadernoId, { ...onde, quando: Date.now() }).catch(() => {}); };
     falta.current = guardar;
     const id = setTimeout(guardar, 900);
     return () => clearTimeout(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [cadernoId, ...mudou]);
-  useEffect(() => () => falta.current?.(), [cadernoId]);
+  useEffect(() => () => void falta.current?.(), [cadernoId]);
+  useGuardarAoSair(() => falta.current?.());
 }
 
 /** O caderno mexido por último, entre os que ainda existem. */

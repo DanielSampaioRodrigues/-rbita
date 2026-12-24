@@ -11,6 +11,7 @@ import { textos } from "../textos/pt-BR";
 import { TiraTexto } from "./editor/MargemTexto";
 import { extensoesBase } from "./editor/extensoes";
 import { useTextoComAula } from "./editor/hora";
+import { useGuardarAoSair } from "../pendencias";
 
 const t = textos.caderno.documento;
 
@@ -91,15 +92,14 @@ export function CamadaDocumento({ html, editavel, escala, largura, altura, slot,
       timer.current = setTimeout(() => { timer.current = undefined; aoMudarRef.current(e.getHTML()); }, 400);
     },
   });
-  useEffect(() => () => {
-    // Ao sair (trocar de página, fechar), grava o que faltava. Sem mudança pendente não grava:
-    // a página pode nem ter carregado ainda, e o vazio passaria por cima do texto dela.
+  // Ao sair (trocar de página, fechar), grava o que faltava. Sem mudança pendente não grava:
+  // a página pode nem ter carregado ainda, e o vazio passaria por cima do texto dela.
+  useGuardarAoSair(() => {
     if (timer.current === undefined) return;
     clearTimeout(timer.current);
     timer.current = undefined;
     if (editor && !editor.isDestroyed) aoMudarRef.current(editor.getHTML());
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [editor]);
+  });
   // `false`: trocar de ferramenta não é mudança no texto. Sem isso, a página que ainda não carregou
   // gravava "vazio" por cima do que estava escrito.
   useEffect(() => { editor?.setEditable(editavel, false); }, [editor, editavel]);

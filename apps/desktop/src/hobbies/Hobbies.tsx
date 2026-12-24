@@ -19,6 +19,7 @@ import {
   serializarQuadro, TINTAS, TIPOS_FUNDO, visualDoCartao, type AparenciaQuadro, type EstiloCartao, type FundoQuadro,
 } from "./aparencia";
 import { base64ParaBytes, bytesParaBase64, dadosParaBlobUrl, escolherMimeAudio, extensaoDoMime, mimeDaExtensao, motivoErroMic, reduzirImagem } from "./midia";
+import { useGuardarAoSair } from "../pendencias";
 
 const t = textos.hobbies;
 const tq = t.quadro;
@@ -247,8 +248,7 @@ export function QuadroHobby({ hobby, aoFechar }: { hobby: Hobby; aoFechar: () =>
     if (timerSalvar.current) clearTimeout(timerSalvar.current);
     timerSalvar.current = setTimeout(salvarQuadroAgora, 600);
   }, [salvarQuadroAgora]);
-  // Ao fechar o quadro, guarda na hora o que ainda estava esperando.
-  useEffect(() => () => { if (timerSalvar.current) salvarQuadroAgora(); }, [salvarQuadroAgora]);
+  useGuardarAoSair(() => { if (timerSalvar.current) { salvarQuadroAgora(); return filaSalvar.current; } });
 
   const mudarCena = useCallback((nova: Cena) => {
     histCena.current = [...histCena.current.slice(-30), cenaRef.current];
