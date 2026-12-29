@@ -130,6 +130,13 @@ Já existem: estante em prateleiras, leitor de EPUB e PDF com fontes e cores, su
 
 ## 7. Decisões em aberto
 
+- [ ] **Conector do Órbita para as IAs** (pedido de Dan, 29/12/2026; **começar só quando ele voltar de viagem**, não prende o lançamento). A pessoa acha o Órbita na lista de conectores, instala, entra com o Google e a IA lê e escreve no programa: cadernos, ideias, projetos, tarefas, agenda.
+  - **O que manda:** funcionar no **iPad e no celular**. Por isso é um conector na internet, e não um que roda só no computador.
+  - **Desenho proposto:** o conector entra como mais um aparelho da sincronização (`docs/decisoes/0012-sincronizacao.md`), com o mesmo motor. Não guarda os dados, só a autorização de acesso, trancada. Só serve para quem liga a sincronização.
+  - **Consentimento:** instalar é aceitar. Uma tela só, com Saúde em destaque; nenhum aviso repetido. Tudo com desfazer.
+  - **Limites lidos em 29/12/2026 (conferir de novo antes de começar):** a lista do ChatGPT proíbe dados de saúde, então lá vai sem Saúde e Cuidado; no Gemini, só nos Estados Unidos e em inglês; o Claude aceita com verificação automática e plano pago de quem envia.
+  - **Custo (estimativa, hospedagem da Cloudflare):** mínimo de US$ 5 por mês, a conta toda. Com 10 pedidos por pessoa por dia: até umas 100 pessoas, US$ 5; mil, de US$ 6 a 10; dez mil, de US$ 23 a 65. Dá para pôr um teto de gasto. Falta medir se o caderno grande cabe na memória do plano (128 MB).
+  - **Etapas (Opus):** (1) prova com dados inventados; (2) o resto do programa; (3) no ar só para Dan, no Claude do iPad; (4) enviar para as listas. A tabela de `site/privacidade.html` muda junto com a etapa que publicar.
 - [ ] Nome Órbita no INPI (e o domínio orbita.arcano3.com.br).
 - [ ] Conta de desenvolvedor da Apple: individual ou de empresa.
 - [ ] Motor de temas compartilhado com o Escuta ou separado; como o Escuta recebe o motor de leitura.
